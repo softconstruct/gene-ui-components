@@ -2244,14 +2244,31 @@ describe("Date range picker", () => {
             click(setup, "2026, choose year", 0);
 
             expect(headings(setup)).toEqual(["2020-2029", "December 2026"]);
-            expect(panel(setup, 0).find('button[role="gridcell"]')).toHaveLength(10);
-            expect(panel(setup, 0).find(".datePicker__cell_empty")).toHaveLength(2);
+
+            const years = panel(setup, 0).find('button[role="gridcell"]');
+
+            expect(years).toHaveLength(12);
+            expect(years.first().text()).toBe("2019");
+            expect(years.last().text()).toBe("2030");
+            expect(years.first().hasClass("datePicker__cell_outside")).toBeTruthy();
+            expect(years.last().hasClass("datePicker__cell_outside")).toBeTruthy();
+            expect(panel(setup, 0).find(".datePicker__cell_empty").exists()).toBeFalsy();
 
             click(setup, "2027", 0);
             expect(headings(setup)).toEqual(["2027", "December 2026"]);
 
             click(setup, "January 2027", 0);
             expect(headings(setup)).toEqual(["January 2027", "February 2027"]);
+        });
+
+        it("opens a year shown from the next decade", () => {
+            openPopover(setup, 0);
+            click(setup, "2026, choose year", 0);
+            click(setup, "2030", 0);
+            expect(headings(setup)).toEqual(["2030", "December 2026"]);
+
+            click(setup, "January 2030", 0);
+            expect(headings(setup)).toEqual(["January 2030", "February 2030"]);
         });
 
         it("moves the keyboard focus on to the month that shows the day, or pages the month it is in", () => {

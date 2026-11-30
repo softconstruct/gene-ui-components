@@ -151,7 +151,7 @@ const emptyCell = (key: string): CalendarGridCell => ({ key, text: "", label: ""
 /**
  * One page of the calendar with its header: a month of days, or the months of a year or the years
  * of a decade behind the header month and year. A range calendar leaves the days of the months
- * around the page, and the years around the decade, empty.
+ * around the page empty.
  */
 const CalendarPanel: FC<ICalendarPanelProps> = ({
     size,
@@ -364,7 +364,7 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
                 const key = getCalendarCellKey("years", { year, month: 1, day: 1 });
                 const isOutside = index === 0 || index === years.length - 1;
 
-                if (!isSupportedDate({ year, month: 1, day: 1 }) || (isRange && isOutside)) return emptyCell(key);
+                if (!isSupportedDate({ year, month: 1, day: 1 })) return emptyCell(key);
 
                 const text = formatYear(year, locale);
                 const isCurrent = today.year === year;
