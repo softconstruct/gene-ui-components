@@ -727,60 +727,6 @@ describe("DatePicker", () => {
         expect(inputs(setup).prop("size")).toBe(11);
     });
 
-    describe("loading", () => {
-        const bars = (picker: ReactWrapper) =>
-            picker.find("div.skeleton").map((bar) => ({
-                ...(bar.prop("style") as { width: number | string; height: number }),
-                rounded: bar.hasClass("skeleton_rounded2X") ? "rounded2X" : "rounded3X"
-            }));
-
-        it("shows Skeleton bars in place of the label, the field and the helper text", () => {
-            setup.setProps({ loading: true, label: "Birthday", helperText: "Working days only" });
-
-            const skeleton = setup.find("div.datePicker");
-
-            expect(skeleton.hasClass("datePicker_loading")).toBeTruthy();
-            expect(skeleton.prop("aria-busy")).toBe(true);
-            expect(bars(setup)).toEqual([
-                { width: 68, height: 20, rounded: "rounded3X" },
-                { width: "100%", height: 32, rounded: "rounded3X" },
-                { width: 101, height: 20, rounded: "rounded3X" }
-            ]);
-            expect(inputs(setup).exists()).toBeFalsy();
-            expect(setup.find("Label").exists()).toBeFalsy();
-        });
-
-        it.each([
-            ["large", 20, 40, "rounded2X"],
-            ["small", 16, 24, "rounded3X"]
-        ] as const)("sizes the bars for the %s field", (size, text, field, rounded) => {
-            setup.setProps({ loading: true, label: "Birthday", size });
-
-            expect(bars(setup)).toEqual([
-                { width: 68, height: text, rounded: "rounded3X" },
-                { width: "100%", height: field, rounded }
-            ]);
-        });
-
-        it("leaves out the bars of a missing label and helper text, and keeps the class name", () => {
-            setup.setProps({ loading: true, className: "test-class" });
-
-            expect(setup.find("div.skeleton")).toHaveLength(1);
-            expect(setup.find("div.datePicker").hasClass("test-class")).toBeTruthy();
-        });
-
-        it("keeps the value for when the loading ends", () => {
-            const picker = mountSingle({ defaultValue: "2026-03-05", loading: true });
-
-            picker.setProps({ loading: false });
-            picker.update();
-
-            expect(inputs(picker).prop("value")).toBe("05/03/2026");
-
-            picker.unmount();
-        });
-    });
-
     describe("interaction states", () => {
         it("does not open the popover when disabled or readOnly", () => {
             setup.setProps({ disabled: true });
@@ -1723,14 +1669,6 @@ describe("Date range picker", () => {
 
         expect(inputs(setup).at(0).prop("value")).toBe("2026.03.05");
         expect(inputs(setup).at(1).prop("value")).toBe("2026.03.12");
-    });
-
-    it("shows a skeleton while loading", () => {
-        setup.setProps({ loading: true, label: "Stay" });
-
-        expect(setup.find("div.datePicker").hasClass("datePicker_loading")).toBeTruthy();
-        expect(setup.find("div.skeleton")).toHaveLength(2);
-        expect(inputs(setup).exists()).toBeFalsy();
     });
 
     it("uses the numeric keyboard, and keeps the virtual keyboard closed on a phone", () => {

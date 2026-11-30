@@ -1,4 +1,4 @@
-import React, { ChangeEvent, FocusEvent, forwardRef, KeyboardEvent, Ref, useContext, useMemo } from "react";
+import React, { ChangeEvent, FocusEvent, forwardRef, KeyboardEvent, useContext, useMemo } from "react";
 import classNames from "classnames";
 import { nanoid } from "nanoid/non-secure";
 
@@ -6,20 +6,13 @@ import { Calendar as CalendarIcon } from "@geneui/icons";
 
 // Components
 import Label from "@components/atoms/Label";
-import Skeleton from "@components/atoms/Skeleton";
 import { GeneUIDesignSystemContext } from "@components/providers/GeneUIProvider";
 
 import { DEFAULT_ID_PREFIX, PickerInput, PickerPopover, textSizeMap } from "@internal/components/Picker";
 
 import Calendar from "./components/Calendar/Calendar";
 // Constants
-import {
-    DATE_MASK_REPLACEMENT,
-    DEFAULT_LOCALE,
-    SKELETON_HEIGHTS,
-    SKELETON_HELPER_TEXT_WIDTH,
-    SKELETON_LABEL_WIDTH
-} from "./constants";
+import { DATE_MASK_REPLACEMENT, DEFAULT_LOCALE } from "./constants";
 // Helpers
 import { createDateMaskTrack, getDateMask, resolveDateFormat, resolveLocalization } from "./helpers";
 // Hooks
@@ -80,10 +73,6 @@ interface IDatePickerBaseProps {
      * Specifies whether the input field is read-only, making it non-editable but still interactive.
      */
     readOnly?: boolean;
-    /**
-     * Shows the skeleton of the component while its data is loading
-     */
-    loading?: boolean;
     /**
      * Validation state of the component: `rest` (no highlight), `warning` or `error`.
      * @default "rest"
@@ -298,21 +287,6 @@ const usePickerSetup = ({ id, format: formatProp, localization, disabled, readOn
     };
 };
 
-type SkeletonOptions = Pick<IDatePickerBaseProps, "className" | "label" | "helperText"> & { size: DatePickerSizes };
-
-/**
- * The picker while its data is loading: Skeleton bars in place of the label, the field and the helper text.
- */
-const renderSkeleton = ({ className, size, label, helperText }: SkeletonOptions, ref: Ref<HTMLDivElement>) => (
-    <div ref={ref} aria-busy className={classNames("datePicker", "datePicker_loading", className)}>
-        {label && <Skeleton width={SKELETON_LABEL_WIDTH} height={SKELETON_HEIGHTS[size].text} rounded="rounded3X" />}
-        <Skeleton height={SKELETON_HEIGHTS[size].field} rounded={size === "large" ? "rounded2X" : "rounded3X"} />
-        {helperText && (
-            <Skeleton width={SKELETON_HELPER_TEXT_WIDTH} height={SKELETON_HEIGHTS[size].text} rounded="rounded3X" />
-        )}
-    </div>
-);
-
 /**
  * Component for selecting a single date, by typing it or by picking it in a calendar.
  */
@@ -328,7 +302,6 @@ const SingleDatePicker = forwardRef<HTMLDivElement, ISingleDatePickerProps>(
             disabled,
             required,
             readOnly,
-            loading,
             placeholder,
             clearable,
             status,
@@ -348,8 +321,6 @@ const SingleDatePicker = forwardRef<HTMLDivElement, ISingleDatePickerProps>(
             disabled,
             readOnly: setup.isReadOnly
         });
-
-        if (loading) return renderSkeleton({ className, size, label, helperText }, ref);
 
         return (
             <div className={classNames("datePicker", className)} ref={ref}>
@@ -409,7 +380,6 @@ const RangeDatePicker = forwardRef<HTMLDivElement, IRangeDatePickerProps>(
             disabled,
             required,
             readOnly,
-            loading,
             placeholder,
             clearable,
             status,
@@ -431,8 +401,6 @@ const RangeDatePicker = forwardRef<HTMLDivElement, IRangeDatePickerProps>(
         });
 
         const ids = { start: `${setup.generatedId}-start`, end: `${setup.generatedId}-end` };
-
-        if (loading) return renderSkeleton({ className, size, label, helperText }, ref);
 
         return (
             <div className={classNames("datePicker", className)} ref={ref}>

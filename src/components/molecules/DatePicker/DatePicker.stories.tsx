@@ -29,7 +29,6 @@ const meta: Meta<typeof DatePicker> = {
         }),
         disabled: args({ control: "boolean", defaultValue: false, ...propCategory.states }),
         readOnly: args({ control: "boolean", defaultValue: false, ...propCategory.states }),
-        loading: args({ control: "boolean", defaultValue: false, ...propCategory.states }),
         required: args({ control: "boolean", defaultValue: false, ...propCategory.functionality }),
         placeholder: args({ control: "text", ...propCategory.appearance }),
         label: args({ control: "text", ...propCategory.content }),
@@ -75,7 +74,6 @@ const interactiveArgs = {
     clearable: false,
     disabled: false,
     readOnly: false,
-    loading: false,
     required: false
 } as const;
 
@@ -171,8 +169,7 @@ const singlePickerCases: SinglePickerCase[] = [
         defaultValue: "2026-03-09"
     },
     { key: "locale", label: "German names", locale: "de-DE", defaultValue: "2026-03-09" },
-    { key: "presets", label: "With presets", presets: singlePresets },
-    { key: "loading", label: "Loading", loading: true, helperText: "Working days only" }
+    { key: "presets", label: "With presets", presets: singlePresets }
 ];
 
 const ControlledRangePicker = (props: IRangeDatePickerProps) => {
@@ -216,8 +213,7 @@ const rangePickerCases: RangePickerCase[] = [
         defaultValue: { start: "2026-03-09", end: "2026-03-13" }
     },
     { key: "presets", label: "With presets", presets: rangePresets },
-    { key: "customPresets", label: "With custom presets", presets: customRangePresets },
-    { key: "loading", label: "Loading", loading: true, helperText: "Up to 30 days" }
+    { key: "customPresets", label: "With custom presets", presets: customRangePresets }
 ];
 
 const rangeArgTypes = {
