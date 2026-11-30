@@ -390,6 +390,7 @@ export const WithEditMode: Story = {
     render: (props) => <EditModeTableWrapper {...props} />,
     args: {
         columns: editableColumns,
+        renderExpandedRow: (row) => renderMockExpandedRow(row),
         pagination: { pageSize: 10, rowsPerPageOptions: [2, 10, 20, 50, 100], showInputPageField: true },
         manageColumnsConfig: { visible: true }
     }

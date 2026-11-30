@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import classNames from "classnames";
 
 import { CaretDownFilled } from "@geneui/icons";
 
@@ -29,7 +30,11 @@ const BulkActions = <TData,>() => {
 
     return (
         <div className="bulkActions">
-            <Text as="span" variant="labelMediumSemibold" className="bulkActions__count">
+            <Text
+                as="span"
+                variant="labelMediumSemibold"
+                className={classNames("bulkActions__count", { bulkActions__count_disabled: isDisabled })}
+            >
                 {texts.selectedCount(selectedCount)}
             </Text>
             <Divider direction="vertical" className="bulkActions__divider" />

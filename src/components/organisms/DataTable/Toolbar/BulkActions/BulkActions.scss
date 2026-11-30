@@ -6,6 +6,10 @@
 
     &__count {
         color: var(--guit-sem-color-foreground-neutral-1);
+
+        &_disabled {
+            color: var(--guit-sem-color-foreground-disabled);
+        }
     }
 
     &__divider {

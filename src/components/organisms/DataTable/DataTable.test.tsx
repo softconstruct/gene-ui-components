@@ -2573,6 +2573,7 @@ describe("Table Component - bulk actions toolbar", () => {
         const wrapper = mountToolbarTable({ bulkActionsConfig: createConfig([]) });
 
         expect(wrapper.find(".bulkActions__count").first().text()).toBe("0 selected");
+        expect(wrapper.find(".bulkActions__count").first().hasClass("bulkActions__count_disabled")).toBe(true);
         expect(getButton(wrapper, "Deselect").prop("disabled")).toBe(true);
         expect(getButton(wrapper, "Bulk Actions").prop("disabled")).toBe(true);
         wrapper.unmount();
@@ -2582,6 +2583,7 @@ describe("Table Component - bulk actions toolbar", () => {
         const wrapper = mountToolbarTable({ bulkActionsConfig: createConfig(["a", "b"]) });
 
         expect(wrapper.find(".bulkActions__count").first().text()).toBe("2 selected");
+        expect(wrapper.find(".bulkActions__count").first().hasClass("bulkActions__count_disabled")).toBe(false);
         expect(getButton(wrapper, "Deselect").prop("disabled")).toBe(false);
         expect(getButton(wrapper, "Bulk Actions").prop("disabled")).toBe(false);
         wrapper.unmount();
@@ -2636,6 +2638,7 @@ describe("Table Component - bulk actions toolbar", () => {
             editConfig: { editing: true, onEditStart: jest.fn(), onSave: jest.fn(), onCancel: jest.fn() }
         });
 
+        expect(wrapper.find(".bulkActions__count").first().hasClass("bulkActions__count_disabled")).toBe(true);
         expect(getButton(wrapper, "Deselect").prop("disabled")).toBe(true);
         expect(getButton(wrapper, "Bulk Actions").prop("disabled")).toBe(true);
         wrapper.unmount();
