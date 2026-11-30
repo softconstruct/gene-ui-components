@@ -38,6 +38,7 @@ const NavigationItem: FC<INavigationItemProps> = ({
 }) => {
     const [isNavItemOpen, setIsNavItemOpen] = useState(false);
     const { breakpoint } = useContext(GeneUIDesignSystemContext);
+    const isMobileBreakpoint = breakpoint?.isMobileBreakpoint;
     const textRef = useRef<HTMLHeadingElement | null>(null);
     const isTruncated: boolean = useEllipsisDetection(textRef, [title]);
     const onClickHandler = () => {
@@ -77,7 +78,7 @@ const NavigationItem: FC<INavigationItemProps> = ({
         className: classNames(
             "navigationItem__button",
             `navigationItem__button_shift_${depth}`,
-            `navigationItem__button_device_${breakpoint?.isMobileBreakpoint ? "mobile" : "desktop"}`,
+            `navigationItem__button_device_${isMobileBreakpoint ? "mobile" : "desktop"}`,
             {
                 navigationItem__button_disabled: disabled,
                 navigationItem__button_selected: selected,
