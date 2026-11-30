@@ -160,8 +160,6 @@
         display: flex;
         gap: var(--guit-ref-spacing-xsmall);
         width: 100%;
-        padding: var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-xsmall)
-            var(--guit-ref-spacing-medium);
         border-radius: var(--guit-ref-radius-3xsmall);
 
         &:hover {
@@ -170,6 +168,17 @@
 
         &:active {
             background-color: var(--guit-sem-color-background-neutral-1-pressed);
+        }
+
+        &_device {
+            &_mobile {
+                padding: var(--guit-ref-spacing-xsmall);
+            }
+
+            &_desktop {
+                padding: var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-xsmall)
+                    var(--guit-ref-spacing-medium);
+            }
         }
 
         &_selected {

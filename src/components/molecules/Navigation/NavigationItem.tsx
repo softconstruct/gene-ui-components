@@ -1,4 +1,4 @@
-import React, { cloneElement, FC, isValidElement, ReactNode, useEffect, useRef, useState } from "react";
+import React, { cloneElement, FC, isValidElement, ReactNode, useContext, useEffect, useRef, useState } from "react";
 import classNames from "classnames";
 
 import { ChevronRight, IconProps } from "@geneui/icons";
@@ -6,6 +6,7 @@ import { ChevronRight, IconProps } from "@geneui/icons";
 // Components
 import Text from "@components/atoms/Text";
 import Tooltip from "@components/molecules/Tooltip";
+import { GeneUIDesignSystemContext } from "@components/providers/GeneUIProvider";
 
 // Hooks
 import useEllipsisDetection from "@hooks/useEllipsisDetection";
@@ -36,6 +37,7 @@ const NavigationItem: FC<INavigationItemProps> = ({
     render
 }) => {
     const [isNavItemOpen, setIsNavItemOpen] = useState(false);
+    const { breakpoint } = useContext(GeneUIDesignSystemContext);
     const textRef = useRef<HTMLHeadingElement | null>(null);
     const isTruncated: boolean = useEllipsisDetection(textRef, [title]);
     const onClickHandler = () => {
@@ -72,13 +74,18 @@ const NavigationItem: FC<INavigationItemProps> = ({
     const propsToApply = {
         "aria-expanded": children ? isNavItemOpen : undefined,
         disabled,
-        className: classNames("navigationItem__button", `navigationItem__button_shift_${depth}`, {
-            navigationItem__button_disabled: disabled,
-            navigationItem__button_selected: selected,
-            navigationItem__button_pointer_none: selected && !children,
-            navigationItem__button_selected_noChildren: !children && selected,
-            navigationItem__button_render: render && path
-        }),
+        className: classNames(
+            "navigationItem__button",
+            `navigationItem__button_shift_${depth}`,
+            `navigationItem__button_device_${breakpoint?.isMobileBreakpoint ? "mobile" : "desktop"}`,
+            {
+                navigationItem__button_disabled: disabled,
+                navigationItem__button_selected: selected,
+                navigationItem__button_pointer_none: selected && !children,
+                navigationItem__button_selected_noChildren: !children && selected,
+                navigationItem__button_render: render && path
+            }
+        ),
         onClick: onClickHandler
     };
 
