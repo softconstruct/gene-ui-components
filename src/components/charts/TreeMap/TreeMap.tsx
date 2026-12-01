@@ -108,7 +108,11 @@ interface ITreeMapHighcharts {
 
 // Highcharts is a factory function, not an object, when it is imported without a `window` (SSR).
 if (typeof Highcharts === "object") {
-    highchartsTreemap(Highcharts);
+    // Highcharts 11 ships modules as factories; from 12 they self-register on import.
+    if (typeof highchartsTreemap === "function") {
+        highchartsTreemap(Highcharts);
+    }
+
     (Highcharts as unknown as ITreeMapHighcharts).seriesTypes.treemap.prototype[SUB_CHANNELS_LAYOUT] =
         subChannelsLayout;
 }
