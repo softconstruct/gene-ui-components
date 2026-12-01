@@ -4,4 +4,10 @@ const iconSizeMap = {
     small: 20
 } as const;
 
-export { iconSizeMap };
+const clearButtonSizeMap = {
+    large: "small",
+    medium: "small",
+    small: "smallNudge"
+} as const;
+
+export { clearButtonSizeMap, iconSizeMap };

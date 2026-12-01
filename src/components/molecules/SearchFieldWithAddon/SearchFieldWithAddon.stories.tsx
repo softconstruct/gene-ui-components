@@ -1,3 +1,4 @@
+import React, { FC } from "react";
 import { Meta, StoryObj } from "@storybook/react";
 
 // Helpers
@@ -14,6 +15,12 @@ const meta: Meta<ISearchFieldWithAddonProps> = {
         disabled: args({ control: "boolean", ...propCategory.states }),
         placeholder: args({ control: "text", ...propCategory.content }),
         addonText: args({ control: "text", ...propCategory.content }),
+        value: args({ control: "text", ...propCategory.content }),
+        defaultValue: args({ control: "text", ...propCategory.content }),
+        clearable: args({ control: "boolean", ...propCategory.functionality }),
+        onChange: args({ control: "false", ...propCategory.action }),
+        onClear: args({ control: "false", ...propCategory.action }),
+        onSearch: args({ control: "false", ...propCategory.action }),
         "aria-label": args({ control: "text", ...propCategory.others })
     },
     args: {
@@ -28,9 +35,20 @@ export default meta;
 
 type Story = StoryObj<ISearchFieldWithAddonProps>;
 
-export const Default: Story = {};
+const StoryTemplate: FC<ISearchFieldWithAddonProps> = (props) => {
+    return (
+        <div style={{ width: 300 }}>
+            <SearchFieldWithAddon {...props} />
+        </div>
+    );
+};
+
+export const Default: Story = {
+    render: (props) => <StoryTemplate {...props} />
+};
 
 export const Disabled: Story = {
+    render: (props) => <StoryTemplate {...props} />,
     args: {
         disabled: true
     }

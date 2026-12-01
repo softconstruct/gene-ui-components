@@ -21,6 +21,7 @@
     &__field {
         flex: 1 1 auto;
         min-width: 0;
+        cursor: text;
 
         @include mixins.media-hover {
             &:hover {
@@ -97,6 +98,11 @@
                 border-end-start-radius: var(--guit-ref-radius-2xsmall);
             }
 
+            #{ $this }__field_withClearButton {
+                padding-block: var(--guit-ref-spacing-xsmall);
+                padding-inline-end: var(--guit-ref-spacing-medium);
+            }
+
             #{ $this }__addon {
                 gap: var(--guit-ref-spacing-xsmall);
                 padding-block: var(--guit-ref-spacing-xsmall);
@@ -109,8 +115,13 @@
         &_medium,
         &_small {
             #{ $this }__field {
+                padding-inline: var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-medium);
                 border-start-start-radius: var(--guit-ref-radius-3xsmall);
                 border-end-start-radius: var(--guit-ref-radius-3xsmall);
+            }
+
+            #{ $this }__field_withClearButton {
+                padding-inline-end: var(--guit-ref-spacing-xsmall);
             }
 
             #{ $this }__addon {
@@ -125,7 +136,6 @@
 
             #{ $this }__field {
                 gap: var(--guit-ref-spacing-xsmall);
-                padding-inline: var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-medium);
             }
 
             #{ $this }__addon {
@@ -143,7 +153,6 @@
 
             #{ $this }__field {
                 gap: var(--guit-ref-spacing-2xsmall);
-                padding-inline: var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-medium);
             }
 
             #{ $this }__addon {
