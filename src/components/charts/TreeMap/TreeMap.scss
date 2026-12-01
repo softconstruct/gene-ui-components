@@ -42,6 +42,10 @@
         height: 100%;
     }
 
+    &__clickable {
+        cursor: pointer;
+    }
+
     &__legend {
         flex: 0 0 auto;
         margin-inline-start: 0;

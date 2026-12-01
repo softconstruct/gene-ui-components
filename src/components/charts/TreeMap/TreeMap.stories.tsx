@@ -21,57 +21,67 @@ const stackedSeries = [
     {
         name: "Channel 1",
         subChannels: [
-            { name: "Sub channel 1", value: 180 },
-            { name: "Sub channel 2", value: 60 },
-            { name: "Sub channel 3", value: 30 },
-            { name: "Sub channel 4", value: 30 }
+            {
+                name: "Sub channel 1",
+                subChannels: [
+                    {
+                        name: "Segment 1",
+                        subChannels: [
+                            {
+                                name: "Source 1",
+                                subChannels: [
+                                    {
+                                        name: "Campaign 1",
+                                        subChannels: [
+                                            { name: "Ad 1", value: 30 },
+                                            { name: "Ad 2", value: 20 }
+                                        ]
+                                    },
+                                    { name: "Campaign 2", value: 30 }
+                                ]
+                            },
+                            { name: "Source 2", value: 40 },
+                            { name: "Source 3", value: 30 }
+                        ]
+                    },
+                    { name: "Segment 2", value: 70 },
+                    { name: "Segment 3", value: 40 }
+                ]
+            },
+            { name: "Sub channel 2", value: 80 },
+            {
+                name: "Sub channel 3",
+                subChannels: [
+                    { name: "Segment 1", value: 45 },
+                    { name: "Segment 2", value: 35 }
+                ]
+            }
         ]
     },
     {
         name: "Channel 2",
         subChannels: [
-            { name: "Sub channel 1", value: 57 },
-            { name: "Sub channel 2", value: 28 },
-            { name: "Sub channel 3", value: 47 },
-            { name: "Sub channel 4", value: 57 }
+            {
+                name: "Sub channel 1",
+                subChannels: [
+                    { name: "Segment 1", value: 60 },
+                    { name: "Segment 2", value: 40 }
+                ]
+            },
+            { name: "Sub channel 2", value: 90 },
+            { name: "Sub channel 3", value: 60 }
         ]
     },
     {
         name: "Channel 3",
         subChannels: [
-            { name: "Sub channel 1", value: 34 },
-            { name: "Sub channel 2", value: 25 },
-            { name: "Sub channel 3", value: 27 },
-            { name: "Sub channel 4", value: 42 },
-            { name: "Sub channel 5", value: 40 }
+            { name: "Sub channel 1", value: 70 },
+            { name: "Sub channel 2", value: 50 },
+            { name: "Sub channel 3", value: 30 }
         ]
     },
-    {
-        name: "Channel 4",
-        subChannels: [
-            { name: "Sub channel 1", value: 31 },
-            { name: "Sub channel 2", value: 46 },
-            { name: "Sub channel 3", value: 34 },
-            { name: "Sub channel 4", value: 43 }
-        ]
-    },
-    { name: "Channel 5", subChannels: [{ name: "Sub channel 1", value: 63 }] },
-    {
-        name: "Channel 6",
-        subChannels: [
-            { name: "Sub channel 1", value: 41 },
-            { name: "Sub channel 2", value: 22 }
-        ]
-    }
-];
-
-const combinedSeries = [
-    stackedSeries[0],
-    { name: "Channel 2", value: 189 },
-    stackedSeries[2],
-    { name: "Channel 4", value: 154 },
-    stackedSeries[4],
-    { name: "Channel 6", value: 63 }
+    { name: "Channel 4", value: 120 },
+    { name: "Channel 5", value: 80 }
 ];
 
 const meta: Meta<ITreeMapProps> = {
@@ -124,11 +134,5 @@ export const Default: Story = {};
 export const Stacked: Story = {
     args: {
         series: stackedSeries
-    }
-};
-
-export const Combined: Story = {
-    args: {
-        series: combinedSeries
     }
 };

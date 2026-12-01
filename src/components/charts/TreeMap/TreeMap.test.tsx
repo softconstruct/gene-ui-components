@@ -1,6 +1,8 @@
 import React from "react";
-import { mount } from "enzyme";
+import { mount, ReactWrapper } from "enzyme";
 import Highcharts from "highcharts";
+import HighchartsReact from "highcharts-react-official";
+import { act } from "react-dom/test-utils";
 
 // Components
 import Loader from "@components/atoms/Loader";
@@ -8,6 +10,7 @@ import Empty from "@components/molecules/Empty";
 import GeneUIProvider from "@components/providers/GeneUIProvider";
 
 import ChartLegend from "@internal/components/ChartLegend";
+import ChartTooltip from "@internal/components/ChartTooltip";
 
 import TreeMap from "./index";
 
@@ -57,6 +60,20 @@ describe("TreeMap", () => {
         { name: "Channel 2", value: 60, color: "#0057b8" }
     ];
 
+    const clickPoint = (chart: ReactWrapper, name: string) => {
+        const options = chart.find(HighchartsReact).prop("options") as {
+            plotOptions: { treemap: { point: { events: { click: () => void } } } };
+            series: { data: { name: string }[] }[];
+        };
+
+        act(() => {
+            options.plotOptions.treemap.point.events.click.call({
+                options: options.series[0].data.find((point) => point.name === name)
+            });
+        });
+        chart.update();
+    };
+
     const mountTreeMap = (props = {}) =>
         mount(<TreeMap series={series} {...props} />, {
             wrappingComponent: GeneUIProvider
@@ -94,8 +111,90 @@ describe("TreeMap", () => {
         });
 
         expect(wrapper.find(".highcharts-react-mock").prop("data-points")).toBe(
-            "Channel 1:undefined,channel-0>Sub channel 1:30,channel-0>Sub channel 2:10,Channel 2:60"
+            "Channel 1:undefined,node-0>Sub channel 1:30,node-0>Sub channel 2:10,Channel 2:60"
         );
+    });
+
+    it("should render every level of subChannels", () => {
+        const wrapper = mountTreeMap({
+            series: [6, 5, 4, 3, 2, 1].reduce<object[]>(
+                (subChannels, level) => [
+                    { name: `Level ${level}`, ...(subChannels.length ? { subChannels } : { value: 30 }) }
+                ],
+                []
+            )
+        });
+
+        expect(wrapper.find(".highcharts-react-mock").prop("data-points")).toBe(
+            "Level 1:undefined,node-0>Level 2:undefined,node-0-0>Level 3:undefined,node-0-0-0>Level 4:undefined,node-0-0-0-0>Level 5:undefined,node-0-0-0-0-0>Level 6:30"
+        );
+    });
+
+    it("should show the tooltip of a group for its own level", () => {
+        const wrapper = mountTreeMap({
+            series: [
+                {
+                    name: "Channel 1",
+                    color: "#b91c1c",
+                    subChannels: [
+                        { name: "Sub channel 1", subChannels: [{ name: "Segment 1", value: 30 }] },
+                        { name: "Sub channel 2", value: 10 }
+                    ]
+                }
+            ]
+        });
+        const options = wrapper.find(HighchartsReact).prop("options") as {
+            plotOptions: { treemap: { point: { events: { mouseOver: () => void } } } };
+            series: { data: { name: string }[] }[];
+        };
+        const hoverPoint = (name: string) => {
+            act(() => {
+                options.plotOptions.treemap.point.events.mouseOver.call({
+                    options: options.series[0].data.find((point) => point.name === name),
+                    series: { chart: { plotLeft: 0, plotTop: 0 } }
+                });
+            });
+            wrapper.update();
+
+            return wrapper
+                .find(ChartTooltip)
+                .prop("items")
+                .map((item: { name: string; value: string }) => `${item.name}:${item.value}`);
+        };
+
+        expect(hoverPoint("Channel 1")).toEqual(["Channel 1:40"]);
+        expect(hoverPoint("Sub channel 1")).toEqual(["Sub channel 1:30", "Sub channel 2:10"]);
+    });
+
+    it("should render a clicked group with all its parents and go back", () => {
+        const wrapper = mountTreeMap({
+            series: [
+                {
+                    name: "Channel 1",
+                    color: "#b91c1c",
+                    subChannels: [
+                        { name: "Sub channel 1", subChannels: [{ name: "Segment 1", value: 30 }] },
+                        { name: "Sub channel 2", value: 10 }
+                    ]
+                },
+                series[1]
+            ]
+        });
+        const getPoints = () => wrapper.find(".highcharts-react-mock").prop("data-points");
+        const channel =
+            "Channel 1:undefined,node-0>Sub channel 1:undefined,node-0-0>Segment 1:30,node-0>Sub channel 2:10";
+
+        clickPoint(wrapper, "Sub channel 1");
+        expect(getPoints()).toBe("Channel 1:undefined,node-0>Sub channel 1:undefined,node-0-0>Segment 1:30");
+
+        clickPoint(wrapper, "Sub channel 1");
+        expect(getPoints()).toBe(channel);
+
+        clickPoint(wrapper, "Channel 1");
+        expect(getPoints()).toBe(`${channel},Channel 2:60`);
+
+        clickPoint(wrapper, "Sub channel 2");
+        expect(getPoints()).toBe(channel);
     });
 
     it("should render loading state", () => {
@@ -134,14 +233,16 @@ describe("TreeMap", () => {
         const { geneUISubChannels } = (
             Highcharts as unknown as {
                 seriesTypes: {
-                    treemap: { prototype: Record<string, (this: object, area: object, children: []) => object[]> };
+                    treemap: {
+                        prototype: Record<string, (this: object, area: object, children: object[]) => object[]>;
+                    };
                 };
             }
         ).seriesTypes.treemap.prototype;
         const treemapSeries = { yAxis: { len: 200 }, squarified: (area: object) => [area] };
 
         expect(geneUISubChannels.call(treemapSeries, { x: 0, y: 0, width: 100, height: 100 }, [])).toEqual([
-            { x: 8, y: 18, width: 84, height: 74 }
+            { x: 4, y: 14, width: 92, height: 82 }
         ]);
         expect(geneUISubChannels.call(treemapSeries, { x: 0, y: 0, width: 100, height: 20 }, [])).toEqual([
             { x: 0, y: 0, width: 100, height: 20 }

@@ -1,1 +1,1 @@
-export { ITreeMapProps, ITreeMapSeries, ITreeMapSubChannel, default } from "./TreeMap";
+export { ITreeMapProps, ITreeMapSeries, default } from "./TreeMap";
