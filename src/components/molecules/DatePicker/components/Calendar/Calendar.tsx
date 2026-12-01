@@ -176,7 +176,7 @@ const Calendar: FC<ICalendarProps> = ({
         }))
     );
     const [focusedPanel, setFocusedPanel] = useState<number | null>(null);
-    const [hoverDate, setHoverDate] = useState<CalendarDate | null>(null);
+    const [previewDate, setPreviewDate] = useState<CalendarDate | null>(null);
 
     const visiblePanels = panels.slice(0, panelCount);
     // A panel alone moves to a day it can pick; one beside another keeps its page, which may have none.
@@ -186,7 +186,7 @@ const Calendar: FC<ICalendarProps> = ({
         return panelCount === 1 || isSameCalendarPage(view, nearest, date) ? nearest : date;
     });
 
-    const previewRange = rangeAnchor && hoverDate ? toRange(rangeAnchor, hoverDate) : null;
+    const previewRange = rangeAnchor && previewDate ? toRange(rangeAnchor, previewDate) : null;
     // A start typed past the end, or an end typed before the start, is not a range until the field is left.
     const selectedRange = start && end && compareDates(start, end) <= 0 ? { start, end } : null;
     const range = isRange ? (previewRange ?? selectedRange) : null;
@@ -316,7 +316,7 @@ const Calendar: FC<ICalendarProps> = ({
                         onNavigate={(changes, focusGrid) => updatePanel(index, changes, focusGrid)}
                         onKeyMove={(date) => handleKeyMove(index, date)}
                         onSelect={onSelect}
-                        onHover={isRange ? setHoverDate : undefined}
+                        onPreview={isRange ? setPreviewDate : undefined}
                         onTabOutBackward={index === 0 && !isPresetStopFirst ? onTabOut : undefined}
                         onTabOutForward={index === panelCount - 1 && !isPresetStopLast ? onTabOut : undefined}
                     />

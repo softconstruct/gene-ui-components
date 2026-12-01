@@ -302,6 +302,19 @@
             }
         }
 
+        // The day under the pointer, where the previewed range starts or ends.
+        &_band:not(#{$this}__cell_selected, #{$this}__cell_inRange) {
+            @include mixins.media-hover {
+                &:hover {
+                    background-color: var(--guit-sem-color-background-brand-1);
+                }
+            }
+
+            &:active {
+                background-color: var(--guit-sem-color-background-brand-1-pressed);
+            }
+        }
+
         // The range behind its days and the gaps between them, rounded where it starts and ends.
         &_band::before {
             content: "";

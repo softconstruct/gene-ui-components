@@ -40,7 +40,8 @@ export type CalendarSelection = {
 };
 
 /**
- * The days a range calendar highlights: the selected range, or the one the pointer previews.
+ * The days a range calendar highlights: the selected range, or the one the pointer or the keyboard
+ * focus previews.
  */
 export type CalendarRange = {
     start: CalendarDate;

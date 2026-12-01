@@ -94,7 +94,7 @@ interface ICalendarPanelProps {
      */
     activeField?: DatePickerRangeFields;
     /**
-     * The days highlighted as a range, with the range the pointer previews.
+     * The days highlighted as a range, with the range the pointer or the keyboard focus previews.
      */
     range: CalendarRange | null;
     /**
@@ -126,10 +126,10 @@ interface ICalendarPanelProps {
      */
     onSelect: (date: CalendarDate, event: MouseEvent<HTMLButtonElement>) => void;
     /**
-     * Reports the day under the pointer, `null` when the pointer leaves the grid; left out where
-     * nothing previews it.
+     * Reports the day under the pointer or the keyboard focus, `null` when it leaves the grid; left
+     * out where nothing previews it.
      */
-    onHover?: (date: CalendarDate | null) => void;
+    onPreview?: (date: CalendarDate | null) => void;
     /**
      * Leaves the calendar on `Shift+Tab` from the first tab stop of the panel; left out where the
      * calendar has tab stops before it.
@@ -171,7 +171,7 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
     onNavigate,
     onKeyMove,
     onSelect,
-    onHover,
+    onPreview,
     onTabOutBackward,
     onTabOutForward
 }) => {
@@ -246,7 +246,10 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
     };
 
     const handleCellFocus = (key: string) => {
-        if (key !== focusKey) onNavigate({ date: keyToDate(key) }, false);
+        const target = keyToDate(key);
+
+        if (key !== focusKey) onNavigate({ date: target }, false);
+        if (view === "days") onPreview?.(target);
     };
 
     const getHeaderStops = () =>
@@ -509,7 +512,8 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
                 onKeyDown={handleGridKeyDown}
                 onCellClick={handleCellClick}
                 onCellFocus={handleCellFocus}
-                onCellHover={view === "days" ? (key) => onHover?.(key ? keyToDate(key) : null) : undefined}
+                onCellHover={view === "days" ? (key) => onPreview?.(key ? keyToDate(key) : null) : undefined}
+                onFocusLeave={() => onPreview?.(null)}
             />
         </div>
     );

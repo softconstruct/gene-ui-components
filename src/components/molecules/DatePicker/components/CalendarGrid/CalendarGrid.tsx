@@ -1,4 +1,4 @@
-import React, { FC, KeyboardEvent, MouseEvent, useEffect } from "react";
+import React, { FC, FocusEvent, KeyboardEvent, MouseEvent, useEffect } from "react";
 import classNames from "classnames";
 
 // Components
@@ -106,6 +106,10 @@ interface ICalendarGridProps {
      * Reports the cell under the pointer, `null` when the pointer leaves the grid.
      */
     onCellHover?: (key: string | null) => void;
+    /**
+     * Reports the focus leaving the grid.
+     */
+    onFocusLeave?: () => void;
 }
 
 /**
@@ -123,7 +127,8 @@ const CalendarGrid: FC<ICalendarGridProps> = ({
     onKeyDown,
     onCellClick,
     onCellFocus,
-    onCellHover
+    onCellHover,
+    onFocusLeave
 }) => {
     const cells = useElementRefs<HTMLButtonElement>();
 
@@ -134,6 +139,10 @@ const CalendarGrid: FC<ICalendarGridProps> = ({
         cells.get(focusKey)?.focus({ preventScroll: true });
     }, [shouldFocus, focusKey]);
 
+    const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) onFocusLeave?.();
+    };
+
     return (
         <div
             role="grid"
@@ -142,6 +151,7 @@ const CalendarGrid: FC<ICalendarGridProps> = ({
             className={classNames("datePicker__grid", `datePicker__grid_view_${view}`)}
             onKeyDown={onKeyDown}
             onMouseLeave={() => onCellHover?.(null)}
+            onBlur={handleBlur}
         >
             {columnHeaders && (
                 <div role="row" className="datePicker__row">

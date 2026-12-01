@@ -2209,6 +2209,43 @@ describe("Date range picker", () => {
         range.unmount();
     });
 
+    it("previews the range up to the day the keyboard focus is on, until the focus leaves the days", () => {
+        const container = document.createElement("div");
+
+        document.body.appendChild(container);
+
+        const range = mount(<DatePicker.Range defaultValue={{ start: "2026-11-10", end: null }} />, {
+            wrappingComponent: GeneUIProvider,
+            attachTo: container
+        });
+        const band = () => {
+            range.update();
+
+            return range.find("button.datePicker__cell_band").map((cell) => cell.text());
+        };
+
+        inputs(range).at(1).simulate("keydown", { key: "ArrowDown" });
+        expect(document.activeElement?.getAttribute("aria-label")).toBe("Tuesday, November 10, 2026");
+        expect(band()).toEqual(["10"]);
+
+        pressInGrid(range, "ArrowDown");
+        expect(band()).toEqual(["10", "11", "12", "13", "14", "15", "16", "17"]);
+
+        pressInGrid(range, "ArrowUp");
+        pressInGrid(range, "ArrowLeft");
+        pressInGrid(range, "ArrowLeft");
+        expect(band()).toEqual(["8", "9", "10"]);
+
+        (button(range, "Next month").first().getDOMNode() as HTMLButtonElement).focus();
+        expect(band()).toEqual([]);
+
+        (button(range, "Sunday, November 8, 2026").getDOMNode() as HTMLButtonElement).focus();
+        expect(band()).toEqual(["8", "9", "10"]);
+
+        range.unmount();
+        container.remove();
+    });
+
     describe("two months side by side", () => {
         it("shows this month and the next, each with its own header arrows", () => {
             openPopover(setup, 0);
