@@ -10,7 +10,7 @@ import Tooltip from "@components/molecules/Tooltip";
 // Hooks
 import useEllipsisDetection from "@hooks/useEllipsisDetection";
 
-import { INavigationProps } from "../Navigation";
+import { INavigationProps } from ".";
 
 interface INavigationColItemProps {
     Icon?: FC<IconProps>;
