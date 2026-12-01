@@ -87,7 +87,7 @@ export const getPoints = (
         id: getNodeId(path),
         name: node.name,
         color: node.color,
-        ...(parent && { parent: getNodeId(path.slice(0, -1)), borderColor: node.color }),
+        ...(parent && { parent: getNodeId(path.slice(0, -1)), borderColor: parent.color }),
         custom: { node, parent, percentage: getShare(node, parent), isGroup: true, target },
         dataLabels: {
             enabled: true,
