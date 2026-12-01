@@ -90,6 +90,12 @@ export interface IUsePickerCoreOptions<F extends string> {
      */
     readOnly?: boolean;
     /**
+     * Leaves the field to typing and opens the popover from the icon alone, taking the focus out of
+     * the input. For phones, where the popover takes the place of the virtual keyboard: the picker
+     * keeps the keyboard closed while the popover is open.
+     */
+    opensFromIconOnly?: boolean;
+    /**
      * The value typed text stands for, reported with a change event of its own; `undefined` while
      * the text is not a value yet. Without it the text is the value and the input's own change event
      * is reported.
@@ -128,8 +134,9 @@ export interface IUsePickerCoreOptions<F extends string> {
 
 /**
  * Popover and field interaction shared by the pickers. The popover opens on click or `ArrowDown`
- * and closes once the focus leaves the field and the popover; `Enter` only closes it, so a form
- * around the picker still submits. Outside presses and `Escape` are handled by `atoms/Popover`.
+ * (with `opensFromIconOnly`, on a click on the icon alone) and closes once the focus leaves the
+ * field and the popover; `Enter` only closes it, so a form around the picker still submits. Outside
+ * presses and `Escape` are handled by `atoms/Popover`.
  */
 const usePickerCore = <F extends string>({
     fields,
@@ -138,6 +145,7 @@ const usePickerCore = <F extends string>({
     clearable,
     disabled,
     readOnly,
+    opensFromIconOnly,
     getTypedValue,
     resolveLeave,
     onChange,
@@ -286,7 +294,8 @@ const usePickerCore = <F extends string>({
         return {
             onClick: () => {
                 setActiveField(field);
-                togglePopover(true);
+
+                if (!opensFromIconOnly) togglePopover(true);
             },
             onFocus: (event: FocusEvent<HTMLInputElement>) => {
                 setActiveField(field);
@@ -357,6 +366,9 @@ const usePickerCore = <F extends string>({
     const commitValues = (values: Partial<Record<F, string | null>>, field: F, event: SyntheticEvent) => {
         if (!isInteractive) return;
 
+        // A popover opened with the focus outside the picker gets it into the field, so leaving it reports the value.
+        if (!isFocusInPopover() && !isFieldInput(document.activeElement)) setFieldToFocus(field);
+
         const changes = Object.entries(values) as [F, string | null][];
 
         typedChange.flush();
@@ -416,13 +428,25 @@ const usePickerCore = <F extends string>({
 
     const handleShellClick = () => {
         inputRefs[activeField].current?.focus();
-        togglePopover(true);
+
+        if (!opensFromIconOnly) togglePopover(true);
     };
 
     // The icon toggles the popover, so it can also close it.
     const handleIconClick = () => {
-        inputRefs[activeField].current?.focus();
-        togglePopover(!popoverOpenRef.current);
+        const input = inputRefs[activeField].current;
+
+        if (!opensFromIconOnly || popoverOpenRef.current) {
+            input?.focus();
+            togglePopover(!popoverOpenRef.current);
+            return;
+        }
+
+        if (!isInteractive) return;
+
+        // A focused input keeps the virtual keyboard open, so the focus leaves it; a pick brings it back.
+        input?.blur();
+        togglePopover(true);
     };
 
     return {

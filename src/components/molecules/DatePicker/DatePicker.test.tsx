@@ -129,6 +129,16 @@ const openPopover = (setup: ReactWrapper, index = 0) => {
     setup.update();
 };
 
+/**
+ * Opens the calendar the way a phone does: the field is left to typing there, so the icon opens it,
+ * for the field that was pressed last.
+ */
+const openFromIcon = (setup: ReactWrapper, index = 0) => {
+    inputs(setup).at(index).simulate("click");
+    setup.find(".pickerShell__icon").hostNodes().simulate("click");
+    setup.update();
+};
+
 const blurInput = (setup: ReactWrapper, index = 0) => {
     inputs(setup).at(index).simulate("blur", { relatedTarget: null });
     setup.update();
@@ -1577,13 +1587,68 @@ describe("DatePicker", () => {
     describe("on a phone", () => {
         afterEach(() => setWindowWidth(initialInnerWidth));
 
-        it("keeps the virtual keyboard closed and hides the caret, since the calendar opens where it would appear", () => {
+        it("leaves the field to typing and opens the calendar from the icon, with the virtual keyboard closed", () => {
+            window.scrollTo = jest.fn();
             setWindowWidth(500);
 
             const picker = mountSingle();
 
+            openPopover(picker);
+            expect(picker.find(".datePicker__calendar").exists()).toBeFalsy();
+            expect(inputs(picker).prop("inputMode")).toBe("numeric");
+            expect(inputs(picker).hasClass("pickerMaskedInput_keyboardHidden")).toBeFalsy();
+
+            openFromIcon(picker);
+            expect(picker.find(".datePicker__calendar").exists()).toBeTruthy();
             expect(inputs(picker).prop("inputMode")).toBe("none");
             expect(inputs(picker).hasClass("pickerMaskedInput_keyboardHidden")).toBeTruthy();
+
+            picker.unmount();
+        });
+
+        it("takes the focus out of the field when the icon opens the calendar, and back with a pick", () => {
+            window.scrollTo = jest.fn();
+            setWindowWidth(500);
+
+            const container = document.createElement("div");
+
+            document.body.appendChild(container);
+
+            const onBlur = jest.fn();
+            const picker = mount(<DatePicker onBlur={onBlur} />, {
+                wrappingComponent: GeneUIProvider,
+                attachTo: container
+            });
+            const input = inputs(picker).getDOMNode<HTMLInputElement>();
+
+            input.focus();
+            openFromIcon(picker);
+            expect(document.activeElement).not.toBe(input);
+            expect(onBlur).toHaveBeenCalledTimes(1);
+            expect(picker.find(".datePicker__calendar").exists()).toBeTruthy();
+
+            click(picker, "Friday, November 20, 2026");
+            expect(document.activeElement).toBe(input);
+            expect(inputs(picker).prop("inputMode")).toBe("none");
+
+            act(() => input.blur());
+            expect(onBlur).toHaveBeenLastCalledWith("2026-11-20", expect.anything());
+
+            picker.unmount();
+            container.remove();
+        });
+
+        it("types a date without opening the calendar", () => {
+            setWindowWidth(500);
+
+            const onChange = jest.fn();
+            const picker = mountSingle({ onChange });
+
+            openPopover(picker);
+            typeInto(picker, "15/03/2026");
+
+            expect(changedValues(onChange)).toEqual(["2026-03-15"]);
+            expect(picker.find(".datePicker__calendar").exists()).toBeFalsy();
 
             picker.unmount();
         });
@@ -1594,7 +1659,7 @@ describe("DatePicker", () => {
 
             const picker = mountSingle({ size: "small" });
 
-            openPopover(picker);
+            openFromIcon(picker);
 
             const calendar = picker.find(".datePicker__calendar");
 
@@ -1613,7 +1678,7 @@ describe("DatePicker", () => {
 
             const picker = mountSingle({ presets: SINGLE_PRESETS });
 
-            openPopover(picker);
+            openFromIcon(picker);
 
             const calendar = picker.find(".datePicker__calendar").getDOMNode();
 
@@ -1671,13 +1736,20 @@ describe("Date range picker", () => {
         expect(inputs(setup).at(1).prop("value")).toBe("2026.03.12");
     });
 
-    it("uses the numeric keyboard, and keeps the virtual keyboard closed on a phone", () => {
+    it("uses the numeric keyboard, and keeps the virtual keyboard closed while the calendar is open on a phone", () => {
         expect(inputs(setup).map((input) => input.prop("inputMode"))).toEqual(["numeric", "numeric"]);
 
+        window.scrollTo = jest.fn();
         setWindowWidth(500);
 
         const range = mountRange();
 
+        openPopover(range, 1);
+        expect(range.find(".datePicker__calendar").exists()).toBeFalsy();
+        expect(inputs(range).map((input) => input.prop("inputMode"))).toEqual(["numeric", "numeric"]);
+
+        openFromIcon(range, 1);
+        expect(range.find(".datePicker__calendar").exists()).toBeTruthy();
         expect(inputs(range).map((input) => input.prop("inputMode"))).toEqual(["none", "none"]);
 
         range.unmount();
@@ -1704,7 +1776,7 @@ describe("Date range picker", () => {
 
         const range = mountRange({ defaultValue: { start: "2026-11-10", end: "2026-12-03" } });
 
-        openPopover(range, 1);
+        openFromIcon(range, 1);
         expect(headings(range)).toEqual(["December 2026"]);
         expect(range.find(".datePicker__cell_empty")).toHaveLength(11);
         expect(range.find("button.datePicker__cell_band").map((cell) => cell.text())).toEqual(["1", "2", "3"]);
@@ -1719,7 +1791,7 @@ describe("Date range picker", () => {
 
         const range = mountRange();
 
-        openPopover(range, 0);
+        openFromIcon(range, 0);
         click(range, "Tuesday, November 10, 2026");
         click(range, "November, choose month");
         click(range, "December 2026");

@@ -160,13 +160,14 @@ const PickerShell: FC<IPickerShellProps> = ({
                             />
                         )}
                         {Icon && (
-                            <Icon
-                                size={20}
-                                className="pickerShell__icon"
-                                aria-hidden="true"
+                            <span
+                                role="presentation"
+                                className="pickerShell__iconArea"
                                 onMouseDown={keepFocus}
                                 onClick={onIconClick}
-                            />
+                            >
+                                <Icon size={20} className="pickerShell__icon" aria-hidden="true" />
+                            </span>
                         )}
                     </div>
                 )}

@@ -262,8 +262,9 @@ type PickerSetupOptions = Pick<IDatePickerBaseProps, "id" | "format" | "localiza
 
 /**
  * Derived values shared by both pickers: ids, texts, the mask of the format, the read-only state,
- * which `disabled` takes precedence over, and the keyboard hint. On phones the calendar opens where
- * the virtual keyboard would appear, so the keyboard stays closed there.
+ * which `disabled` takes precedence over, and whether the picker is shown on a phone. There the
+ * calendar opens where the virtual keyboard would appear, so the field is left to typing, the icon
+ * opens the calendar, and the keyboard stays closed while the calendar is open.
  */
 const usePickerSetup = ({ id, format: formatProp, localization, disabled, readOnly }: PickerSetupOptions) => {
     const { breakpoint } = useContext(GeneUIDesignSystemContext);
@@ -275,6 +276,7 @@ const usePickerSetup = ({ id, format: formatProp, localization, disabled, readOn
 
     return {
         format,
+        isMobile: !!breakpoint?.isMobileBreakpoint,
         isReadOnly: !!readOnly && !disabled,
         generatedId,
         popoverId: `${generatedId}-popover`,
@@ -282,7 +284,6 @@ const usePickerSetup = ({ id, format: formatProp, localization, disabled, readOn
         mask,
         maskTrack,
         inputKey: mask,
-        inputMode: breakpoint?.isMobileBreakpoint ? ("none" as const) : ("numeric" as const),
         inputSize: mask.length + 1
     };
 };
@@ -319,7 +320,8 @@ const SingleDatePicker = forwardRef<HTMLDivElement, ISingleDatePickerProps>(
             format: setup.format,
             clearable,
             disabled,
-            readOnly: setup.isReadOnly
+            readOnly: setup.isReadOnly,
+            opensFromIconOnly: setup.isMobile
         });
 
         return (
@@ -353,7 +355,7 @@ const SingleDatePicker = forwardRef<HTMLDivElement, ISingleDatePickerProps>(
                     mask={setup.mask}
                     maskReplacement={DATE_MASK_REPLACEMENT}
                     maskTrack={setup.maskTrack}
-                    inputMode={setup.inputMode}
+                    inputMode={setup.isMobile && popoverProps.open ? "none" : "numeric"}
                     inputSize={setup.inputSize}
                 />
                 <PickerPopover {...popoverProps} id={setup.popoverId} mobileHeightMode="fit">
@@ -397,7 +399,8 @@ const RangeDatePicker = forwardRef<HTMLDivElement, IRangeDatePickerProps>(
             format: setup.format,
             clearable,
             disabled,
-            readOnly: setup.isReadOnly
+            readOnly: setup.isReadOnly,
+            opensFromIconOnly: setup.isMobile
         });
 
         const ids = { start: `${setup.generatedId}-start`, end: `${setup.generatedId}-end` };
@@ -434,7 +437,7 @@ const RangeDatePicker = forwardRef<HTMLDivElement, IRangeDatePickerProps>(
                     mask={setup.mask}
                     maskReplacement={DATE_MASK_REPLACEMENT}
                     maskTrack={setup.maskTrack}
-                    inputMode={setup.inputMode}
+                    inputMode={setup.isMobile && popoverProps.open ? "none" : "numeric"}
                     inputSize={setup.inputSize}
                 />
                 <PickerPopover {...popoverProps} id={setup.popoverId} mobileHeightMode="fit">

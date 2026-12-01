@@ -150,6 +150,7 @@ interface IDatePickerHookOptions {
     clearable?: boolean;
     disabled?: boolean;
     readOnly?: boolean;
+    opensFromIconOnly?: boolean;
     onClear?: () => void;
     onOpenChange?: (open: boolean) => void;
 }
