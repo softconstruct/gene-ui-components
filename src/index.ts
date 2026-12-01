@@ -174,6 +174,7 @@ export { default as AreaChart, IAreaChartProps, IAreaChartSeries } from "./compo
 export { default as DualAxisChart, IDualAxisChartProps, IDualAxisChartSeries } from "./components/charts/DualAxisChart";
 export { default as PieChart, IPieChartProps, IPieChartSeries } from "./components/charts/PieChart";
 export { default as DonutChart, IDonutChartProps, IDonutChartSeries } from "./components/charts/DonutChart";
+export { default as HeatMap, IHeatMapProps, IHeatMapSeries } from "./components/charts/HeatMap";
 export { default as TreeMap, ITreeMapProps, ITreeMapSeries } from "./components/charts/TreeMap";
 
 // Providers

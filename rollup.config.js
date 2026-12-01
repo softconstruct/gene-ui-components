@@ -67,6 +67,7 @@ export default {
         "react-dom",
         "prop-types",
         "highcharts",
+        "highcharts/modules/heatmap",
         "highcharts/modules/treemap",
         "highcharts-react-official"
     ],
