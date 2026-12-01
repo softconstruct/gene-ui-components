@@ -9,10 +9,10 @@ import Popover, { IPopoverRef } from "@components/atoms/Popover/Popover";
 import PopoverBody from "@components/atoms/Popover/PopoverBody";
 import Scrollbar from "@components/atoms/Scrollbar";
 import { IMenuItemProps, Menu, MenuItem } from "@components/molecules/Menu";
+import NavigationColItem from "@components/molecules/Navigation/NavigationColItem";
 import NavigationItem from "@components/molecules/Navigation/NavigationItem";
 import NavigationMenuHeader from "@components/molecules/Navigation/NavigationMenuHeader";
 import NavigationMobile from "@components/molecules/Navigation/NavigationMobile/NavigationMobile";
-import NavigationColItem from "@components/molecules/Navigation/NavigattionColItem";
 import { GeneUIDesignSystemContext } from "@components/providers/GeneUIProvider";
 
 // Hooks
