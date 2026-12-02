@@ -33,8 +33,8 @@ const meta: Meta<INavigationProps> = {
 
 export default meta;
 
-const NavigationStoryComponent = (props: INavigationProps) => {
-    const [isNavigationOpen, setIsNavigationOpen] = useState(false);
+const NavigationStoryComponent = ({ open, ...props }: INavigationProps) => {
+    const [isNavigationOpen, setIsNavigationOpen] = useState(!!open);
     const [activePath, setActivePath] = useState<string | null>("/performance");
 
     const onClickHandler = (path: string) => {
@@ -70,6 +70,18 @@ export const Default: Story = {
     args: {
         createButtonText: "Create",
         mobileTitle: "Navigation"
+    }
+};
+
+export const MobileOpened: Story = {
+    render: (props) => <NavigationStoryComponent {...props} />,
+    args: {
+        open: true,
+        createButtonText: "Create",
+        mobileTitle: "Navigation"
+    },
+    parameters: {
+        viewport: { defaultViewport: "iphone6" }
     }
 };
 
