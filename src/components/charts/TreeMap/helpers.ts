@@ -35,17 +35,24 @@ export const getValue = (item: ITreeMapSeries): number => {
 const getShade = (color: string, level: number) =>
     level ? String(Highcharts.color(color).tweenTo(Highcharts.color("#ffffff"), level * SUB_CHANNEL_TINT)) : color;
 
-export const resolveNode = (item: ITreeMapSeries, baseColor: string, level = 0): ITreeMapNode => ({
+export const resolveNode = (
+    item: ITreeMapSeries,
+    probe: HTMLElement | null,
+    baseColor: string,
+    level = 0
+): ITreeMapNode => ({
     name: item.name,
     value: getValue(item),
     color: getShade(baseColor, level),
     children: (item.subChannels ?? [])
         .filter((subChannel) => getValue(subChannel) > 0)
-        .map((subChannel) =>
-            subChannel.color
-                ? resolveNode(subChannel, resolveChartSeriesColor(subChannel.color))
-                : resolveNode(subChannel, baseColor, level + 1)
-        )
+        .map((subChannel) => {
+            const ownColor = subChannel.color && (resolveChartSeriesColor(probe, subChannel.color) || subChannel.color);
+
+            return ownColor
+                ? resolveNode(subChannel, probe, ownColor)
+                : resolveNode(subChannel, probe, baseColor, level + 1);
+        })
 });
 
 const getNode = (nodes: ITreeMapNode[], path: number[]) =>

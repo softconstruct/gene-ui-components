@@ -50,12 +50,12 @@ describe("HeatMap", () => {
         const options = getOptions(mountHeatMap());
 
         expect(options.chart.type).toBe("heatmap");
-        // series[rowIndex].data[columnIndex] -> { id, x, y, value }
+        // series[rowIndex].data[columnIndex] -> [x, y, value]
         expect(options.series[0].data).toEqual([
-            { id: "0-0", x: 0, y: 0, value: 10 },
-            { id: "1-0", x: 1, y: 0, value: 20 },
-            { id: "0-1", x: 0, y: 1, value: 30 },
-            { id: "1-1", x: 1, y: 1, value: null }
+            [0, 0, 10],
+            [1, 0, 20],
+            [0, 1, 30],
+            [1, 1, null]
         ]);
         expect(options.xAxis.categories).toEqual(categories);
         expect(options.yAxis.categories).toEqual(["01:00", "02:00"]);

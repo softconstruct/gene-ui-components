@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useMemo, useRef, useState } from "react";
+import React, { FC, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
@@ -15,6 +15,7 @@ import ChartTooltip, { IChartTooltipItem } from "@internal/components/ChartToolt
 import {
     CHART_AXIS_LABEL_STYLE,
     CHART_AXIS_TITLE_STYLE,
+    getDefaultGroupedChartSeriesColorToken,
     mergeChartOptions,
     resolveGroupedChartSeriesColor
 } from "../../../helpers/charts";
@@ -33,7 +34,7 @@ interface IAreaChartSeries {
     data: number[];
     /**
      * Optional line / area color. Defaults cycle through the grouped chart accent palette.
-     * Accepts any CSS color; a CSS variable or a custom-property name (`--name`) follows the theme.
+     * CSS variables / custom-property names are resolved through a DOM probe for Highcharts.
      */
     color?: string;
 }
@@ -130,13 +131,12 @@ const closedTooltip: IAreaChartTooltipState = { open: false, items: [], category
 
 /** Area fill opacity at the top of the gradient; it fades to fully transparent at the bottom. */
 const AREA_FILL_OPACITY = 0.3;
-const AREA_FILL_END_OPACITY = 0.001;
 
 const getAreaFillColor = (color: string): Highcharts.GradientColorObject => ({
     linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
     stops: [
         [0, Highcharts.color(color).setOpacity(AREA_FILL_OPACITY).get("rgba") as string],
-        [1, Highcharts.color(color).setOpacity(AREA_FILL_END_OPACITY).get("rgba") as string]
+        [1, Highcharts.color(color).setOpacity(0).get("rgba") as string]
     ]
 });
 
@@ -163,20 +163,12 @@ const AreaChart: FC<IAreaChartProps> = ({
     valueFormatter = defaultValueFormatter,
     options
 }) => {
+    const colorProbeRef = useRef<HTMLSpanElement>(null);
     const bodyRef = useRef<HTMLDivElement>(null);
     const highlightRef = useRef<{ chart: Highcharts.Chart; categoryIndex: number } | null>(null);
     const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    const resolvedSeries = useMemo<IAreaChartSeries[]>(
-        () =>
-            series?.some(({ data }) => data?.length)
-                ? series.map((seriesItem, index) => ({
-                      ...seriesItem,
-                      color: resolveGroupedChartSeriesColor(seriesItem.color, index)
-                  }))
-                : [],
-        [series]
-    );
+    const [resolvedSeries, setResolvedSeries] = useState<IAreaChartSeries[]>([]);
     // One state object so a hover is a single render (Highcharts events are not batched by React 16).
     const [tooltip, setTooltip] = useState<IAreaChartTooltipState>(closedTooltip);
     const [hiddenSeriesIndexes, setHiddenSeriesIndexes] = useState<Record<number, boolean>>({});
@@ -294,6 +286,27 @@ const AreaChart: FC<IAreaChartProps> = ({
     };
 
     useEffect(() => cancelScheduledHide, []);
+
+    useLayoutEffect(() => {
+        if (!series?.length || !series.some(({ data }) => data?.length)) {
+            setResolvedSeries([]);
+            return;
+        }
+
+        const probe = colorProbeRef.current;
+
+        setResolvedSeries(
+            series.map((seriesItem, index) => {
+                const fallbackColor = `var(${getDefaultGroupedChartSeriesColorToken(index)})`;
+                const resolved = resolveGroupedChartSeriesColor(probe, seriesItem.color, index);
+
+                return {
+                    ...seriesItem,
+                    color: resolved || seriesItem.color || fallbackColor
+                };
+            })
+        );
+    }, [series]);
 
     const legendItems = useMemo(
         () =>
@@ -456,6 +469,12 @@ const AreaChart: FC<IAreaChartProps> = ({
                 areaChart_legendExpanded: isLegendExpanded
             })}
         >
+            <span
+                ref={colorProbeRef}
+                className="areaChart__colorProbe"
+                style={{ backgroundColor: `var(${getDefaultGroupedChartSeriesColorToken(0)})` }}
+                aria-hidden
+            />
             {subtitle && <ChartSubtitle className="areaChart__subtitle">{subtitle}</ChartSubtitle>}
             <div
                 ref={bodyRef}

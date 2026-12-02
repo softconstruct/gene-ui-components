@@ -1,6 +1,7 @@
-import React, { FC, useMemo, useRef, useState } from "react";
+import React, { FC, useLayoutEffect, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 import Highcharts from "highcharts";
+import HighchartsHeatmap from "highcharts/modules/heatmap";
 import HighchartsReact from "highcharts-react-official";
 
 // Components
@@ -14,6 +15,7 @@ import ChartTooltip, { IChartTooltipItem } from "@internal/components/ChartToolt
 import {
     CHART_AXIS_LABEL_STYLE,
     CHART_AXIS_TITLE_STYLE,
+    DEFAULT_CHART_SERIES_COLOR_TOKEN,
     mergeChartOptions,
     parseChartColor,
     resolveChartSeriesColor
@@ -22,8 +24,10 @@ import {
 // Styles
 import "./HeatMap.scss";
 
-// Highcharts modules
-import "highcharts/modules/heatmap";
+// Highcharts 11 ships modules as factories; from 12 they self-register on import.
+if (typeof HighchartsHeatmap === "function") {
+    HighchartsHeatmap(Highcharts);
+}
 
 interface IHeatMapSeries {
     /**
@@ -53,7 +57,7 @@ interface IHeatMapProps {
     /**
      * Optional color of the highest value; lower values fade towards transparent.
      * Defaults to `--guit-sem-color-background-accent-blue-2`.
-     * Accepts any CSS color; a CSS variable or a custom-property name (`--name`) follows the theme.
+     * CSS variables / custom-property names are resolved through a DOM probe for Highcharts.
      */
     color?: string;
     /**
@@ -109,6 +113,7 @@ interface IHeatMapProps {
 
 const defaultValueFormatter = (value: number) => `${value}`;
 
+const defaultSeriesColor = `var(${DEFAULT_CHART_SERIES_COLOR_TOKEN})`;
 /** Opacity of the series color at the low end of the scale (Figma gradient start). */
 const MIN_COLOR_OPACITY = 0.1;
 
@@ -138,7 +143,8 @@ const HeatMap: FC<IHeatMapProps> = ({
     valueFormatter = defaultValueFormatter,
     options
 }) => {
-    const seriesColor = resolveChartSeriesColor(color);
+    const colorProbeRef = useRef<HTMLSpanElement>(null);
+    const [colors, setColors] = useState({ series: color || defaultSeriesColor });
     const [isTooltipOpen, setIsTooltipOpen] = useState(false);
     const [tooltip, setTooltip] = useState<{ title: string; items: IChartTooltipItem[]; key: string }>({
         title: "",
@@ -175,7 +181,7 @@ const HeatMap: FC<IHeatMapProps> = ({
                     {
                         name: series?.[point.y as number]?.name ?? "",
                         value: valueFormatter(point.value),
-                        color: pointColor ?? seriesColor
+                        color: pointColor ?? colors.series
                     }
                 ],
                 key: `${point.x}-${point.y}`
@@ -190,6 +196,15 @@ const HeatMap: FC<IHeatMapProps> = ({
         },
         hide: () => setIsTooltipOpen(false)
     };
+
+    useLayoutEffect(() => {
+        const probe = colorProbeRef.current;
+
+        setColors({
+            // Never blank the plot: keep a concrete color when possible, otherwise a token var / provided color.
+            series: resolveChartSeriesColor(probe, color) || color || defaultSeriesColor
+        });
+    }, [color]);
 
     const chartOptions = useMemo(() => {
         if (!series || !hasData) {
@@ -224,8 +239,8 @@ const HeatMap: FC<IHeatMapProps> = ({
                 min,
                 max,
                 reversed: isRtl,
-                minColor: Highcharts.color(seriesColor).setOpacity(MIN_COLOR_OPACITY).get("rgba") as string,
-                maxColor: seriesColor,
+                minColor: Highcharts.color(colors.series).setOpacity(MIN_COLOR_OPACITY).get("rgba") as string,
+                maxColor: colors.series,
                 gridLineColor: "var(--guit-sem-color-border-neutral-1)",
                 labels: {
                     style: CHART_AXIS_LABEL_STYLE,
@@ -284,12 +299,7 @@ const HeatMap: FC<IHeatMapProps> = ({
                 {
                     type: "heatmap",
                     data: series.flatMap(({ data }, rowIndex) =>
-                        (data ?? []).map((value, columnIndex) => ({
-                            id: `${columnIndex}-${rowIndex}`,
-                            x: columnIndex,
-                            y: rowIndex,
-                            value
-                        }))
+                        (data ?? []).map((value, columnIndex) => [columnIndex, rowIndex, value])
                     ),
                     animation: false
                 }
@@ -299,13 +309,13 @@ const HeatMap: FC<IHeatMapProps> = ({
         return mergeChartOptions(baseOptions, options);
     }, [
         categories,
+        colors,
         hasData,
         isRtl,
         max,
         min,
         options,
         series,
-        seriesColor,
         showLegend,
         valueFormatter,
         xAxisTitle,
@@ -314,6 +324,7 @@ const HeatMap: FC<IHeatMapProps> = ({
 
     return (
         <div className={classNames("heatMap", className)}>
+            <span ref={colorProbeRef} className="heatMap__colorProbe" aria-hidden />
             {subtitle && <ChartSubtitle className="heatMap__subtitle">{subtitle}</ChartSubtitle>}
             <div className="heatMap__body">
                 {loading && (

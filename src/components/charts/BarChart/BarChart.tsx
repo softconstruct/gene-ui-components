@@ -1,4 +1,4 @@
-import React, { FC, useMemo, useRef, useState } from "react";
+import React, { FC, useLayoutEffect, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
@@ -15,6 +15,7 @@ import ChartTooltip, { IChartTooltipItem } from "@internal/components/ChartToolt
 import {
     CHART_AXIS_LABEL_STYLE,
     CHART_AXIS_TITLE_STYLE,
+    DEFAULT_CHART_SERIES_COLOR_TOKEN,
     mergeChartOptions,
     resolveChartSeriesColor
 } from "../../../helpers/charts";
@@ -33,7 +34,7 @@ interface IBarChartSeries {
     data: number[];
     /**
      * Optional bar color. Defaults to `--guit-sem-color-background-accent-blue-2`.
-     * Accepts any CSS color; a CSS variable or a custom-property name (`--name`) follows the theme.
+     * CSS variables / custom-property names are resolved through a DOM probe for Highcharts.
      */
     color?: string;
 }
@@ -120,6 +121,8 @@ interface IBarChartProps {
 
 const defaultValueFormatter = (value: number) => `${value}`;
 
+const defaultSeriesColor = `var(${DEFAULT_CHART_SERIES_COLOR_TOKEN})`;
+
 /**
  * Single-series bar (column) chart built on Highcharts. `direction` renders a vertical column
  * (default) or a horizontal bar. Use GroupedBarChart for multiple series per category.
@@ -145,6 +148,8 @@ const BarChart: FC<IBarChartProps> = ({
     valueFormatter = defaultValueFormatter,
     options
 }) => {
+    const colorProbeRef = useRef<HTMLSpanElement>(null);
+    const [resolvedColor, setResolvedColor] = useState(series?.color || defaultSeriesColor);
     const [isTooltipOpen, setIsTooltipOpen] = useState(false);
     const [tooltipItems, setTooltipItems] = useState<IChartTooltipItem[]>([]);
     const [tooltipPointIndex, setTooltipPointIndex] = useState<number | null>(null);
@@ -207,10 +212,27 @@ const BarChart: FC<IBarChartProps> = ({
         }
     };
 
-    const resolvedSeries = useMemo(
-        () => (series?.data?.length ? { ...series, color: resolveChartSeriesColor(series.color) } : null),
-        [series]
-    );
+    useLayoutEffect(() => {
+        if (!series?.data?.length) {
+            setResolvedColor(defaultSeriesColor);
+            return;
+        }
+
+        const resolved = resolveChartSeriesColor(colorProbeRef.current, series.color);
+        // Never blank the plot: keep a concrete color when possible, otherwise a token var / provided color.
+        setResolvedColor(resolved || series.color || defaultSeriesColor);
+    }, [series?.color, series?.data?.length]);
+
+    const resolvedSeries = useMemo(() => {
+        if (!series?.data?.length) {
+            return null;
+        }
+
+        return {
+            ...series,
+            color: resolvedColor || series.color || defaultSeriesColor
+        };
+    }, [resolvedColor, series]);
 
     const legendItems = useMemo(
         () =>
@@ -345,6 +367,12 @@ const BarChart: FC<IBarChartProps> = ({
 
     return (
         <div className={classNames("barChart", className)}>
+            <span
+                ref={colorProbeRef}
+                className="barChart__colorProbe"
+                style={{ backgroundColor: defaultSeriesColor }}
+                aria-hidden
+            />
             {subtitle && <ChartSubtitle className="barChart__subtitle">{subtitle}</ChartSubtitle>}
             <div className="barChart__body">
                 {loading && (

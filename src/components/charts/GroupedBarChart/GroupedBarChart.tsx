@@ -1,4 +1,4 @@
-import React, { FC, useMemo, useRef, useState } from "react";
+import React, { FC, useLayoutEffect, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
@@ -15,6 +15,7 @@ import ChartTooltip, { IChartTooltipItem } from "@internal/components/ChartToolt
 import {
     CHART_AXIS_LABEL_STYLE,
     CHART_AXIS_TITLE_STYLE,
+    getDefaultGroupedChartSeriesColorToken,
     mergeChartOptions,
     resolveGroupedChartSeriesColor
 } from "../../../helpers/charts";
@@ -33,7 +34,7 @@ interface IGroupedBarChartSeries {
     data: number[];
     /**
      * Optional bar color. Defaults cycle through the grouped chart accent palette.
-     * Accepts any CSS color; a CSS variable or a custom-property name (`--name`) follows the theme.
+     * CSS variables / custom-property names are resolved through a DOM probe for Highcharts.
      */
     color?: string;
 }
@@ -141,18 +142,10 @@ const GroupedBarChart: FC<IGroupedBarChartProps> = ({
     valueFormatter = defaultValueFormatter,
     options
 }) => {
+    const colorProbeRef = useRef<HTMLSpanElement>(null);
     const bodyRef = useRef<HTMLDivElement>(null);
 
-    const resolvedSeries = useMemo<IGroupedBarChartSeries[]>(
-        () =>
-            series?.some(({ data }) => data?.length)
-                ? series.map((seriesItem, index) => ({
-                      ...seriesItem,
-                      color: resolveGroupedChartSeriesColor(seriesItem.color, index)
-                  }))
-                : [],
-        [series]
-    );
+    const [resolvedSeries, setResolvedSeries] = useState<IGroupedBarChartSeries[]>([]);
     const [isTooltipOpen, setIsTooltipOpen] = useState(false);
     const [tooltipItems, setTooltipItems] = useState<IChartTooltipItem[]>([]);
     const [tooltipCategoryIndex, setTooltipCategoryIndex] = useState<number | null>(null);
@@ -212,6 +205,27 @@ const GroupedBarChart: FC<IGroupedBarChartProps> = ({
             setTooltipItems([]);
         }
     };
+
+    useLayoutEffect(() => {
+        if (!series?.length || !series.some(({ data }) => data?.length)) {
+            setResolvedSeries([]);
+            return;
+        }
+
+        const probe = colorProbeRef.current;
+
+        setResolvedSeries(
+            series.map((seriesItem, index) => {
+                const fallbackColor = `var(${getDefaultGroupedChartSeriesColorToken(index)})`;
+                const resolved = resolveGroupedChartSeriesColor(probe, seriesItem.color, index);
+
+                return {
+                    ...seriesItem,
+                    color: resolved || seriesItem.color || fallbackColor
+                };
+            })
+        );
+    }, [series]);
 
     const legendItems = useMemo(
         () =>
@@ -342,6 +356,12 @@ const GroupedBarChart: FC<IGroupedBarChartProps> = ({
                 groupedBarChart_legendExpanded: isLegendExpanded
             })}
         >
+            <span
+                ref={colorProbeRef}
+                className="groupedBarChart__colorProbe"
+                style={{ backgroundColor: `var(${getDefaultGroupedChartSeriesColorToken(0)})` }}
+                aria-hidden
+            />
             {subtitle && <ChartSubtitle className="groupedBarChart__subtitle">{subtitle}</ChartSubtitle>}
             <div
                 ref={bodyRef}

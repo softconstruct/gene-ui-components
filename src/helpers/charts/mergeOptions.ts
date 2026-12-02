@@ -7,10 +7,8 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> =>
  * Deep-merges Highcharts options. Arrays from `override` replace `base` arrays.
  */
 export const mergeChartOptions = (base: Highcharts.Options, override?: Highcharts.Options): Highcharts.Options => {
-    const themedBase: Highcharts.Options = { palette: { colorScheme: "inherit" }, ...base };
-
     if (!override) {
-        return themedBase;
+        return base;
     }
 
     const mergeDeep = (target: Record<string, unknown>, source: Record<string, unknown>): Record<string, unknown> => {
@@ -30,5 +28,5 @@ export const mergeChartOptions = (base: Highcharts.Options, override?: Highchart
         return result;
     };
 
-    return mergeDeep(themedBase as Record<string, unknown>, override as Record<string, unknown>) as Highcharts.Options;
+    return mergeDeep(base as Record<string, unknown>, override as Record<string, unknown>) as Highcharts.Options;
 };

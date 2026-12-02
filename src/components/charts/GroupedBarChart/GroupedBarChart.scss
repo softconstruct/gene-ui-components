@@ -10,6 +10,14 @@
         min-height: 100%;
     }
 
+    &__colorProbe {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
     &__body {
         position: relative;
         flex: 1 1 auto;

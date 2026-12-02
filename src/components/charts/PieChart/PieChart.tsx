@@ -1,4 +1,4 @@
-import React, { FC, useMemo, useRef, useState } from "react";
+import React, { FC, useLayoutEffect, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
@@ -12,7 +12,11 @@ import ChartSubtitle from "@internal/components/ChartSubtitle";
 import ChartTooltip, { IChartTooltipItem } from "@internal/components/ChartTooltip";
 
 // Helpers
-import { mergeChartOptions, resolveGroupedChartSeriesColor } from "../../../helpers/charts";
+import {
+    getDefaultGroupedChartSeriesColorToken,
+    mergeChartOptions,
+    resolveGroupedChartSeriesColor
+} from "../../../helpers/charts";
 
 // Styles
 import "./PieChart.scss";
@@ -28,7 +32,7 @@ interface IPieChartSeries {
     value: number;
     /**
      * Optional slice color. Defaults cycle through the grouped chart accent palette.
-     * Accepts any CSS color; a CSS variable or a custom-property name (`--name`) follows the theme.
+     * CSS variables / custom-property names are resolved through a DOM probe for Highcharts.
      */
     color?: string;
 }
@@ -123,18 +127,10 @@ const PieChart: FC<IPieChartProps> = ({
     valueFormatter = defaultValueFormatter,
     options
 }) => {
+    const colorProbeRef = useRef<HTMLSpanElement>(null);
     const bodyRef = useRef<HTMLDivElement>(null);
 
-    const resolvedSeries = useMemo<IPieChartSeries[]>(
-        () =>
-            series?.some(({ value }) => value > 0)
-                ? series.map((seriesItem, index) => ({
-                      ...seriesItem,
-                      color: resolveGroupedChartSeriesColor(seriesItem.color, index)
-                  }))
-                : [],
-        [series]
-    );
+    const [resolvedSeries, setResolvedSeries] = useState<IPieChartSeries[]>([]);
     // One state object so a hover is a single render (Highcharts events are not batched by React 16).
     const [tooltip, setTooltip] = useState<IPieChartTooltipState>(closedTooltip);
     const [hiddenSeriesIndexes, setHiddenSeriesIndexes] = useState<Record<number, boolean>>({});
@@ -177,6 +173,27 @@ const PieChart: FC<IPieChartProps> = ({
         },
         hide: () => setTooltip(closedTooltip)
     };
+
+    useLayoutEffect(() => {
+        if (!series?.some(({ value }) => value > 0)) {
+            setResolvedSeries([]);
+            return;
+        }
+
+        const probe = colorProbeRef.current;
+
+        setResolvedSeries(
+            series.map((seriesItem, index) => {
+                const fallbackColor = `var(${getDefaultGroupedChartSeriesColorToken(index)})`;
+                const resolved = resolveGroupedChartSeriesColor(probe, seriesItem.color, index);
+
+                return {
+                    ...seriesItem,
+                    color: resolved || seriesItem.color || fallbackColor
+                };
+            })
+        );
+    }, [series]);
 
     const legendItems = useMemo(
         () =>
@@ -293,6 +310,12 @@ const PieChart: FC<IPieChartProps> = ({
                 pieChart_legendExpanded: isLegendExpanded
             })}
         >
+            <span
+                ref={colorProbeRef}
+                className="pieChart__colorProbe"
+                style={{ backgroundColor: `var(${getDefaultGroupedChartSeriesColorToken(0)})` }}
+                aria-hidden
+            />
             {subtitle && <ChartSubtitle className="pieChart__subtitle">{subtitle}</ChartSubtitle>}
             <div
                 ref={bodyRef}
