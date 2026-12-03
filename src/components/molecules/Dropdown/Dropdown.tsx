@@ -1,48 +1,31 @@
-import React, {
-    ChangeEvent,
-    FC,
-    KeyboardEvent,
-    MouseEvent,
-    RefCallback,
-    useEffect,
-    useMemo,
-    useRef,
-    useState
-} from "react";
+import React, { ChangeEvent, FC, KeyboardEvent, MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 
-import { CaretDownFilled, Magnifier } from "@geneui/icons";
+import { CaretDownFilled } from "@geneui/icons";
 
 // Components
-import Button from "@components/atoms/Button";
-import Loader from "@components/atoms/Loader";
-import { IPopoverRef, Popover, PopoverBody } from "@components/atoms/Popover";
-import Scrollbar from "@components/atoms/Scrollbar";
-import ButtonGroup from "@components/molecules/ButtonGroup";
-import Checkbox from "@components/molecules/Checkbox";
-import Empty from "@components/molecules/Empty";
+import { IPopoverRef } from "@components/atoms/Popover";
 import TextField from "@components/molecules/TextField";
 import { ITextFieldRef } from "@components/molecules/TextField/TextField";
 
+import DropdownPopover, { IDropdownPopoverRef } from "@internal/components/DropdownPopover";
+
 // Hooks
 import { useDebounce, useWindowSize } from "@hooks/index";
-
-// Styles
-import "./Dropdown.scss";
 
 // Constants
 import {
     DEFAULT_CLEAR_LABEL,
     DEFAULT_SEARCH_DEBOUNCE_MS,
     DEFAULT_SEARCH_PLACEHOLDER,
-    DEFAULT_SELECT_ALL_LABEL,
-    MENU_GAP_FROM_TARGET
+    DEFAULT_SELECT_ALL_LABEL
 } from "./constants";
-// Internal components
-import DropdownItem from "./DropdownItem/DropdownItem";
 import { getCompactSelectedView } from "./helpers";
 // Types
 import { DropdownStatus, DropdownVariant, IDropdownFooterActions, IDropdownOption } from "./types";
+
+// Styles
+import "./Dropdown.scss";
 
 interface IDropdownProps {
     /**
@@ -253,9 +236,8 @@ const Dropdown: FC<IDropdownProps> = ({
     const [popoverProps, setPopoverProps] = useState<Record<string, unknown>>({});
     const [internalSearchValue, setInternalSearchValue] = useState<string>(searchValue ?? defaultSearchValue ?? "");
     const triggerTextFieldRef = useRef<ITextFieldRef | null>(null);
-    const optionRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+    const dropdownPopoverRef = useRef<IDropdownPopoverRef | null>(null);
     const selectedOptionCacheRef = useRef<Record<string, IDropdownOption>>({});
-    const pendingFocusIndexRef = useRef<number | null>(null);
     const [triggerInputWidth, setTriggerInputWidth] = useState(0);
     const { width: windowWidth } = useWindowSize();
 
@@ -377,44 +359,10 @@ const Dropdown: FC<IDropdownProps> = ({
         !!enabledFilteredOptions.length && selectedEnabledFilteredOptionsCount === enabledFilteredOptions.length;
     const selectAllIndeterminate =
         selectedEnabledFilteredOptionsCount > 0 && selectedEnabledFilteredOptionsCount < enabledFilteredOptions.length;
-    const showMultiSelectActions = isMulti && !loading && !!filteredOptions.length;
-    const showHeader = searchable || showMultiSelectActions;
 
     const toggleOpen = () => {
         if (disabled) return;
         setIsOpen((prev) => !prev);
-    };
-
-    const getFocusableOptionButtons = (): HTMLButtonElement[] => {
-        return filteredOptions
-            .filter((option) => !(disabled || readOnly || option.disabled))
-            .map((option) => optionRefs.current[option.value])
-            .filter((node): node is HTMLButtonElement => !!node);
-    };
-    const focusOptionByIndex = (index: number) => {
-        const focusableOptions = getFocusableOptionButtons();
-
-        if (!focusableOptions.length) return;
-        const safeIndex = Math.max(0, Math.min(index, focusableOptions.length - 1));
-        focusableOptions[safeIndex].focus();
-    };
-
-    const focusPendingOptionIfReady = () => {
-        if (pendingFocusIndexRef.current === null) return;
-        const focusableOptions = getFocusableOptionButtons();
-        if (!focusableOptions.length) return;
-
-        const safeIndex = Math.max(0, Math.min(pendingFocusIndexRef.current, focusableOptions.length - 1));
-        pendingFocusIndexRef.current = null;
-        focusableOptions[safeIndex].focus();
-    };
-
-    const isSearchReadOnly = !!loading;
-
-    const searchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-        if (event.key !== "ArrowDown") return;
-        event.preventDefault();
-        focusOptionByIndex(0);
     };
 
     const triggerKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -425,54 +373,9 @@ const Dropdown: FC<IDropdownProps> = ({
 
         if (event.key === "ArrowDown") {
             event.preventDefault();
-            if (!isOpen) {
-                pendingFocusIndexRef.current = 0;
-                setIsOpen(true);
-                return;
-            }
-            focusOptionByIndex(0);
+            dropdownPopoverRef.current?.focusOption(0);
+            if (!isOpen) setIsOpen(true);
         }
-    };
-
-    const optionKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-        if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
-
-        const focusableOptions = getFocusableOptionButtons();
-        if (!focusableOptions.length) return;
-
-        const currentIndex = focusableOptions.indexOf(event.currentTarget);
-        if (currentIndex < 0) return;
-
-        event.preventDefault();
-
-        if (event.key === "Home") {
-            focusableOptions[0].focus();
-            return;
-        }
-
-        if (event.key === "End") {
-            focusableOptions[focusableOptions.length - 1].focus();
-            return;
-        }
-
-        if (event.key === "ArrowDown") {
-            focusableOptions[Math.min(currentIndex + 1, focusableOptions.length - 1)].focus();
-            return;
-        }
-
-        focusableOptions[Math.max(currentIndex - 1, 0)].focus();
-    };
-
-    const createOptionRef = (optionValue: string): RefCallback<HTMLButtonElement> => {
-        return (node) => {
-            if (!node) {
-                delete optionRefs.current[optionValue];
-                return;
-            }
-
-            optionRefs.current[optionValue] = node;
-            focusPendingOptionIfReady();
-        };
     };
 
     const setSingleValue = (nextValue: string | null) => {
@@ -571,14 +474,6 @@ const Dropdown: FC<IDropdownProps> = ({
     }, [isOpen, resetSearchOnClose]);
 
     useEffect(() => {
-        if (!isOpen) {
-            pendingFocusIndexRef.current = null;
-            return;
-        }
-        focusPendingOptionIfReady();
-    }, [isOpen, filteredOptions, disabled, readOnly]);
-
-    useEffect(() => {
         onOpenChange?.(isOpen);
     }, [isOpen, onOpenChange]);
 
@@ -589,6 +484,8 @@ const Dropdown: FC<IDropdownProps> = ({
         onClick: toggleOpen,
         onKeyDown: triggerKeyDown
     };
+
+    const singleSelectedValues = selectedSingleValue === null ? [] : [selectedSingleValue];
 
     return (
         <div className={classNames("dropdown", className)}>
@@ -611,147 +508,41 @@ const Dropdown: FC<IDropdownProps> = ({
                 autoComplete="off"
             />
 
-            <Popover
-                setProps={setPopoverProps}
-                ref={popoverRef}
+            <DropdownPopover
+                ref={dropdownPopoverRef}
+                popoverRef={popoverRef}
                 open={isOpen}
+                setProps={setPopoverProps}
                 onClose={handlePopoverClose}
                 position="bottom-center"
-                withArrow={false}
                 fitReference
-                margin={MENU_GAP_FROM_TARGET}
                 disableMobileSpreadsheet={disableMobileSpreadsheet}
-            >
-                <PopoverBody withPadding={false} withScrollbar={false} className="dropdown__wrapper">
-                    <div className="dropdown__content">
-                        {showHeader && (
-                            <div className={classNames("dropdown__header", `dropdown__header_size_${size}`)}>
-                                {searchable && (
-                                    <div className="dropdown__search">
-                                        <TextField
-                                            value={searchTerm}
-                                            onChange={handleSearchChange}
-                                            onKeyDown={searchKeyDown}
-                                            onClear={clearSearchHandler}
-                                            clearable
-                                            inputMode="search"
-                                            readOnly={isSearchReadOnly}
-                                            autoFocus={searchAutoFocus}
-                                            placeholder={searchPlaceholder}
-                                            IconBefore={Magnifier}
-                                            size={size}
-                                            autoComplete="off"
-                                        />
-                                    </div>
-                                )}
-                                {showMultiSelectActions && (
-                                    <div className="dropdown__actions">
-                                        <Checkbox
-                                            className="dropdown__checkbox"
-                                            label={selectAllLabel}
-                                            checked={selectAllChecked}
-                                            indeterminate={selectAllIndeterminate}
-                                            onChange={selectAllHandler}
-                                            disabled={!filteredOptions.length || loading || disabled || readOnly}
-                                        />
-                                        <Button
-                                            appearance="secondary"
-                                            layout="text"
-                                            size="small"
-                                            onClick={clearAllHandler}
-                                            disabled={!selectedMultiOptions.length || loading || disabled || readOnly}
-                                        >
-                                            {clearLabel}
-                                        </Button>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                        {loading ? (
-                            <Scrollbar className="dropdown__emptyScrollbar">
-                                <div className="dropdown__loading">
-                                    <Loader text={loadingText} textPosition="below" />
-                                </div>
-                            </Scrollbar>
-                        ) : (
-                            <>
-                                {filteredOptions.length ? (
-                                    <div className="dropdown__body">
-                                        <Scrollbar className="dropdown__scrollbar">
-                                            <div
-                                                role="listbox"
-                                                aria-multiselectable={isMulti}
-                                                className="dropdown__list"
-                                            >
-                                                {filteredOptions.map((option) => (
-                                                    <DropdownItem
-                                                        key={option.id}
-                                                        label={option.label}
-                                                        variant={variant}
-                                                        selected={
-                                                            isMulti
-                                                                ? selectedMultipleValues.includes(option.value)
-                                                                : option.value === selectedSingleValue
-                                                        }
-                                                        disabled={disabled || readOnly || option.disabled}
-                                                        Icon={option.Icon}
-                                                        infoText={option.infoText}
-                                                        textAfter={option.textAfter}
-                                                        size={size}
-                                                        onClick={() => optionSelectHandler(option)}
-                                                        onKeyDown={optionKeyDown}
-                                                        buttonRef={createOptionRef(option.value)}
-                                                    />
-                                                ))}
-                                            </div>
-                                        </Scrollbar>
-                                        {!!actions && (
-                                            <div
-                                                className={classNames(
-                                                    "dropdown__footer",
-                                                    `dropdown__footer_size_${size}`
-                                                )}
-                                            >
-                                                <ButtonGroup size={size}>
-                                                    {actions?.secondary && (
-                                                        <Button
-                                                            appearance="secondary"
-                                                            layout="fill"
-                                                            size={size}
-                                                            onClick={actions.secondary.onClick}
-                                                            disabled={actions.secondary.disabled}
-                                                            aria-label={actions.secondary["aria-label"]}
-                                                        >
-                                                            {actions.secondary.text}
-                                                        </Button>
-                                                    )}
-                                                    {actions?.primary && (
-                                                        <Button
-                                                            appearance={status === "error" ? "danger" : "primary"}
-                                                            size={size}
-                                                            onClick={actions.primary.onClick}
-                                                            disabled={actions.primary.disabled}
-                                                            aria-label={actions.primary["aria-label"]}
-                                                        >
-                                                            {actions.primary.text}
-                                                        </Button>
-                                                    )}
-                                                </ButtonGroup>
-                                            </div>
-                                        )}
-                                    </div>
-                                ) : (
-                                    <Scrollbar className="dropdown__stateScrollbar">
-                                        <div className="dropdown__empty">
-                                            <Empty title={emptyText} size="small" />
-                                        </div>
-                                    </Scrollbar>
-                                )}
-                            </>
-                        )}
-                    </div>
-                </PopoverBody>
-            </Popover>
+                size={size}
+                variant={variant}
+                status={status}
+                disabled={disabled}
+                readOnly={readOnly}
+                options={filteredOptions}
+                selectedValues={isMulti ? selectedMultipleValues : singleSelectedValues}
+                onOptionSelect={optionSelectHandler}
+                searchable={searchable}
+                searchValue={searchTerm}
+                searchPlaceholder={searchPlaceholder}
+                searchAutoFocus={searchAutoFocus}
+                onSearchChange={handleSearchChange}
+                onSearchClear={clearSearchHandler}
+                selectAllLabel={selectAllLabel}
+                selectAllChecked={selectAllChecked}
+                selectAllIndeterminate={selectAllIndeterminate}
+                onSelectAll={selectAllHandler}
+                clearLabel={clearLabel}
+                clearDisabled={!selectedMultiOptions.length}
+                onClear={clearAllHandler}
+                loading={loading}
+                loadingText={loadingText}
+                emptyText={emptyText}
+                actions={actions}
+            />
         </div>
     );
 };

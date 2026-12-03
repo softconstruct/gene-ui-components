@@ -67,7 +67,7 @@ describe("Dropdown ", () => {
         setup.update();
         expect(getTriggerInput(setup).prop("value")).toBe("Option 1, Option 2");
 
-        setup.find(".dropdown__actions button").at(0).simulate("click");
+        setup.find(".dropdownPopover__actions button").at(0).simulate("click");
         setup.update();
 
         expect(getTriggerInput(setup).prop("value")).toBe("");
@@ -77,14 +77,14 @@ describe("Dropdown ", () => {
         setup.setProps({ variant: "multi", values: ["option-1"] });
         openDropdown(setup);
 
-        let selectAllCheckbox = setup.find(".dropdown__actions").find(Checkbox).at(0);
+        let selectAllCheckbox = setup.find(".dropdownPopover__actions").find(Checkbox).at(0);
         expect(selectAllCheckbox.prop("checked")).toBe(false);
         expect(selectAllCheckbox.prop("indeterminate")).toBe(true);
 
         setup.setProps({ values: ["option-1", "option-2", "option-3"] });
         setup.update();
 
-        selectAllCheckbox = setup.find(".dropdown__actions").find(Checkbox).at(0);
+        selectAllCheckbox = setup.find(".dropdownPopover__actions").find(Checkbox).at(0);
         expect(selectAllCheckbox.prop("checked")).toBe(true);
         expect(selectAllCheckbox.prop("indeterminate")).toBe(false);
     });
@@ -97,12 +97,12 @@ describe("Dropdown ", () => {
         setup.update();
 
         setup
-            .find(".dropdown__search input.textField__input")
+            .find(".dropdownPopover__search input.textField__input")
             .simulate("change", { target: { value: "Option 2" } } as React.ChangeEvent<HTMLInputElement>);
         setup.update();
 
         setup
-            .find(".dropdown__actions")
+            .find(".dropdownPopover__actions")
             .find(Checkbox)
             .find("input")
             .simulate("change", { target: { checked: true } } as React.ChangeEvent<HTMLInputElement>);
@@ -111,11 +111,11 @@ describe("Dropdown ", () => {
         expect(getTriggerInput(setup).prop("value")).toBe("Option 1, Option 2");
 
         setup
-            .find(".dropdown__search input.textField__input")
+            .find(".dropdownPopover__search input.textField__input")
             .simulate("change", { target: { value: "" } } as React.ChangeEvent<HTMLInputElement>);
         setup.update();
 
-        const selectAllCheckbox = setup.find(".dropdown__actions").find(Checkbox).at(0);
+        const selectAllCheckbox = setup.find(".dropdownPopover__actions").find(Checkbox).at(0);
         expect(selectAllCheckbox.prop("checked")).toBe(false);
         expect(selectAllCheckbox.prop("indeterminate")).toBe(true);
         expect(getTriggerInput(setup).prop("value")).toBe("Option 1, Option 2");
@@ -129,11 +129,11 @@ describe("Dropdown ", () => {
         setup.update();
 
         setup
-            .find(".dropdown__search input.textField__input")
+            .find(".dropdownPopover__search input.textField__input")
             .simulate("change", { target: { value: "Option 2" } } as React.ChangeEvent<HTMLInputElement>);
         setup.update();
 
-        const selectAllInput = setup.find(".dropdown__actions").find(Checkbox).find("input");
+        const selectAllInput = setup.find(".dropdownPopover__actions").find(Checkbox).find("input");
         selectAllInput.simulate("change", { target: { checked: true } } as React.ChangeEvent<HTMLInputElement>);
         setup.update();
         selectAllInput.simulate("change", { target: { checked: false } } as React.ChangeEvent<HTMLInputElement>);
@@ -142,11 +142,11 @@ describe("Dropdown ", () => {
         expect(getTriggerInput(setup).prop("value")).toBe("Option 1");
 
         setup
-            .find(".dropdown__search input.textField__input")
+            .find(".dropdownPopover__search input.textField__input")
             .simulate("change", { target: { value: "" } } as React.ChangeEvent<HTMLInputElement>);
         setup.update();
 
-        const selectAllCheckbox = setup.find(".dropdown__actions").find(Checkbox).at(0);
+        const selectAllCheckbox = setup.find(".dropdownPopover__actions").find(Checkbox).at(0);
         expect(selectAllCheckbox.prop("checked")).toBe(false);
         expect(selectAllCheckbox.prop("indeterminate")).toBe(true);
         expect(getTriggerInput(setup).prop("value")).toBe("Option 1");
@@ -221,7 +221,7 @@ describe("Dropdown ", () => {
         openDropdown(setup);
 
         setup
-            .find(".dropdown__search input.textField__input")
+            .find(".dropdownPopover__search input.textField__input")
             .simulate("change", { target: { value: "Op" } } as React.ChangeEvent<HTMLInputElement>);
 
         act(() => {
@@ -244,7 +244,7 @@ describe("Dropdown ", () => {
         openDropdown(setup);
 
         setup
-            .find(".dropdown__search input.textField__input")
+            .find(".dropdownPopover__search input.textField__input")
             .simulate("change", { target: { value: "Op" } } as React.ChangeEvent<HTMLInputElement>);
 
         act(() => {
@@ -260,11 +260,11 @@ describe("Dropdown ", () => {
         openDropdown(setup);
 
         setup
-            .find(".dropdown__search input.textField__input")
+            .find(".dropdownPopover__search input.textField__input")
             .simulate("change", { target: { value: "no-match" } } as React.ChangeEvent<HTMLInputElement>);
         setup.update();
 
-        expect(setup.find(".dropdown__search input.textField__input").prop("readOnly")).toBe(false);
+        expect(setup.find(".dropdownPopover__search input.textField__input").prop("readOnly")).toBe(false);
         expect(setup.find(".dropdownItem").length).toBe(0);
     });
 
@@ -302,26 +302,26 @@ describe("Dropdown ", () => {
         openDropdown(setup);
 
         setup
-            .find(".dropdown__search input.textField__input")
+            .find(".dropdownPopover__search input.textField__input")
             .simulate("change", { target: { value: "query" } } as React.ChangeEvent<HTMLInputElement>);
         setup.setProps({ options: [] });
         setup.update();
 
-        expect(setup.find(".dropdown__search input.textField__input").prop("readOnly")).toBe(false);
+        expect(setup.find(".dropdownPopover__search input.textField__input").prop("readOnly")).toBe(false);
     });
 
     it("allows typing in external search mode when options start empty", () => {
         setup.setProps({ searchable: true, filterFn: false as const, options: [] });
         openDropdown(setup);
 
-        expect(setup.find(".dropdown__search input.textField__input").prop("readOnly")).toBe(false);
+        expect(setup.find(".dropdownPopover__search input.textField__input").prop("readOnly")).toBe(false);
     });
 
     it("keeps search input editable when options start empty", () => {
         const emptySetup = mount(<Dropdown options={[]} searchable label="Label" />);
         openDropdown(emptySetup);
 
-        expect(emptySetup.find(".dropdown__search input.textField__input").prop("readOnly")).toBe(false);
+        expect(emptySetup.find(".dropdownPopover__search input.textField__input").prop("readOnly")).toBe(false);
         emptySetup.unmount();
     });
 
@@ -332,7 +332,7 @@ describe("Dropdown ", () => {
         openDropdown(setup);
 
         setup
-            .find(".dropdown__search input.textField__input")
+            .find(".dropdownPopover__search input.textField__input")
             .simulate("change", { target: { value: "Option 2" } } as React.ChangeEvent<HTMLInputElement>);
         act(() => {
             jest.advanceTimersByTime(DEFAULT_SEARCH_DEBOUNCE_MS);
@@ -355,7 +355,7 @@ describe("Dropdown ", () => {
         openDropdown(setup);
 
         setup
-            .find(".dropdown__search input.textField__input")
+            .find(".dropdownPopover__search input.textField__input")
             .simulate("change", { target: { value: "Option 2" } } as React.ChangeEvent<HTMLInputElement>);
 
         act(() => {
@@ -374,7 +374,7 @@ describe("Dropdown ", () => {
         openDropdown(setup);
 
         setup
-            .find(".dropdown__search input.textField__input")
+            .find(".dropdownPopover__search input.textField__input")
             .simulate("change", { target: { value: "option 1" } } as React.ChangeEvent<HTMLInputElement>);
         act(() => {
             jest.advanceTimersByTime(DEFAULT_SEARCH_DEBOUNCE_MS);
@@ -396,7 +396,7 @@ describe("Dropdown ", () => {
         openDropdown(setup);
 
         setup
-            .find(".dropdown__search input.textField__input")
+            .find(".dropdownPopover__search input.textField__input")
             .simulate("change", { target: { value: "2" } } as React.ChangeEvent<HTMLInputElement>);
 
         act(() => {
@@ -418,7 +418,7 @@ describe("Dropdown ", () => {
         openDropdown(setup);
 
         setup
-            .find(".dropdown__search input.textField__input")
+            .find(".dropdownPopover__search input.textField__input")
             .simulate("change", { target: { value: "" } } as React.ChangeEvent<HTMLInputElement>);
 
         act(() => {
@@ -439,7 +439,7 @@ describe("Dropdown ", () => {
 
         openDropdown(setup);
         setup
-            .find(".dropdown__search input.textField__input")
+            .find(".dropdownPopover__search input.textField__input")
             .simulate("change", { target: { value: "Option 1" } } as React.ChangeEvent<HTMLInputElement>);
         act(() => {
             jest.advanceTimersByTime(DEFAULT_SEARCH_DEBOUNCE_MS);
@@ -454,7 +454,7 @@ describe("Dropdown ", () => {
         expect(onSearchChange).toHaveBeenCalledWith("");
 
         openDropdown(setup);
-        const searchInput = setup.find(".dropdown__search input.textField__input");
+        const searchInput = setup.find(".dropdownPopover__search input.textField__input");
         expect(searchInput.prop("value")).toBe("");
     });
 
@@ -466,7 +466,7 @@ describe("Dropdown ", () => {
         setup.setProps({ loading: false, options: [], emptyText: "No records" });
         setup.update();
         expect(setup.find(".empty").exists()).toBeTruthy();
-        expect(setup.find(".dropdown__stateScrollbar").exists()).toBeTruthy();
+        expect(setup.find(".dropdownPopover__stateScrollbar").exists()).toBeTruthy();
     });
 
     it("opens and focuses first option with ArrowDown from trigger", () => {
@@ -498,7 +498,7 @@ describe("Dropdown ", () => {
         setup.setProps({ searchable: true });
         openDropdown(setup);
 
-        setup.find(".dropdown__search input.textField__input").simulate("keyDown", { key: "ArrowDown" });
+        setup.find(".dropdownPopover__search input.textField__input").simulate("keyDown", { key: "ArrowDown" });
         act(() => {
             jest.advanceTimersByTime(0);
         });
