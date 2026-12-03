@@ -1,2 +1,1 @@
-export { ITreeMapProps, default } from "./TreeMap";
-export { ITreeMapSeries } from "./types";
+export { ITreeMapProps, ITreeMapSeries, default } from "./TreeMap";

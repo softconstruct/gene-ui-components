@@ -425,4 +425,4 @@ const TreeMap: FC<ITreeMapProps> = ({
     );
 };
 
-export { ITreeMapProps, TreeMap as default };
+export { ITreeMapProps, ITreeMapSeries, TreeMap as default };
