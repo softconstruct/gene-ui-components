@@ -428,13 +428,18 @@ export interface IDataTableBulkActionsTexts {
  */
 export interface IDataTableBulkActionsConfig<TData> {
     /**
-     * Ids (from `getRowId`) of the selected rows, on every page.
+     * Ids (from `getRowId`) of the selected rows, on every page. Passing it makes the selection controlled:
+     * store what `onSelectionChange` reports and pass it back.
      */
-    selectedRowIds: string[];
+    selectedRowIds?: string[];
     /**
-     * Called with the new selection whenever the user changes it.
+     * Ids selected on mount when `selectedRowIds` is not passed; the table then keeps the selection itself.
      */
-    onSelectionChange: (selection: IDataTableRowSelection<TData>) => void;
+    defaultSelectedRowIds?: string[];
+    /**
+     * Called with the new selection whenever the user changes it, in both modes.
+     */
+    onSelectionChange?: (selection: IDataTableRowSelection<TData>) => void;
     /**
      * Items of the Bulk Actions dropdown, which is always visible when the config is set.
      */
@@ -452,8 +457,15 @@ export type DataTableBulkActionsDefaults = {
 /**
  * `IDataTableBulkActionsConfig` merged with its defaults, plus the fields computed by the table.
  */
-export type ResolvedDataTableBulkActionsConfig<TData> = Omit<IDataTableBulkActionsConfig<TData>, "texts"> &
+export type ResolvedDataTableBulkActionsConfig<TData> = Omit<
+    IDataTableBulkActionsConfig<TData>,
+    "texts" | "selectedRowIds"
+> &
     DataTableBulkActionsDefaults & {
+        /**
+         * Ids of the selected rows: `selectedRowIds` when controlled, the table's own selection otherwise.
+         */
+        selectedRowIds: string[];
         /**
          * Whether the checkboxes, Deselect and Bulk Actions are disabled (table loading or in edit mode).
          */

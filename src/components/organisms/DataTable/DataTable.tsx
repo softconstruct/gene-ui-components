@@ -241,7 +241,8 @@ interface IDataTableProps<TData> {
     /**
      * Configuration object for row selection and bulk actions.
      * Providing it adds a checkbox column and the bulk actions to the toolbar.
-     * The selection is controlled through `selectedRowIds` and `onSelectionChange`, which also reports the
+     * The selection is controlled through `selectedRowIds` and `onSelectionChange`, or kept by the table when
+     * `selectedRowIds` is not passed (seeded with `defaultSelectedRowIds`). `onSelectionChange` also reports the
      * selected rows, including rows of other pages the table has shown.
      * Memoize the config (e.g. with `useMemo`) in large tables, so the table doesn't re-render on every parent render.
      *
@@ -473,7 +474,11 @@ const DataTable = <TData,>({
     );
 
     const isSelectionDisabled = isTableLoading || isEditing;
-    const selectedRowIds: string[] = bulkActionsConfig?.selectedRowIds ?? EMPTY_DATA;
+    const [internalSelectedRowIds, setInternalSelectedRowIds] = useState<string[]>(
+        () => bulkActionsConfig?.defaultSelectedRowIds ?? EMPTY_DATA
+    );
+    const isSelectionControlled = bulkActionsConfig?.selectedRowIds !== undefined;
+    const selectedRowIds = bulkActionsConfig?.selectedRowIds ?? internalSelectedRowIds;
     const rowSelection = useMemo(() => toRowSelectionState(selectedRowIds), [selectedRowIds]);
 
     const tableRef = useRef<Table<TData> | null>(null);
@@ -496,9 +501,12 @@ const DataTable = <TData,>({
             if (!bulkActionsConfig || isSelectionDisabled) return;
 
             const nextRowSelection = typeof updater === "function" ? updater(rowSelection) : updater;
-            bulkActionsConfig.onSelectionChange(buildSelection(toSelectedRowIds(selectedRowIds, nextRowSelection)));
+            const nextSelectedRowIds = toSelectedRowIds(selectedRowIds, nextRowSelection);
+
+            if (!isSelectionControlled) setInternalSelectedRowIds(nextSelectedRowIds);
+            bulkActionsConfig.onSelectionChange?.(buildSelection(nextSelectedRowIds));
         },
-        [bulkActionsConfig, isSelectionDisabled, rowSelection, selectedRowIds, buildSelection]
+        [bulkActionsConfig, isSelectionDisabled, isSelectionControlled, rowSelection, selectedRowIds, buildSelection]
     );
 
     const resolvedColumnOrder = useMemo(
@@ -606,8 +614,9 @@ const DataTable = <TData,>({
                       ...DEFAULT_BULK_ACTIONS_CONFIG,
                       ...bulkActionsConfig,
                       texts: { ...DEFAULT_BULK_ACTIONS_CONFIG.texts, ...bulkActionsConfig.texts },
+                      selectedRowIds,
                       isSelectionDisabled,
-                      getSelection: () => buildSelection(bulkActionsConfig.selectedRowIds)
+                      getSelection: () => buildSelection(selectedRowIds)
                   }
                 : null,
             initialColumnVisibility,
@@ -619,6 +628,7 @@ const DataTable = <TData,>({
             editConfig,
             handleEditSave,
             bulkActionsConfig,
+            selectedRowIds,
             isSelectionDisabled,
             buildSelection,
             initialColumnVisibility,

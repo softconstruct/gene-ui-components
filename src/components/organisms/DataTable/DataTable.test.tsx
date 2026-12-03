@@ -2466,6 +2466,73 @@ describe("Table Component - selection column", () => {
         wrapper.unmount();
     });
 
+    it("keeps the checkboxes of a controlled selection until the consumer passes new selectedRowIds", () => {
+        const config = createConfig(["a"]);
+        const wrapper = mountSelectionTable({ bulkActionsConfig: config });
+
+        clickCheckbox(getRowCheckboxes(wrapper).at(1));
+        wrapper.update();
+
+        expect(config.onSelectionChange).toHaveBeenLastCalledWith(selectionOf(["a", "b"]));
+        expect(getRowCheckboxes(wrapper).map((checkbox) => checkbox.prop("checked"))).toEqual([true, false]);
+        wrapper.unmount();
+    });
+
+    describe("uncontrolled", () => {
+        const createUncontrolledConfig = (
+            overrides: Partial<IDataTableBulkActionsConfig<SelectionRow>> = {}
+        ): IDataTableBulkActionsConfig<SelectionRow> => ({ actions: [], ...overrides });
+
+        const getCheckedRows = (wrapper: ReactWrapper) =>
+            getRowCheckboxes(wrapper).map((checkbox) => checkbox.prop("checked"));
+
+        it("selects and unselects rows without selectedRowIds", () => {
+            const wrapper = mountSelectionTable({ bulkActionsConfig: createUncontrolledConfig() });
+
+            clickCheckbox(getRowCheckboxes(wrapper).at(1));
+            wrapper.update();
+            expect(getCheckedRows(wrapper)).toEqual([false, true]);
+
+            clickCheckbox(getRowCheckboxes(wrapper).at(1));
+            wrapper.update();
+            expect(getCheckedRows(wrapper)).toEqual([false, false]);
+            wrapper.unmount();
+        });
+
+        it("renders defaultSelectedRowIds prop correctly", () => {
+            const wrapper = mountSelectionTable({
+                bulkActionsConfig: createUncontrolledConfig({ defaultSelectedRowIds: ["a"] })
+            });
+
+            expect(getCheckedRows(wrapper)).toEqual([true, false]);
+            wrapper.unmount();
+        });
+
+        it("applies defaultSelectedRowIds only on mount", () => {
+            const wrapper = mountSelectionTable({
+                bulkActionsConfig: createUncontrolledConfig({ defaultSelectedRowIds: ["a"] })
+            });
+
+            wrapper.setProps({ bulkActionsConfig: createUncontrolledConfig({ defaultSelectedRowIds: ["b"] }) });
+            wrapper.update();
+
+            expect(getCheckedRows(wrapper)).toEqual([true, false]);
+            wrapper.unmount();
+        });
+
+        it("reports the selection through onSelectionChange", () => {
+            const onSelectionChange = jest.fn();
+            const wrapper = mountSelectionTable({
+                bulkActionsConfig: createUncontrolledConfig({ defaultSelectedRowIds: ["a"], onSelectionChange })
+            });
+
+            clickCheckbox(getRowCheckboxes(wrapper).at(1));
+
+            expect(onSelectionChange).toHaveBeenLastCalledWith(selectionOf(["a", "b"]));
+            wrapper.unmount();
+        });
+    });
+
     it("disables the checkboxes in edit mode", () => {
         const wrapper = mountSelectionTable({
             bulkActionsConfig: createConfig([]),
