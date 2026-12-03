@@ -1,4 +1,4 @@
-import React, { ChangeEvent, FC, KeyboardEvent, MouseEvent, useEffect, useMemo, useRef, useState } from "react";
+import React, { ChangeEvent, FC, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 
 import { CaretDownFilled } from "@geneui/icons";
@@ -8,7 +8,7 @@ import { IPopoverRef } from "@components/atoms/Popover";
 import TextField from "@components/molecules/TextField";
 import { ITextFieldRef } from "@components/molecules/TextField/TextField";
 
-import DropdownPopover, { IDropdownPopoverRef } from "@internal/components/DropdownPopover";
+import DropdownPopover, { IDropdownPopoverRef, useDropdownSelection } from "@internal/components/DropdownPopover";
 
 // Hooks
 import { useDebounce, useWindowSize } from "@hooks/index";
@@ -230,14 +230,11 @@ const Dropdown: FC<IDropdownProps> = ({
     const isMulti = variant === "multi";
     const isControlledSearch = searchValue !== undefined;
     const isExternalSearch = filterFn === false;
-    const [internalValue, setInternalValue] = useState<string | null>(defaultValue);
-    const [internalValues, setInternalValues] = useState<string[]>(defaultValues);
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const [popoverProps, setPopoverProps] = useState<Record<string, unknown>>({});
     const [internalSearchValue, setInternalSearchValue] = useState<string>(searchValue ?? defaultSearchValue ?? "");
     const triggerTextFieldRef = useRef<ITextFieldRef | null>(null);
     const dropdownPopoverRef = useRef<IDropdownPopoverRef | null>(null);
-    const selectedOptionCacheRef = useRef<Record<string, IDropdownOption>>({});
     const [triggerInputWidth, setTriggerInputWidth] = useState(0);
     const { width: windowWidth } = useWindowSize();
 
@@ -252,15 +249,7 @@ const Dropdown: FC<IDropdownProps> = ({
         }
     }, [searchValue, isControlledSearch]);
 
-    const selectedSingleValue = value !== undefined ? value : internalValue;
-    const selectedMultipleValues = values !== undefined ? values : internalValues;
     const searchTerm = isControlledSearch ? searchValue || "" : internalSearchValue;
-
-    useEffect(() => {
-        const inputNode = triggerTextFieldRef.current?.getInputRef();
-        if (!inputNode) return;
-        setTriggerInputWidth(inputNode.clientWidth);
-    }, [windowWidth, selectedSingleValue, selectedMultipleValues, size, helperText, label]);
 
     const handlePopoverClose = () => {
         setIsOpen(false);
@@ -293,42 +282,6 @@ const Dropdown: FC<IDropdownProps> = ({
         onSearchChange?.("");
     };
 
-    const selectedSingleOption = useMemo(() => {
-        if (!selectedSingleValue) return null;
-
-        const optionFromList = options.find((option) => option.value === selectedSingleValue);
-        if (optionFromList) {
-            selectedOptionCacheRef.current[selectedSingleValue] = optionFromList;
-            return optionFromList;
-        }
-
-        return selectedOptionCacheRef.current[selectedSingleValue] ?? null;
-    }, [options, selectedSingleValue]);
-
-    const selectedMultiOptions = useMemo(() => {
-        return selectedMultipleValues
-            .map((selectedValue) => {
-                const optionFromList = options.find((option) => option.value === selectedValue);
-                if (optionFromList) {
-                    selectedOptionCacheRef.current[selectedValue] = optionFromList;
-                    return optionFromList;
-                }
-
-                return selectedOptionCacheRef.current[selectedValue];
-            })
-            .filter((option): option is IDropdownOption => Boolean(option));
-    }, [options, selectedMultipleValues]);
-
-    const selectedView = useMemo(() => {
-        if (isMulti) {
-            const selectedLabels = selectedMultiOptions.map((option) => option.label);
-            const inputNode = triggerTextFieldRef.current?.getInputRef() || null;
-            return getCompactSelectedView(selectedLabels, triggerInputWidth, inputNode);
-        }
-
-        return { visibleText: selectedSingleOption?.label || "", suffixText: "" };
-    }, [isMulti, selectedMultiOptions, selectedSingleOption, triggerInputWidth]);
-
     const filteredOptions = useMemo(() => {
         if (!searchable || isExternalSearch) {
             return options;
@@ -347,18 +300,47 @@ const Dropdown: FC<IDropdownProps> = ({
             return optionLabel.includes(normalizedTerm) || valueSnapshot.includes(normalizedTerm);
         });
     }, [options, filterFn, searchable, searchTerm, isExternalSearch]);
-    const enabledFilteredOptions = useMemo(
-        () => filteredOptions.filter((option) => !option.disabled),
-        [filteredOptions]
-    );
-    const selectedEnabledFilteredOptionsCount = useMemo(
-        () => enabledFilteredOptions.filter((option) => selectedMultipleValues.includes(option.value)).length,
-        [enabledFilteredOptions, selectedMultipleValues]
-    );
-    const selectAllChecked =
-        !!enabledFilteredOptions.length && selectedEnabledFilteredOptionsCount === enabledFilteredOptions.length;
-    const selectAllIndeterminate =
-        selectedEnabledFilteredOptionsCount > 0 && selectedEnabledFilteredOptionsCount < enabledFilteredOptions.length;
+
+    const {
+        selectedSingleValue,
+        selectedMultipleValues,
+        selectedValues,
+        selectedSingleOption,
+        selectedMultiOptions,
+        selectAllChecked,
+        selectAllIndeterminate,
+        clearDisabled,
+        selectOption,
+        selectAll,
+        clear
+    } = useDropdownSelection({
+        variant,
+        options,
+        visibleOptions: filteredOptions,
+        value,
+        defaultValue,
+        values,
+        defaultValues,
+        disabled,
+        readOnly,
+        onChange
+    });
+
+    useEffect(() => {
+        const inputNode = triggerTextFieldRef.current?.getInputRef();
+        if (!inputNode) return;
+        setTriggerInputWidth(inputNode.clientWidth);
+    }, [windowWidth, selectedSingleValue, selectedMultipleValues, size, helperText, label]);
+
+    const selectedView = useMemo(() => {
+        if (isMulti) {
+            const selectedLabels = selectedMultiOptions.map((option) => option.label);
+            const inputNode = triggerTextFieldRef.current?.getInputRef() || null;
+            return getCompactSelectedView(selectedLabels, triggerInputWidth, inputNode);
+        }
+
+        return { visibleText: selectedSingleOption?.label || "", suffixText: "" };
+    }, [isMulti, selectedMultiOptions, selectedSingleOption, triggerInputWidth]);
 
     const toggleOpen = () => {
         if (disabled) return;
@@ -378,90 +360,11 @@ const Dropdown: FC<IDropdownProps> = ({
         }
     };
 
-    const setSingleValue = (nextValue: string | null) => {
-        if (value === undefined) {
-            setInternalValue(nextValue);
-        }
-
-        if (nextValue === null) {
-            if (selectedSingleValue) {
-                delete selectedOptionCacheRef.current[selectedSingleValue];
-            }
-            onChange?.(null);
-            return;
-        }
-
-        const optionFromList = options.find((option) => option.value === nextValue) || null;
-        if (optionFromList) {
-            selectedOptionCacheRef.current[nextValue] = optionFromList;
-        }
-
-        onChange?.(optionFromList ?? selectedOptionCacheRef.current[nextValue] ?? null);
-    };
-
-    const setMultiValue = (nextValues: string[]) => {
-        if (values === undefined) {
-            setInternalValues(nextValues);
-        }
-
-        nextValues.forEach((selectedValue) => {
-            const optionFromList = options.find((option) => option.value === selectedValue);
-            if (optionFromList) {
-                selectedOptionCacheRef.current[selectedValue] = optionFromList;
-            }
-        });
-
-        Object.keys(selectedOptionCacheRef.current).forEach((cachedValue) => {
-            if (!nextValues.includes(cachedValue)) {
-                delete selectedOptionCacheRef.current[cachedValue];
-            }
-        });
-
-        const selectedOptions = nextValues
-            .map((selectedValue) => selectedOptionCacheRef.current[selectedValue])
-            .filter((option): option is IDropdownOption => Boolean(option));
-
-        onChange?.(selectedOptions);
-    };
-
     const optionSelectHandler = (option: IDropdownOption) => {
         if (disabled || readOnly || option.disabled) return;
 
-        if (isMulti) {
-            const isSelected = selectedMultipleValues.includes(option.value);
-            const nextValues = isSelected
-                ? selectedMultipleValues.filter((currentValue) => currentValue !== option.value)
-                : [...selectedMultipleValues, option.value];
-            setMultiValue(nextValues);
-            return;
-        }
-
-        setSingleValue(option.value);
-        setIsOpen(false);
-    };
-
-    const selectAllHandler = (event: ChangeEvent<HTMLInputElement>) => {
-        const filteredValueSet = new Set(enabledFilteredOptions.map((option) => option.value));
-
-        if (!event.target.checked) {
-            setMultiValue(selectedMultipleValues.filter((selectedValue) => !filteredValueSet.has(selectedValue)));
-            return;
-        }
-
-        const valuesOutsideFilter = selectedMultipleValues.filter(
-            (selectedValue) => !filteredValueSet.has(selectedValue)
-        );
-        const enabledValues = enabledFilteredOptions.map((option) => option.value);
-        setMultiValue([...valuesOutsideFilter, ...enabledValues]);
-    };
-
-    const clearAllHandler = (event?: MouseEvent<HTMLButtonElement>) => {
-        event?.stopPropagation();
-        if (isMulti) {
-            setMultiValue([]);
-            return;
-        }
-        setSingleValue(null);
+        selectOption(option);
+        if (!isMulti) setIsOpen(false);
     };
 
     useEffect(() => {
@@ -484,8 +387,6 @@ const Dropdown: FC<IDropdownProps> = ({
         onClick: toggleOpen,
         onKeyDown: triggerKeyDown
     };
-
-    const singleSelectedValues = selectedSingleValue === null ? [] : [selectedSingleValue];
 
     return (
         <div className={classNames("dropdown", className)}>
@@ -523,7 +424,7 @@ const Dropdown: FC<IDropdownProps> = ({
                 disabled={disabled}
                 readOnly={readOnly}
                 options={filteredOptions}
-                selectedValues={isMulti ? selectedMultipleValues : singleSelectedValues}
+                selectedValues={selectedValues}
                 onOptionSelect={optionSelectHandler}
                 searchable={searchable}
                 searchValue={searchTerm}
@@ -534,10 +435,10 @@ const Dropdown: FC<IDropdownProps> = ({
                 selectAllLabel={selectAllLabel}
                 selectAllChecked={selectAllChecked}
                 selectAllIndeterminate={selectAllIndeterminate}
-                onSelectAll={selectAllHandler}
+                onSelectAll={selectAll}
                 clearLabel={clearLabel}
-                clearDisabled={!selectedMultiOptions.length}
-                onClear={clearAllHandler}
+                clearDisabled={clearDisabled}
+                onClear={clear}
                 loading={loading}
                 loadingText={loadingText}
                 emptyText={emptyText}
