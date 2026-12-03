@@ -9,6 +9,7 @@ import {
     getPaginationRowModel,
     OnChangeFn,
     RowSelectionState,
+    Table,
     useReactTable
 } from "@tanstack/react-table";
 import classNames from "classnames";
@@ -27,7 +28,8 @@ import {
     getSelectionColumn,
     isBuiltInColumn,
     toRowSelectionState,
-    toSelectedRowIds
+    toSelectedRowIds,
+    toSelectedRows
 } from "./helper";
 // Hooks
 import { useTablePagination } from "./hooks/useTablePagination";
@@ -49,6 +51,7 @@ import {
     IDataTableCellChangePayload,
     IDataTableEditConfig,
     IDataTableRowAction,
+    IDataTableRowSelection,
     ITableNoDataTexts,
     ManageColumnsConfig,
     ResolvedManageColumnsConfig
@@ -238,7 +241,8 @@ interface IDataTableProps<TData> {
     /**
      * Configuration object for row selection and bulk actions.
      * Providing it adds a checkbox column and the bulk actions to the toolbar.
-     * The selection is controlled through `selectedRowIds` and `onSelectionChange`.
+     * The selection is controlled through `selectedRowIds` and `onSelectionChange`, which also reports the
+     * selected rows, including rows of other pages the table has shown.
      * Memoize the config (e.g. with `useMemo`) in large tables, so the table doesn't re-render on every parent render.
      *
      * @example
@@ -254,10 +258,11 @@ interface IDataTableProps<TData> {
      * />
      * ```
      */
-    bulkActionsConfig?: IDataTableBulkActionsConfig;
+    bulkActionsConfig?: IDataTableBulkActionsConfig<TData>;
     /**
      * Resolves a stable, unique id for a row from its data.
      * Every row-bound state is keyed by it: expanded rows, the edit mode drafts and the selected rows.
+     * With server-side pagination it must be unique across pages, so don't base it on `index`.
      *
      * @example
      * ```tsx
@@ -468,19 +473,32 @@ const DataTable = <TData,>({
     );
 
     const isSelectionDisabled = isTableLoading || isEditing;
-    const selectedRowIds = bulkActionsConfig?.selectedRowIds;
-    const rowSelection = useMemo(() => toRowSelectionState(selectedRowIds ?? EMPTY_DATA), [selectedRowIds]);
+    const selectedRowIds: string[] = bulkActionsConfig?.selectedRowIds ?? EMPTY_DATA;
+    const rowSelection = useMemo(() => toRowSelectionState(selectedRowIds), [selectedRowIds]);
+
+    const tableRef = useRef<Table<TData> | null>(null);
+    const selectedRowsCacheRef = useRef<Record<string, TData>>({});
+
+    const buildSelection = useCallback(
+        (ids: string[]): IDataTableRowSelection<TData> => ({
+            selectedRowIds: ids,
+            selectedRows: toSelectedRows(
+                ids,
+                tableRef.current?.getCoreRowModel().rowsById ?? {},
+                selectedRowsCacheRef.current
+            )
+        }),
+        []
+    );
 
     const handleRowSelectionChange = useCallback<OnChangeFn<RowSelectionState>>(
         (updater) => {
             if (!bulkActionsConfig || isSelectionDisabled) return;
 
             const nextRowSelection = typeof updater === "function" ? updater(rowSelection) : updater;
-            bulkActionsConfig.onSelectionChange({
-                selectedRowIds: toSelectedRowIds(bulkActionsConfig.selectedRowIds, nextRowSelection)
-            });
+            bulkActionsConfig.onSelectionChange(buildSelection(toSelectedRowIds(selectedRowIds, nextRowSelection)));
         },
-        [bulkActionsConfig, isSelectionDisabled, rowSelection]
+        [bulkActionsConfig, isSelectionDisabled, rowSelection, selectedRowIds, buildSelection]
     );
 
     const resolvedColumnOrder = useMemo(
@@ -518,6 +536,15 @@ const DataTable = <TData,>({
             rowSelection
         }
     });
+    tableRef.current = table;
+
+    useEffect(() => {
+        selectedRowsCacheRef.current = toSelectedRows(
+            selectedRowIds,
+            table.getCoreRowModel().rowsById,
+            selectedRowsCacheRef.current
+        );
+    }, [table, data, selectedRowIds]);
 
     const pageCount = table.getPageCount();
     const { pageIndex } = table.getState().pagination;
@@ -579,7 +606,8 @@ const DataTable = <TData,>({
                       ...DEFAULT_BULK_ACTIONS_CONFIG,
                       ...bulkActionsConfig,
                       texts: { ...DEFAULT_BULK_ACTIONS_CONFIG.texts, ...bulkActionsConfig.texts },
-                      isSelectionDisabled
+                      isSelectionDisabled,
+                      getSelection: () => buildSelection(bulkActionsConfig.selectedRowIds)
                   }
                 : null,
             initialColumnVisibility,
@@ -592,6 +620,7 @@ const DataTable = <TData,>({
             handleEditSave,
             bulkActionsConfig,
             isSelectionDisabled,
+            buildSelection,
             initialColumnVisibility,
             initialColumnPinning
         ]

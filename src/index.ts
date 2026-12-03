@@ -138,7 +138,7 @@ export {
     IDataTableEditTexts,
     IDataTableProps,
     IDataTableRowAction,
-    IDataTableRowSelectionChangePayload
+    IDataTableRowSelection
 } from "@components/organisms/DataTable";
 export {
     default as GlobalHeader,

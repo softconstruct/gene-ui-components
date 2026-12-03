@@ -19,5 +19,5 @@ export {
     IDataTableEditConfig,
     IDataTableEditTexts,
     IDataTableRowAction,
-    IDataTableRowSelectionChangePayload
+    IDataTableRowSelection
 } from "./types";

@@ -1,5 +1,5 @@
 import React, { CSSProperties, ReactNode, useRef } from "react";
-import { Cell, CellContext, ColumnDef, RowSelectionState } from "@tanstack/react-table";
+import { Cell, CellContext, ColumnDef, Row, RowSelectionState } from "@tanstack/react-table";
 
 // Components
 import Text from "@components/atoms/Text";
@@ -303,4 +303,23 @@ export const toSelectedRowIds = (selectedRowIds: string[], rowSelection: RowSele
     const newIds = Object.keys(rowSelection).filter((id) => rowSelection[id] && !current.has(id));
 
     return [...selectedRowIds.filter((id) => rowSelection[id]), ...newIds];
+};
+
+/**
+ * Rows of the selected ids: from the table's current rows, or from `cachedRows` for rows not in `data`
+ * (other pages). An id found in neither is left out.
+ */
+export const toSelectedRows = <TData,>(
+    selectedRowIds: string[],
+    rowsById: Record<string, Row<TData>>,
+    cachedRows: Record<string, TData>
+): Record<string, TData> => {
+    const selectedRows: Record<string, TData> = {};
+
+    selectedRowIds.forEach((id) => {
+        const row = rowsById[id]?.original ?? cachedRows[id];
+        if (row !== undefined) selectedRows[id] = row;
+    });
+
+    return selectedRows;
 };

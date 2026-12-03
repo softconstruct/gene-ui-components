@@ -12,7 +12,7 @@ export interface IDataTableContext<TData> {
     table: Table<TData>;
     manageColumnsConfig: ResolvedManageColumnsConfig;
     editConfig: ResolvedDataTableEditConfig<TData> | null;
-    bulkActionsConfig: ResolvedDataTableBulkActionsConfig | null;
+    bulkActionsConfig: ResolvedDataTableBulkActionsConfig<TData> | null;
     initialColumnVisibility: ColumnVisibilityState;
     initialColumnPinning: ColumnPinningState;
 }

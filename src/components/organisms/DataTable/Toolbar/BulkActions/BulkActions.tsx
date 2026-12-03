@@ -24,7 +24,7 @@ const BulkActions = <TData,>() => {
 
     if (!bulkActionsConfig) return null;
 
-    const { selectedRowIds, actions, texts, isSelectionDisabled } = bulkActionsConfig;
+    const { selectedRowIds, actions, texts, isSelectionDisabled, getSelection } = bulkActionsConfig;
     const selectedCount = selectedRowIds.length;
     const isDisabled = isSelectionDisabled || selectedCount === 0;
 
@@ -63,7 +63,7 @@ const BulkActions = <TData,>() => {
                     setPropsForPopover={setPropsForPopover}
                     position="bottom-left"
                     size="small"
-                    onChange={(item) => actions.find((action) => action.id === item.id)?.onClick({ selectedRowIds })}
+                    onChange={(item) => actions.find((action) => action.id === item.id)?.onClick(getSelection())}
                 >
                     {actions.map((action) => (
                         <MenuItem key={action.id} id={action.id}>

@@ -1,4 +1,5 @@
 import React, { MouseEvent } from "react";
+import { Row } from "@tanstack/react-table";
 import { mount, ReactWrapper } from "enzyme";
 import { act } from "react-dom/test-utils";
 
@@ -23,7 +24,7 @@ import {
 } from "@components/organisms/DataTable/types";
 
 import { mockColumns, mockData } from "../../../../stories/data/__dataTable";
-import { toRowSelectionState, toSelectedRowIds } from "./helper";
+import { toRowSelectionState, toSelectedRowIds, toSelectedRows } from "./helper";
 // Components
 import DataTable, { IDataTableProps } from "./index";
 
@@ -2229,6 +2230,17 @@ describe("Table Component - row selection helpers", () => {
             ]);
         });
     });
+
+    describe("toSelectedRows", () => {
+        const rowsById = { "1": { original: { id: "1" } } } as unknown as Record<string, Row<{ id: string }>>;
+
+        it("takes rows from the table rows first, then from the cache, and leaves out unknown ids", () => {
+            expect(toSelectedRows(["1", "2", "3"], rowsById, { "1": { id: "stale 1" }, "2": { id: "2" } })).toEqual({
+                "1": { id: "1" },
+                "2": { id: "2" }
+            });
+        });
+    });
 });
 
 describe("Table Component - selection column", () => {
@@ -2248,24 +2260,41 @@ describe("Table Component - selection column", () => {
             />
         );
 
-    const createConfig = (selectedRowIds: string[]): IDataTableBulkActionsConfig => ({
+    const createConfig = (selectedRowIds: string[]): IDataTableBulkActionsConfig<SelectionRow> => ({
         selectedRowIds,
         onSelectionChange: jest.fn(),
         actions: []
     });
 
-    const ControlledTable = ({ initialSelectedRowIds = [] }: { initialSelectedRowIds?: string[] }) => {
+    /** Selection payload of the given ids, with their rows from `selectionData`. */
+    const selectionOf = (ids: string[]) => ({
+        selectedRowIds: ids,
+        selectedRows: Object.fromEntries(ids.map((id) => [id, selectionData.find((row) => row.id === id)]))
+    });
+
+    const ControlledTable = ({
+        initialSelectedRowIds = [],
+        data = selectionData,
+        onSelectionChange
+    }: {
+        initialSelectedRowIds?: string[];
+        data?: SelectionRow[];
+        onSelectionChange?: IDataTableBulkActionsConfig<SelectionRow>["onSelectionChange"];
+    }) => {
         const [selectedRowIds, setSelectedRowIds] = React.useState(initialSelectedRowIds);
 
         return (
             <DataTable
-                data={selectionData}
+                data={data}
                 columns={selectionColumns}
                 getRowId={(row) => row.id}
                 pagination={{ pageSize: 2 }}
                 bulkActionsConfig={{
                     selectedRowIds,
-                    onSelectionChange: (payload) => setSelectedRowIds(payload.selectedRowIds),
+                    onSelectionChange: (selection) => {
+                        setSelectedRowIds(selection.selectedRowIds);
+                        onSelectionChange?.(selection);
+                    },
                     actions: []
                 }}
             />
@@ -2331,10 +2360,10 @@ describe("Table Component - selection column", () => {
         const wrapper = mountSelectionTable({ bulkActionsConfig: config });
 
         clickCheckbox(getRowCheckboxes(wrapper).at(1));
-        expect(config.onSelectionChange).toHaveBeenLastCalledWith({ selectedRowIds: ["a", "b"] });
+        expect(config.onSelectionChange).toHaveBeenLastCalledWith(selectionOf(["a", "b"]));
 
         clickCheckbox(getRowCheckboxes(wrapper).at(0));
-        expect(config.onSelectionChange).toHaveBeenLastCalledWith({ selectedRowIds: [] });
+        expect(config.onSelectionChange).toHaveBeenLastCalledWith(selectionOf([]));
         wrapper.unmount();
     });
 
@@ -2343,8 +2372,59 @@ describe("Table Component - selection column", () => {
         const wrapper = mountSelectionTable({ bulkActionsConfig: config });
 
         clickCheckbox(getHeaderCheckbox(wrapper));
-        expect(config.onSelectionChange).toHaveBeenLastCalledWith({ selectedRowIds: ["c", "a", "b"] });
+        expect(config.onSelectionChange).toHaveBeenLastCalledWith(selectionOf(["c", "a", "b"]));
         wrapper.unmount();
+    });
+
+    describe("with server-side pagination", () => {
+        const [rowA, rowB, rowC, rowD] = selectionData;
+        const lastSelection = (onSelectionChange: jest.Mock) => onSelectionChange.mock.calls.at(-1)[0];
+
+        it("reports a selected id without its row until the table shows that row", () => {
+            const onSelectionChange = jest.fn();
+            const wrapper = mount(
+                <ControlledTable
+                    data={[rowA, rowB]}
+                    initialSelectedRowIds={["c"]}
+                    onSelectionChange={onSelectionChange}
+                />
+            );
+
+            clickCheckbox(getRowCheckboxes(wrapper).at(0));
+
+            expect(lastSelection(onSelectionChange)).toEqual({ selectedRowIds: ["c", "a"], selectedRows: { a: rowA } });
+            wrapper.unmount();
+        });
+
+        it("keeps the rows of pages the table has shown", () => {
+            const onSelectionChange = jest.fn();
+            const wrapper = mount(<ControlledTable data={[rowA, rowB]} onSelectionChange={onSelectionChange} />);
+
+            clickCheckbox(getRowCheckboxes(wrapper).at(0));
+            wrapper.setProps({ data: [rowC, rowD] });
+            wrapper.update();
+            clickCheckbox(getRowCheckboxes(wrapper).at(1));
+
+            expect(lastSelection(onSelectionChange)).toEqual({
+                selectedRowIds: ["a", "d"],
+                selectedRows: { a: rowA, d: rowD }
+            });
+            wrapper.unmount();
+        });
+
+        it("drops the cached row once its id is unselected", () => {
+            const onSelectionChange = jest.fn();
+            const wrapper = mount(<ControlledTable data={[rowA, rowB]} onSelectionChange={onSelectionChange} />);
+
+            clickCheckbox(getRowCheckboxes(wrapper).at(0));
+            clickCheckbox(getRowCheckboxes(wrapper).at(0));
+            wrapper.setProps({ data: [rowC, rowD] });
+            wrapper.update();
+            clickCheckbox(getRowCheckboxes(wrapper).at(0));
+
+            expect(lastSelection(onSelectionChange)).toEqual({ selectedRowIds: ["c"], selectedRows: { c: rowC } });
+            wrapper.unmount();
+        });
     });
 
     it("unselects the rows of the current page when all of them are selected", () => {
@@ -2352,7 +2432,7 @@ describe("Table Component - selection column", () => {
         const wrapper = mountSelectionTable({ bulkActionsConfig: config });
 
         clickCheckbox(getHeaderCheckbox(wrapper));
-        expect(config.onSelectionChange).toHaveBeenLastCalledWith({ selectedRowIds: ["c"] });
+        expect(config.onSelectionChange).toHaveBeenLastCalledWith(selectionOf(["c"]));
         wrapper.unmount();
     });
 
@@ -2421,7 +2501,7 @@ describe("Table Component - selection column pinning and Manage columns", () => 
         { accessorKey: "email", header: "Email" }
     ];
 
-    const bulkActionsConfig: IDataTableBulkActionsConfig = {
+    const bulkActionsConfig: IDataTableBulkActionsConfig<PinningRow> = {
         selectedRowIds: [],
         onSelectionChange: jest.fn(),
         actions: []
@@ -2549,8 +2629,8 @@ describe("Table Component - bulk actions toolbar", () => {
 
     const createConfig = (
         selectedRowIds: string[],
-        overrides: Partial<IDataTableBulkActionsConfig> = {}
-    ): IDataTableBulkActionsConfig => ({
+        overrides: Partial<IDataTableBulkActionsConfig<ToolbarRow>> = {}
+    ): IDataTableBulkActionsConfig<ToolbarRow> => ({
         selectedRowIds,
         onSelectionChange: jest.fn(),
         actions: [
@@ -2608,18 +2688,21 @@ describe("Table Component - bulk actions toolbar", () => {
 
         getButton(wrapper, "Deselect").simulate("click");
 
-        expect(config.onSelectionChange).toHaveBeenLastCalledWith({ selectedRowIds: [] });
+        expect(config.onSelectionChange).toHaveBeenLastCalledWith({ selectedRowIds: [], selectedRows: {} });
         wrapper.unmount();
     });
 
-    it("calls the chosen action with the selected row ids", () => {
+    it("calls the chosen action with the selection, leaving out rows the table hasn't shown", () => {
         const config = createConfig(["a", "x"]);
         const wrapper = mountToolbarTable({ bulkActionsConfig: config });
 
         const onMenuChange = wrapper.find(".bulkActions").find(Menu).prop("onChange") as (item: IMenuItemProps) => void;
         act(() => onMenuChange({ id: "delete" } as IMenuItemProps));
 
-        expect(config.actions[1].onClick).toHaveBeenCalledWith({ selectedRowIds: ["a", "x"] });
+        expect(config.actions[1].onClick).toHaveBeenCalledWith({
+            selectedRowIds: ["a", "x"],
+            selectedRows: { a: toolbarData[0] }
+        });
         expect(config.actions[0].onClick).not.toHaveBeenCalled();
         wrapper.unmount();
     });

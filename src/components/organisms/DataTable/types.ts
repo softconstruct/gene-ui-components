@@ -365,29 +365,29 @@ export type ResolvedDataTableEditConfig<TData> = Omit<
     };
 
 /**
- * Payload reported by `onSelectionChange` whenever the user changes the selection.
+ * Selection reported by `onSelectionChange` and passed to a bulk action's `onClick`.
  */
-export interface IDataTableRowSelectionChangePayload {
+export interface IDataTableRowSelection<TData> {
     /**
-     * Ids (from `getRowId`) of the selected rows after the change, on every page.
+     * Ids (from `getRowId`) of the selected rows on every page, in selection order.
      */
     selectedRowIds: string[];
+    /**
+     * Selected rows keyed by id, for the rows the table has shown. An id whose row the table hasn't shown
+     * (preselected on another page, or after a remount) is in `selectedRowIds` only, so store `selectedRowIds`.
+     */
+    selectedRows: Record<string, TData>;
 }
 
 /**
  * Payload passed to a bulk action's `onClick`.
  */
-export interface IDataTableBulkActionPayload {
-    /**
-     * Ids (from `getRowId`) of the rows the action applies to, on every page.
-     */
-    selectedRowIds: string[];
-}
+export type IDataTableBulkActionPayload<TData> = IDataTableRowSelection<TData>;
 
 /**
  * An item of the Bulk Actions dropdown.
  */
-export interface IDataTableBulkAction {
+export interface IDataTableBulkAction<TData> {
     /**
      * Unique id of the action.
      */
@@ -399,7 +399,7 @@ export interface IDataTableBulkAction {
     /**
      * Click handler: receives the current selection.
      */
-    onClick: (payload: IDataTableBulkActionPayload) => void;
+    onClick: (payload: IDataTableBulkActionPayload<TData>) => void;
 }
 
 /**
@@ -426,7 +426,7 @@ export interface IDataTableBulkActionsTexts {
 /**
  * Configuration object for row selection and bulk actions.
  */
-export interface IDataTableBulkActionsConfig {
+export interface IDataTableBulkActionsConfig<TData> {
     /**
      * Ids (from `getRowId`) of the selected rows, on every page.
      */
@@ -434,11 +434,11 @@ export interface IDataTableBulkActionsConfig {
     /**
      * Called with the new selection whenever the user changes it.
      */
-    onSelectionChange: (payload: IDataTableRowSelectionChangePayload) => void;
+    onSelectionChange: (selection: IDataTableRowSelection<TData>) => void;
     /**
      * Items of the Bulk Actions dropdown, which is always visible when the config is set.
      */
-    actions: IDataTableBulkAction[];
+    actions: IDataTableBulkAction<TData>[];
     /**
      * Texts and labels of the bulk actions UI.
      */
@@ -450,14 +450,18 @@ export type DataTableBulkActionsDefaults = {
 };
 
 /**
- * `IDataTableBulkActionsConfig` merged with its defaults, plus `isSelectionDisabled` computed by the table.
+ * `IDataTableBulkActionsConfig` merged with its defaults, plus the fields computed by the table.
  */
-export type ResolvedDataTableBulkActionsConfig = Omit<IDataTableBulkActionsConfig, "texts"> &
+export type ResolvedDataTableBulkActionsConfig<TData> = Omit<IDataTableBulkActionsConfig<TData>, "texts"> &
     DataTableBulkActionsDefaults & {
         /**
          * Whether the checkboxes, Deselect and Bulk Actions are disabled (table loading or in edit mode).
          */
         isSelectionDisabled: boolean;
+        /**
+         * The current selection with its rows, for a bulk action's `onClick`.
+         */
+        getSelection: () => IDataTableRowSelection<TData>;
     };
 
 declare module "@tanstack/react-table" {
