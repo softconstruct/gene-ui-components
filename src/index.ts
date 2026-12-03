@@ -114,6 +114,10 @@ export {
     TimePickerRangeFields,
     TimePickerRangeValue
 } from "./components/molecules/TimePicker";
+export {
+    default as SearchFieldWithAddon,
+    ISearchFieldWithAddonProps
+} from "./components/molecules/SearchFieldWithAddon";
 
 // Organisms
 export {
