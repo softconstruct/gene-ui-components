@@ -138,27 +138,60 @@ export type ColumnVisibilityState = Record<string, boolean>;
  * `pinningChanges` and `orderChanges` are `null` when the pinning or the order did not change.
  */
 export interface IManageColumnsDiffPayload {
+    /**
+     * Columns whose visibility changed, keyed by column id: `true` when the column is now visible,
+     * `false` when it is hidden.
+     */
     visibilityChanges: Record<string, boolean>;
+    /**
+     * The new pinning (`{ left, right }` with column ids), or `null` when the pinning did not change.
+     */
     pinningChanges: ColumnPinningState | null;
+    /**
+     * The new order of the column ids, pinned columns first, or `null` when the order did not change.
+     */
     orderChanges: ColumnOrderState | null;
 }
 
 export interface IManageColumnsTexts {
-    /** Text for the save button * */
+    /**
+     * Text for the save button.
+     * @default "Save"
+     */
     saveButton?: string;
-    /** Text for the cancel button * */
+    /**
+     * Text for the cancel button.
+     * @default "Cancel"
+     */
     cancelButton?: string;
-    /** Text for the restore-to-defaults button * */
+    /**
+     * Text for the restore-to-defaults button.
+     * @default "Restore defaults"
+     */
     restoreDefaultsButton?: string;
-    /** Placeholder text for the search field input * */
+    /**
+     * Placeholder text for the search field input.
+     * @default "Search"
+     */
     searchPlaceholder?: string;
-    /** Text for the manage columns button * */
+    /**
+     * Text for the manage columns button.
+     * @default "Manage columns"
+     */
     label?: string;
-    /** Text for the select/deselect all columns button * */
+    /**
+     * Text for the select/deselect all columns button.
+     * @default "All Columns"
+     */
     selectAllColumns?: string;
-    /** Title text to display when there are no results after search * */
+    /**
+     * Title text to display when there are no results after search.
+     * @default "No results found"
+     */
     noResultsFound?: string;
-    /** Description text to display when there are no results to display after search * */
+    /**
+     * Description text to display when there are no results after search.
+     */
     noResultsFoundDescription?: string;
 }
 

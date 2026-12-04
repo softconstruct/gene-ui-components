@@ -1,0 +1,95 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/blocks";
+
+import * as DataTableStories from "../DataTable.stories";
+import {
+    ManageColumnsColumnDocs,
+    ManageColumnsConfigDocs,
+    ManageColumnsDiffDocs,
+    ManageColumnsTextsDocs
+} from "../../../../../stories/docs/__dataTable";
+
+<Meta of={DataTableStories} name="Manage columns" />
+
+<div style={{ paddingInlineStart: "20px" }}>
+
+# Manage columns
+
+Lets the user choose which columns are visible, pin them and change their order. Passing
+`manageColumnsConfig={{ visible: true }}` adds a **Manage columns** button to the toolbar that opens a popover
+with the list of columns.
+
+<Canvas of={DataTableStories.WithManageColumns} />
+
+## How it works
+
+- **The button is opt-in.** The button is rendered only with `visible: true`; `disabled` keeps it rendered but not
+  interactive, and `loading` disables every action in the popover. The button is hidden in edit mode.
+- **Every column is listed.** The popover lists the table's columns (not the checkbox or expander columns) by their
+  `header`, and the search matches the header text and the column id. A column's id is its `id`, or its
+  `accessorKey` when it has no `id`.
+- **Changes are drafts until Save.** Toggling a checkbox, pinning, dragging a column or **Restore defaults** only
+  change the list in the popover. **Save** applies them to the table and reports them once through `onSave`;
+  **Cancel** or a click outside discards them. The per-change callbacks (`onColumnVisibilityChange`,
+  `onColumnPin`, `onColumnOrderChange`, …) report the drafts as they happen.
+- **Defaults come from the columns.** `defaultVisible` and `defaultPinned` on a column set its initial state, and
+  **Restore defaults** returns to it. Pinned columns stay at the start of the table while it scrolls horizontally,
+  and move to the top of the list on Save.
+- **Some columns can't be hidden.** Columns listed in `disabledColumns` keep their checkbox disabled and are left
+  out of **All Columns**.
+- **The popover can be controlled.** Pass `open` and update it from `onOpenChange` to open or close it yourself;
+  without `open` the table handles it.
+
+## Usage
+
+```tsx
+import { DataTable, DataTableColumn } from "@geneui/components";
+
+const columns: DataTableColumn<User>[] = [
+    { accessorKey: "id", header: "Id", defaultPinned: true },
+    { accessorKey: "name", header: "Name" },
+    { accessorKey: "email", header: "Email" },
+    { accessorKey: "createdAt", header: "Created", defaultVisible: false }
+];
+
+const UsersTable = ({ users }: { users: User[] }) => (
+    <DataTable
+        columns={columns}
+        data={users}
+        getRowId={(user) => String(user.id)}
+        manageColumnsConfig={{
+            visible: true,
+            disabledColumns: ["id"],
+            // Persist the user's layout, e.g. in their settings
+            onSave: ({ visibilityChanges, pinningChanges, orderChanges }) =>
+                api.saveTableLayout({ visibilityChanges, pinningChanges, orderChanges })
+        }}
+    />
+);
+```
+
+## API
+
+### `manageColumnsConfig`
+
+<ArgTypes of={ManageColumnsConfigDocs} />
+
+### `manageColumnsConfig.texts`
+
+Every text except `noResultsFoundDescription` has a default; pass only the ones you want to change or translate.
+
+<ArgTypes of={ManageColumnsTextsDocs} />
+
+### `onSave` payload
+
+The changes applied by **Save**. `pinningChanges` and `orderChanges` are `null` when the pinning or the order did
+not change.
+
+<ArgTypes of={ManageColumnsDiffDocs} />
+
+### Column fields
+
+Fields of a column in `columns` that Manage columns reads.
+
+<ArgTypes of={ManageColumnsColumnDocs} />
+
+</div>
