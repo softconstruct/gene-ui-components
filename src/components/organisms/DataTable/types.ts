@@ -315,11 +315,20 @@ export interface IDataTableCellChangePayload<TData> {
 }
 
 export interface IDataTableEditTexts {
-    /** Text for the button that enters edit mode * */
+    /**
+     * Text for the button that enters edit mode.
+     * @default "Edit"
+     */
     editButton?: string;
-    /** Text for the save button * */
+    /**
+     * Text for the save button.
+     * @default "Save"
+     */
     saveButton?: string;
-    /** Text for the cancel button * */
+    /**
+     * Text for the cancel button.
+     * @default "Cancel"
+     */
     cancelButton?: string;
 }
 
