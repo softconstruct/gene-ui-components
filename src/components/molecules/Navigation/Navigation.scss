@@ -6,8 +6,11 @@
     height: 100%;
 
     &__header {
+        display: flex;
+        align-items: center;
         flex: 0 0 auto;
         width: 100%;
+        height: var(--guit-sem-dimension-height-xlarge);
         padding: var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-medium);
         border-bottom: 0.1rem solid var(--guit-sem-color-border-neutral-2);
     }
