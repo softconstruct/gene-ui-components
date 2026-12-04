@@ -52,7 +52,7 @@ import {
     DateBounds,
     DatePickerRangeFields,
     DatePickerSizes,
-    IDatePickerLocalization
+    DatePickerTexts
 } from "../../types";
 import CalendarGrid, { CalendarGridCell } from "../CalendarGrid/CalendarGrid";
 
@@ -66,13 +66,10 @@ interface ICalendarPanelProps {
      */
     locale: string;
     /**
-     * The accessible texts of the calendar, with their defaults filled in.
+     * The accessible texts of the calendar, with their defaults filled in, and the month and weekday
+     * names given in place of the ones of `locale`.
      */
-    texts: Required<IDatePickerLocalization>;
-    /**
-     * Leaves out the header arrows: phones page from the header month and year.
-     */
-    isMobile: boolean;
+    texts: DatePickerTexts;
     /**
      * The current day, marked in the grid.
      */
@@ -157,7 +154,6 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
     size,
     locale,
     texts,
-    isMobile,
     today,
     view,
     date,
@@ -197,8 +193,8 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
     const focusKey = getCalendarCellKey(view, date);
 
     const weekdays = useMemo(
-        () => getWeekdayNames(locale).map((name) => ({ text: name.narrow, label: name.long })),
-        [locale]
+        () => getWeekdayNames(locale, texts).map((name) => ({ text: name.short, label: name.long })),
+        [locale, texts]
     );
 
     // An element replaced under the focus, as the page or the view changes, drops the focus without a
@@ -303,7 +299,7 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
     )}`;
 
     const gridLabels: Record<CalendarView, string> = {
-        days: formatMonthYear(date.year, date.month, locale),
+        days: formatMonthYear(date.year, date.month, locale, texts),
         months: formatYear(date.year, locale),
         years: decade
     };
@@ -324,7 +320,7 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
                 return {
                     key,
                     text: formatDay(day, locale),
-                    label: formatFullDate(day, locale),
+                    label: formatFullDate(day, locale, texts),
                     selected: isSameDate(day, start) || isSameDate(day, end),
                     disabled: isDateOutOfBounds(day, bounds),
                     current: isToday,
@@ -348,8 +344,8 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
 
                 return {
                     key: getCalendarCellKey("months", { year: date.year, month, day: 1 }),
-                    text: formatMonth(month, locale, "short"),
-                    label: formatMonthYear(date.year, month, locale),
+                    text: formatMonth(month, locale, "short", texts),
+                    label: formatMonthYear(date.year, month, locale, texts),
                     selected: activeDate?.year === date.year && activeDate.month === month,
                     disabled: isMonthOutOfBounds(date.year, month, bounds),
                     current: isCurrent,
@@ -437,16 +433,14 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
             }}
         >
             <div role="presentation" className="datePicker__header" onKeyDown={handleHeaderKeyDown}>
-                {!isMobile &&
-                    renderArrow(
-                        previousJumpRef,
-                        isRTL ? ChevronDoubleRight : ChevronDoubleLeft,
-                        jumpLabels.previous,
-                        isPreviousDisabled,
-                        -jumpStep
-                    )}
-                {!isMobile &&
-                    view === "days" &&
+                {renderArrow(
+                    previousJumpRef,
+                    isRTL ? ChevronDoubleRight : ChevronDoubleLeft,
+                    jumpLabels.previous,
+                    isPreviousDisabled,
+                    -jumpStep
+                )}
+                {view === "days" &&
                     renderArrow(
                         previousStepRef,
                         isRTL ? ChevronRight : ChevronLeft,
@@ -460,10 +454,10 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
                             ref={monthItemRef}
                             type="button"
                             className="datePicker__headerItem"
-                            aria-label={`${formatMonth(date.month, locale, "long")}, ${texts.chooseMonth}`}
+                            aria-label={`${formatMonth(date.month, locale, "long", texts)}, ${texts.chooseMonth}`}
                             onClick={handleViewOpen("months")}
                         >
-                            {renderHeaderText(formatMonth(date.month, locale, "short"))}
+                            {renderHeaderText(formatMonth(date.month, locale, "short", texts))}
                         </button>
                     )}
                     {view === "years" ? (
@@ -482,8 +476,7 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
                         </button>
                     )}
                 </div>
-                {!isMobile &&
-                    view === "days" &&
+                {view === "days" &&
                     renderArrow(
                         nextStepRef,
                         isRTL ? ChevronLeft : ChevronRight,
@@ -491,14 +484,13 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
                         isNextDisabled,
                         pageStep
                     )}
-                {!isMobile &&
-                    renderArrow(
-                        nextJumpRef,
-                        isRTL ? ChevronDoubleLeft : ChevronDoubleRight,
-                        jumpLabels.next,
-                        isNextDisabled,
-                        jumpStep
-                    )}
+                {renderArrow(
+                    nextJumpRef,
+                    isRTL ? ChevronDoubleLeft : ChevronDoubleRight,
+                    jumpLabels.next,
+                    isNextDisabled,
+                    jumpStep
+                )}
             </div>
             <CalendarGrid
                 label={gridLabels[view]}

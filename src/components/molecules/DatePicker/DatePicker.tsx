@@ -101,8 +101,10 @@ interface IDatePickerBaseProps {
     format?: DatePickerFormat;
     /**
      * Language of the month and weekday names and of the accessible day labels, as a BCP 47 language
-     * tag (`en-US`, `hy-AM`, `ru-RU`, ...). A value that is not a language tag, like `en_US`, falls
-     * back to the default.
+     * tag (`en-US`, `de-DE`, `ru-RU`, ...). The names are the ones of the browser: for a language it
+     * has none for (Chrome has none for Armenian and Georgian) it answers in its own language, and the
+     * names can be given through `localization`. A value that is not a language tag, like `en_US`,
+     * falls back to the default.
      * @default "en-US"
      */
     locale?: string;
@@ -129,8 +131,13 @@ interface IDatePickerBaseProps {
      * `chooseMonth`, `chooseYear` — added to the accessible labels of the header month and year, which
      * switch to the month and the year view;<br>
      * `startDate`, `endDate` — accessible labels of the two range inputs;<br>
-     * `presets` — accessible label of the preset list.<br>
-     * Month and weekday names come from `locale`, the texts of the presets from `presets`.
+     * `presets` — accessible label of the preset list;<br>
+     * `monthNames`, `monthNamesShort` — the twelve month names, from January: the full ones for the
+     * accessible labels and the ones the calendar shows;<br>
+     * `weekdayNames`, `weekdayNamesShort` — the seven weekday names, from Monday, in the same two
+     * lengths.<br>
+     * The names have no default: without them they come from `locale`, and with one length alone it
+     * stands for both. The texts of the presets come from `presets`.
      */
     localization?: IDatePickerLocalization;
     /**

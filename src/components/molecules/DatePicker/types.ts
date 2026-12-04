@@ -160,4 +160,36 @@ export type IDatePickerLocalization = {
      * Accessible label of the preset list.
      */
     presets?: string;
+    /**
+     * Full names of the twelve months, from January, in place of the names `locale` brings. They are
+     * read in the accessible labels, and shown where `monthNamesShort` is not given.
+     */
+    monthNames?: string[];
+    /**
+     * Names of the twelve months, from January, as the header and the month view show them.
+     */
+    monthNamesShort?: string[];
+    /**
+     * Full names of the seven weekdays, from Monday, in place of the names `locale` brings. They are
+     * read in the accessible labels, and shown where `weekdayNamesShort` is not given.
+     */
+    weekdayNames?: string[];
+    /**
+     * Names of the seven weekdays, from Monday, as the day view shows them above its columns.
+     */
+    weekdayNamesShort?: string[];
 };
+
+/**
+ * The month and weekday names an application gives in place of the ones `locale` brings.
+ */
+export type DatePickerNames = Pick<
+    IDatePickerLocalization,
+    "monthNames" | "monthNamesShort" | "weekdayNames" | "weekdayNamesShort"
+>;
+
+/**
+ * The localization as the calendar reads it: every text with its default filled in, and the names
+ * as they were given.
+ */
+export type DatePickerTexts = Required<Omit<IDatePickerLocalization, keyof DatePickerNames>> & DatePickerNames;

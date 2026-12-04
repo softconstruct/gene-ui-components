@@ -27,9 +27,11 @@ import {
     CalendarView,
     DateBounds,
     DatePickerFormat,
+    DatePickerNames,
     DatePickerPreset,
     DatePickerPresetDay,
     DatePickerRangePreset,
+    DatePickerTexts,
     IDatePickerLocalization
 } from "./types";
 
@@ -554,37 +556,102 @@ const formatPartInLocale = (
         .map((part) => part.value)
         .join("");
 
-export const formatFullDate = (date: CalendarDate, locale: string): string =>
-    formatInLocale(date, locale, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
-
 export const formatDay = (date: CalendarDate, locale: string): string =>
     formatPartInLocale(date, locale, { day: "numeric" }, "day");
-
-export const formatMonthYear = (year: number, month: number, locale: string): string =>
-    formatInLocale({ year, month, day: 1 }, locale, { year: "numeric", month: "long" });
-
-export const formatMonth = (month: number, locale: string, style: "long" | "short"): string =>
-    formatInLocale({ year: 2000, month, day: 1 }, locale, { month: style });
 
 export const formatYear = (year: number, locale: string): string =>
     formatPartInLocale({ year, month: 1, day: 1 }, locale, { year: "numeric" }, "year");
 
 /**
+ * The name an application gave for a month or a weekday: from the list of the wanted length, or
+ * from the other one when that list has none.
+ */
+const getGivenName = (index: number, names?: string[], otherNames?: string[]): string | undefined =>
+    names?.[index] || otherNames?.[index] || undefined;
+
+/**
+ * The place of a weekday (`0` is Sunday) in the weekday names an application gives, which start
+ * from Monday.
+ */
+const getWeekdayNameIndex = (weekday: number): number => modulo(weekday - 1, DAYS_IN_WEEK);
+
+/**
+ * The name of a month in the locale, or the one given in `names`: for a language the browser has
+ * no names for it answers in its own.
+ */
+export const formatMonth = (
+    month: number,
+    locale: string,
+    style: "long" | "short",
+    names: DatePickerNames = {}
+): string =>
+    (style === "short"
+        ? getGivenName(month - 1, names.monthNamesShort, names.monthNames)
+        : getGivenName(month - 1, names.monthNames, names.monthNamesShort)) ??
+    formatInLocale({ year: 2000, month, day: 1 }, locale, { month: style });
+
+export const formatMonthYear = (year: number, month: number, locale: string, names: DatePickerNames = {}): string => {
+    const monthName = getGivenName(month - 1, names.monthNames, names.monthNamesShort);
+
+    return monthName
+        ? `${monthName} ${formatYear(year, locale)}`
+        : formatInLocale({ year, month, day: 1 }, locale, { year: "numeric", month: "long" });
+};
+
+/**
+ * The accessible label of a day. With given names it is put together as `weekday, day month year`,
+ * as the order and the word forms of a language cannot be told from its names.
+ */
+export const formatFullDate = (date: CalendarDate, locale: string, names: DatePickerNames = {}): string => {
+    const weekdayName = getGivenName(
+        getWeekdayNameIndex(getWeekday(date)),
+        names.weekdayNames,
+        names.weekdayNamesShort
+    );
+    const monthName = getGivenName(date.month - 1, names.monthNames, names.monthNamesShort);
+
+    if (!weekdayName && !monthName) {
+        return formatInLocale(date, locale, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    }
+
+    const weekday = weekdayName ?? formatInLocale(date, locale, { weekday: "long" });
+    const month = monthName ?? formatInLocale(date, locale, { month: "long" });
+
+    return `${weekday}, ${formatDay(date, locale)} ${month} ${formatYear(date.year, locale)}`;
+};
+
+/**
  * The column headers of the day view, from the week start day.
  */
-export const getWeekdayNames = (locale: string): { narrow: string; long: string }[] =>
+export const getWeekdayNames = (locale: string, names: DatePickerNames = {}): { short: string; long: string }[] =>
     Array.from({ length: DAYS_IN_WEEK }, (_, index) => {
+        const weekday = modulo(WEEK_START_DAY + index, DAYS_IN_WEEK);
+        const nameIndex = getWeekdayNameIndex(weekday);
         // 1 January 2023 is a Sunday, so day `1 + n` has the weekday `n`.
-        const date = { year: 2023, month: 1, day: 1 + modulo(WEEK_START_DAY + index, DAYS_IN_WEEK) };
+        const date = { year: 2023, month: 1, day: 1 + weekday };
 
         return {
-            narrow: formatInLocale(date, locale, { weekday: "narrow" }),
-            long: formatInLocale(date, locale, { weekday: "long" })
+            short:
+                getGivenName(nameIndex, names.weekdayNamesShort, names.weekdayNames) ??
+                formatInLocale(date, locale, { weekday: "narrow" }),
+            long:
+                getGivenName(nameIndex, names.weekdayNames, names.weekdayNamesShort) ??
+                formatInLocale(date, locale, { weekday: "long" })
         };
     });
 
 /**
- * Merges the consumer localization over the defaults, ignoring empty entries.
+ * Merges the consumer localization over the defaults, ignoring empty entries. The month and weekday
+ * names have no default: without them the names come from the locale.
  */
-export const resolveLocalization = (localization?: IDatePickerLocalization): Required<IDatePickerLocalization> =>
-    resolvePickerLocalization(DEFAULT_LOCALIZATION, localization);
+export const resolveLocalization = (localization: IDatePickerLocalization = {}): DatePickerTexts => {
+    const { monthNames, monthNamesShort, weekdayNames, weekdayNamesShort, ...texts } = localization;
+
+    return {
+        ...resolvePickerLocalization(DEFAULT_LOCALIZATION, texts),
+        monthNames,
+        monthNamesShort,
+        weekdayNames,
+        weekdayNamesShort
+    };
+};

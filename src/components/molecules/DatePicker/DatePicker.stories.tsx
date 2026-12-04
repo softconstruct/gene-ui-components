@@ -8,6 +8,7 @@ import { DEFAULT_LOCALIZATION } from "./constants";
 import DatePicker, {
     DatePickerPreset,
     DatePickerRangePreset,
+    IDatePickerLocalization,
     IRangeDatePickerProps,
     ISingleDatePickerProps,
     RangeDatePicker
@@ -137,6 +138,29 @@ const customRangePresets: DatePickerRangePreset[] = [
     { label: "Q1 2026", value: { start: "2026-01-01", end: "2026-03-31" } }
 ];
 
+/**
+ * Chrome has no Armenian names, so `locale` alone would leave them in the language of the browser.
+ */
+const armenianNames: IDatePickerLocalization = {
+    monthNames: [
+        "հունվար",
+        "փետրվար",
+        "մարտ",
+        "ապրիլ",
+        "մայիս",
+        "հունիս",
+        "հուլիս",
+        "օգոստոս",
+        "սեպտեմբեր",
+        "հոկտեմբեր",
+        "նոյեմբեր",
+        "դեկտեմբեր"
+    ],
+    monthNamesShort: ["հնվ", "փտվ", "մրտ", "ապր", "մյս", "հնս", "հլս", "օգս", "սեպ", "հոկ", "նոյ", "դեկ"],
+    weekdayNames: ["երկուշաբթի", "երեքշաբթի", "չորեքշաբթի", "հինգշաբթի", "ուրբաթ", "շաբաթ", "կիրակի"],
+    weekdayNamesShort: ["երկ", "երք", "չրք", "հնգ", "ուր", "շբթ", "կիր"]
+};
+
 const ClearableSinglePicker = (props: ISingleDatePickerProps) => (
     <DatePicker {...props} defaultValue="2026-03-09" clearable />
 );
@@ -169,6 +193,7 @@ const singlePickerCases: SinglePickerCase[] = [
         defaultValue: "2026-03-09"
     },
     { key: "locale", label: "German names", locale: "de-DE", defaultValue: "2026-03-09" },
+    { key: "names", label: "Armenian names", localization: armenianNames, defaultValue: "2026-03-09" },
     { key: "presets", label: "With presets", presets: singlePresets }
 ];
 
@@ -268,13 +293,14 @@ export const SinglePickerStates: SingleStory = {
 
         return (
             <div style={casesStyle}>
-                {singlePickerCases.map(({ key, RenderComponent, ...item }) => (
+                {singlePickerCases.map(({ key, RenderComponent = DatePicker, ...item }) => (
                     <div key={`${key}-${String(controls.defaultValue)}`} style={singleStoryStyle}>
-                        {RenderComponent ? (
-                            <RenderComponent {...item} {...controls} label={label || item.label} />
-                        ) : (
-                            <DatePicker {...item} {...controls} label={label || item.label} />
-                        )}
+                        <RenderComponent
+                            {...item}
+                            {...controls}
+                            label={label || item.label}
+                            localization={{ ...controls.localization, ...item.localization }}
+                        />
                     </div>
                 ))}
             </div>

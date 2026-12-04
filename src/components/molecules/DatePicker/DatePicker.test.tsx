@@ -16,6 +16,7 @@ import {
     formatDate,
     formatDay,
     formatFullDate,
+    formatMonth,
     formatMonthYear,
     formatYear,
     fromISO,
@@ -45,7 +46,7 @@ import {
 // Components
 import DatePicker, { IRangeDatePickerProps, ISingleDatePickerProps } from "./index";
 // Types
-import { CalendarDate, DatePickerFormat, DatePickerPreset, DatePickerRangePreset } from "./types";
+import { CalendarDate, DatePickerFormat, DatePickerNames, DatePickerPreset, DatePickerRangePreset } from "./types";
 
 jest.useFakeTimers();
 // Monday, 9 November 2026
@@ -189,6 +190,30 @@ const tabStops = (setup: ReactWrapper) => tabStop(setup).map((cell) => cell.prop
 const pressInGrid = (setup: ReactWrapper, key: string, shiftKey = false, index = 0) => {
     setup.find('[role="grid"]').at(index).simulate("keydown", { key, shiftKey });
     setup.update();
+};
+
+/**
+ * Names of a language Chrome has none for; the tests give them beside the default locale, so a name
+ * in Armenian can only come from here.
+ */
+const armenianNames: Required<DatePickerNames> = {
+    monthNames: [
+        "հունվար",
+        "փետրվար",
+        "մարտ",
+        "ապրիլ",
+        "մայիս",
+        "հունիս",
+        "հուլիս",
+        "օգոստոս",
+        "սեպտեմբեր",
+        "հոկտեմբեր",
+        "նոյեմբեր",
+        "դեկտեմբեր"
+    ],
+    monthNamesShort: ["հնվ", "փտվ", "մրտ", "ապր", "մյս", "հնս", "հլս", "օգս", "սեպ", "հոկ", "նոյ", "դեկ"],
+    weekdayNames: ["երկուշաբթի", "երեքշաբթի", "չորեքշաբթի", "հինգշաբթի", "ուրբաթ", "շաբաթ", "կիրակի"],
+    weekdayNamesShort: ["երկ", "երք", "չրք", "հնգ", "ուր", "շբթ", "կիր"]
 };
 
 /**
@@ -380,6 +405,33 @@ describe("DatePicker helpers", () => {
 
             expect(formatFullDate(day, locale)).toBe("Monday, November 9, 2026");
             expect(getWeekdayNames(locale)[0].long).toBe("Monday");
+        });
+
+        it("names the months and the weekdays as an application gives them, in place of the locale", () => {
+            const day = date("2026-11-09");
+
+            expect(formatMonth(11, "en-US", "long", armenianNames)).toBe("նոյեմբեր");
+            expect(formatMonth(11, "en-US", "short", armenianNames)).toBe("նոյ");
+            expect(formatMonthYear(2026, 11, "en-US", armenianNames)).toBe("նոյեմբեր 2026");
+            expect(formatFullDate(day, "en-US", armenianNames)).toBe("երկուշաբթի, 9 նոյեմբեր 2026");
+            expect(getWeekdayNames("en-US", armenianNames)).toHaveLength(7);
+            expect(getWeekdayNames("en-US", armenianNames)[0]).toEqual({ short: "երկ", long: "երկուշաբթի" });
+            expect(getWeekdayNames("en-US", armenianNames)[6]).toEqual({ short: "կիր", long: "կիրակի" });
+        });
+
+        it("lets one length of a given name stand for the other, and leaves the rest to the locale", () => {
+            const day = date("2026-11-09");
+            const { monthNames, monthNamesShort, weekdayNames } = armenianNames;
+
+            expect(formatMonth(11, "en-US", "short", { monthNames })).toBe("նոյեմբեր");
+            expect(formatMonth(11, "en-US", "long", { monthNamesShort })).toBe("նոյ");
+            expect(getWeekdayNames("en-US", { weekdayNames })[0]).toEqual({ short: "երկուշաբթի", long: "երկուշաբթի" });
+            expect(formatFullDate(day, "en-US", { monthNames })).toBe("Monday, 9 նոյեմբեր 2026");
+            expect(formatFullDate(day, "en-US", { weekdayNames })).toBe("երկուշաբթի, 9 November 2026");
+
+            expect(formatMonth(11, "en-US", "short", { monthNamesShort: ["հնվ", ""] })).toBe("Nov");
+            expect(formatMonth(2, "en-US", "short", { monthNamesShort: ["հնվ", ""] })).toBe("Feb");
+            expect(formatMonthYear(2026, 11, "en-US", {})).toBe("November 2026");
         });
 
         it("pages the years by decade, with the year before and the year after it", () => {
@@ -910,6 +962,48 @@ describe("DatePicker", () => {
             expect(heading(setup)).toBe("März 2026");
             expect(headerItems(setup)).toEqual(["Mär", "2026"]);
             expect(setup.find('[role="columnheader"]').first().prop("aria-label")).toBe("Montag");
+        });
+
+        it("names the months and the weekdays from localization, in place of the names of the locale", () => {
+            setup.setProps({ value: "2026-03-05", localization: armenianNames });
+            openPopover(setup);
+
+            expect(heading(setup)).toBe("մարտ 2026");
+            expect(headerItems(setup)).toEqual(["մրտ", "2026"]);
+            expect(
+                setup
+                    .find('[role="columnheader"]')
+                    .slice(0, 2)
+                    .map((header) => [header.text(), header.prop("aria-label")])
+            ).toEqual([
+                ["երկ", "երկուշաբթի"],
+                ["երք", "երեքշաբթի"]
+            ]);
+            expect(button(setup, "հինգշաբթի, 5 մարտ 2026").prop("aria-selected")).toBe(true);
+            expect(button(setup, "Next month").exists()).toBeTruthy();
+
+            click(setup, "մարտ, choose month");
+
+            expect(
+                setup
+                    .find('button[role="gridcell"]')
+                    .slice(0, 3)
+                    .map((cell) => [cell.text(), cell.prop("aria-label")])
+            ).toEqual([
+                ["հնվ", "հունվար 2026"],
+                ["փտվ", "փետրվար 2026"],
+                ["մրտ", "մարտ 2026"]
+            ]);
+        });
+
+        it("shows the full names where localization gives no short ones", () => {
+            const { monthNames, weekdayNames } = armenianNames;
+
+            setup.setProps({ value: "2026-03-05", localization: { monthNames, weekdayNames } });
+            openPopover(setup);
+
+            expect(headerItems(setup)).toEqual(["մարտ", "2026"]);
+            expect(setup.find('[role="columnheader"]').first().text()).toBe("երկուշաբթի");
         });
 
         it("shows the days and the year as numbers in a locale that writes them with more", () => {
@@ -1653,7 +1747,7 @@ describe("DatePicker", () => {
             picker.unmount();
         });
 
-        it("shows the large calendar, paged from the header month and year instead of arrows", () => {
+        it("shows the large calendar, paged with the header arrows as on a desktop", () => {
             window.scrollTo = jest.fn();
             setWindowWidth(500);
 
@@ -1665,9 +1759,13 @@ describe("DatePicker", () => {
 
             expect(calendar.hasClass("datePicker__calendar_mobile")).toBeTruthy();
             expect(calendar.hasClass("datePicker__calendar_size_large")).toBeTruthy();
-            expect(button(picker, "Previous month").exists()).toBeFalsy();
-            expect(button(picker, "Next year").exists()).toBeFalsy();
             expect(headerItems(picker)).toEqual(["Nov", "2026"]);
+
+            click(picker, "Next month");
+            expect(heading(picker)).toBe("December 2026");
+
+            click(picker, "Previous year");
+            expect(heading(picker)).toBe("December 2025");
 
             picker.unmount();
         });

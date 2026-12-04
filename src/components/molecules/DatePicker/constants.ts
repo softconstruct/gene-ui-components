@@ -1,7 +1,7 @@
 import { MASK_PLACEHOLDER } from "@internal/components/Picker";
 
 // Types
-import { CalendarDate, CalendarView, DatePickerFormat, IDatePickerLocalization } from "./types";
+import { CalendarDate, CalendarView, DatePickerFormat, DatePickerNames, IDatePickerLocalization } from "./types";
 
 const DEFAULT_FORMAT: DatePickerFormat = "DD/MM/YYYY";
 
@@ -56,7 +56,7 @@ const RANGE_CALENDAR_PANELS = 2;
  */
 const DATE_MASK_REPLACEMENT: Record<string, RegExp> = { [MASK_PLACEHOLDER]: /\d/ };
 
-const DEFAULT_LOCALIZATION: Required<IDatePickerLocalization> = {
+const DEFAULT_LOCALIZATION: Required<Omit<IDatePickerLocalization, keyof DatePickerNames>> = {
     clear: "Clear date selection",
     previousMonth: "Previous month",
     nextMonth: "Next month",

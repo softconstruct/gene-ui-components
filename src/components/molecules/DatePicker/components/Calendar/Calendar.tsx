@@ -33,7 +33,7 @@ import {
     DateBounds,
     DatePickerRangeFields,
     DatePickerSizes,
-    IDatePickerLocalization
+    DatePickerTexts
 } from "../../types";
 import CalendarPanel from "../CalendarPanel/CalendarPanel";
 import CalendarPresets from "../CalendarPresets/CalendarPresets";
@@ -48,9 +48,10 @@ interface ICalendarProps {
      */
     locale: string;
     /**
-     * The accessible texts of the calendar, with their defaults filled in.
+     * The accessible texts of the calendar, with their defaults filled in, and the month and weekday
+     * names given in place of the ones of `locale`.
      */
-    texts: Required<IDatePickerLocalization>;
+    texts: DatePickerTexts;
     /**
      * The selected day, or the selected start and end of a range.
      */
@@ -302,7 +303,6 @@ const Calendar: FC<ICalendarProps> = ({
                         size={calendarSize}
                         locale={locale}
                         texts={texts}
-                        isMobile={isMobile}
                         today={today}
                         view={panel.view}
                         date={pageDates[index]}
