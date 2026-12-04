@@ -241,6 +241,26 @@ export const WithManageColumns: Story = {
     }
 };
 
+export const WithBulkActions: Story = {
+    render: (props) => <DataTable {...props} />,
+    args: {
+        columns: mockColumns,
+        data: mockData,
+        pagination: { pageSize: 10, rowsPerPageOptions: [2, 10, 20, 50, 100], showInputPageField: true },
+        bulkActionsConfig: {
+            defaultSelectedRowIds: [String(mockData[1].Id), String(mockData[3].Id)],
+            // Nested in the config object, so the global `^on.*` actions regex doesn't reach them: named spies
+            // make the selection and every action click show up in the Actions tab
+            onSelectionChange: fn().mockName("bulkActionsConfig.onSelectionChange"),
+            actions: [
+                { id: "export", title: "Export", onClick: fn().mockName("bulkActionsConfig.actions.export") },
+                { id: "suspend", title: "Suspend", onClick: fn().mockName("bulkActionsConfig.actions.suspend") },
+                { id: "delete", title: "Delete", onClick: fn().mockName("bulkActionsConfig.actions.delete") }
+            ]
+        }
+    }
+};
+
 const statusOptions: IDropdownOption[] = [
     { id: "new", label: "New", value: "new" },
     { id: "active", label: "Active", value: "active" },

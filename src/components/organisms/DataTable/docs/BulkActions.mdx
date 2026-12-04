@@ -1,0 +1,104 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/blocks";
+
+import * as DataTableStories from "../DataTable.stories";
+import {
+    BulkActionDocs,
+    BulkActionsConfigDocs,
+    BulkActionsTextsDocs,
+    RowSelectionDocs
+} from "../../../../../stories/docs/__dataTable";
+
+<Meta of={DataTableStories} name="Bulk actions" />
+
+<div style={{ paddingInlineStart: "20px" }}>
+
+# Bulk actions
+
+Lets the user select rows and run an action on all of them at once. Passing `bulkActionsConfig` adds a checkbox
+column and, in the toolbar, the selected count, a **Deselect** button and a **Bulk Actions** dropdown with your
+`actions`.
+
+<Canvas of={DataTableStories.WithBulkActions} />
+
+## How it works
+
+- **Rows are selected by id.** The selection is keyed by `getRowId`, so it survives pagination and `data`
+  updates. Use an id from your data, not the row index.
+- **The selection spans every page.** The header checkbox selects the rows of the current page; selected rows on
+  other pages stay selected. The count and **Deselect** apply to every page.
+- **Controlled or uncontrolled.** Pass `selectedRowIds` and update it from `onSelectionChange` to own the
+  selection. Without `selectedRowIds` the table keeps it, starting from `defaultSelectedRowIds`, and still reports
+  every change through `onSelectionChange`.
+- **An action receives the selection.** An action's `onClick` gets `{ selectedRowIds, selectedRows }`.
+  `selectedRows` holds only the rows the table has shown, so send `selectedRowIds` to your API.
+- **Disabled while busy.** The checkboxes, **Deselect** and **Bulk Actions** are disabled while the table is
+  `loading` or in edit mode. **Deselect** and **Bulk Actions** are also disabled while nothing is selected.
+
+## Usage
+
+```tsx
+import { useMemo, useState } from "react";
+import { DataTable, IDataTableBulkActionsConfig } from "@geneui/components";
+
+const UsersTable = ({ users }: { users: User[] }) => {
+    const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
+
+    // Memoize the config in large tables, so the table doesn't re-render on every parent render
+    const bulkActionsConfig = useMemo<IDataTableBulkActionsConfig<User>>(
+        () => ({
+            selectedRowIds,
+            onSelectionChange: ({ selectedRowIds: nextSelectedRowIds }) => setSelectedRowIds(nextSelectedRowIds),
+            actions: [
+                { id: "export", title: "Export", onClick: ({ selectedRowIds: ids }) => api.export(ids) },
+                {
+                    id: "delete",
+                    title: "Delete",
+                    onClick: async ({ selectedRowIds: ids }) => {
+                        await api.delete(ids);
+                        setSelectedRowIds([]);
+                    }
+                }
+            ]
+        }),
+        [selectedRowIds]
+    );
+
+    return (
+        <DataTable
+            columns={columns}
+            data={users}
+            getRowId={(user) => String(user.id)}
+            bulkActionsConfig={bulkActionsConfig}
+            pagination
+        />
+    );
+};
+```
+
+For an uncontrolled selection, drop `selectedRowIds` and pass `defaultSelectedRowIds` if some rows start selected.
+
+## API
+
+### `bulkActionsConfig`
+
+<ArgTypes of={BulkActionsConfigDocs} />
+
+### `bulkActionsConfig.actions[]`
+
+An item of the **Bulk Actions** dropdown.
+
+<ArgTypes of={BulkActionDocs} />
+
+### `bulkActionsConfig.texts`
+
+Every text has a default; pass only the ones you want to change or translate.
+
+<ArgTypes of={BulkActionsTextsDocs} />
+
+### Selection payload
+
+Passed to `onSelectionChange` and to an action's `onClick`.
+
+<ArgTypes of={RowSelectionDocs} />
+
+</div>
