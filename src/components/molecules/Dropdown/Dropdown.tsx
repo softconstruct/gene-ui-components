@@ -1,4 +1,4 @@
-import React, { ChangeEvent, FC, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import React, { FC, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 
 import { CaretDownFilled } from "@geneui/icons";
@@ -8,18 +8,17 @@ import { IPopoverRef } from "@components/atoms/Popover";
 import TextField from "@components/molecules/TextField";
 import { ITextFieldRef } from "@components/molecules/TextField/TextField";
 
-import DropdownPopover, { IDropdownPopoverRef, useDropdownSelection } from "@internal/components/DropdownPopover";
+import DropdownPopover, {
+    IDropdownPopoverRef,
+    useDropdownSearch,
+    useDropdownSelection
+} from "@internal/components/DropdownPopover";
 
 // Hooks
-import { useDebounce, useWindowSize } from "@hooks/index";
+import { useWindowSize } from "@hooks/index";
 
 // Constants
-import {
-    DEFAULT_CLEAR_LABEL,
-    DEFAULT_SEARCH_DEBOUNCE_MS,
-    DEFAULT_SEARCH_PLACEHOLDER,
-    DEFAULT_SELECT_ALL_LABEL
-} from "./constants";
+import { DEFAULT_CLEAR_LABEL, DEFAULT_SEARCH_PLACEHOLDER, DEFAULT_SELECT_ALL_LABEL } from "./constants";
 import { getCompactSelectedView } from "./helpers";
 // Types
 import { DropdownStatus, DropdownVariant, IDropdownFooterActions, IDropdownOption } from "./types";
@@ -228,11 +227,8 @@ const Dropdown: FC<IDropdownProps> = ({
     onOpenChange
 }) => {
     const isMulti = variant === "multi";
-    const isControlledSearch = searchValue !== undefined;
-    const isExternalSearch = filterFn === false;
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const [popoverProps, setPopoverProps] = useState<Record<string, unknown>>({});
-    const [internalSearchValue, setInternalSearchValue] = useState<string>(searchValue ?? defaultSearchValue ?? "");
     const triggerTextFieldRef = useRef<ITextFieldRef | null>(null);
     const dropdownPopoverRef = useRef<IDropdownPopoverRef | null>(null);
     const [triggerInputWidth, setTriggerInputWidth] = useState(0);
@@ -243,63 +239,20 @@ const Dropdown: FC<IDropdownProps> = ({
         referenceElement: { current: null }
     });
 
-    useEffect(() => {
-        if (isControlledSearch) {
-            setInternalSearchValue(searchValue || "");
-        }
-    }, [searchValue, isControlledSearch]);
-
-    const searchTerm = isControlledSearch ? searchValue || "" : internalSearchValue;
+    const { searchTerm, filteredOptions, handleSearchChange, clearSearchHandler } = useDropdownSearch({
+        options,
+        open: isOpen,
+        searchable,
+        searchValue,
+        defaultSearchValue,
+        filterFn,
+        resetSearchOnClose,
+        onSearchChange
+    });
 
     const handlePopoverClose = () => {
         setIsOpen(false);
     };
-
-    const emitSearchRaw = (nextValue: string) => {
-        onSearchChange?.(nextValue);
-    };
-
-    const { debouncedCallback: emitSearchDebounced, clearDebounce } = useDebounce(
-        (...args: unknown[]) => emitSearchRaw(args[0] as string),
-        DEFAULT_SEARCH_DEBOUNCE_MS
-    );
-
-    const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
-        const nextValue = event.target.value;
-
-        if (isControlledSearch) {
-            onSearchChange?.(nextValue);
-            return;
-        }
-
-        setInternalSearchValue(nextValue);
-        emitSearchDebounced(nextValue);
-    };
-
-    const clearSearchHandler = () => {
-        clearDebounce();
-        if (!isControlledSearch) setInternalSearchValue("");
-        onSearchChange?.("");
-    };
-
-    const filteredOptions = useMemo(() => {
-        if (!searchable || isExternalSearch) {
-            return options;
-        }
-        const normalizedTerm = searchTerm.trim().toLowerCase();
-        if (!normalizedTerm.length) {
-            return options;
-        }
-
-        return options.filter((option) => {
-            if (typeof filterFn === "function") {
-                return filterFn(option, normalizedTerm);
-            }
-            const optionLabel = option.label.toLowerCase();
-            const valueSnapshot = option.value.toLowerCase();
-            return optionLabel.includes(normalizedTerm) || valueSnapshot.includes(normalizedTerm);
-        });
-    }, [options, filterFn, searchable, searchTerm, isExternalSearch]);
 
     const {
         selectedSingleValue,
@@ -366,15 +319,6 @@ const Dropdown: FC<IDropdownProps> = ({
         selectOption(option);
         if (!isMulti) setIsOpen(false);
     };
-
-    useEffect(() => {
-        if (isOpen || !resetSearchOnClose) return;
-        clearDebounce();
-        if (!isControlledSearch) setInternalSearchValue("");
-        onSearchChange?.("");
-        // onSearchChange/clearDebounce are stable from useDebounce/parent; intentionally narrow deps to popover state and the toggle.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen, resetSearchOnClose]);
 
     useEffect(() => {
         onOpenChange?.(isOpen);

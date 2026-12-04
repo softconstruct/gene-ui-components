@@ -48,7 +48,7 @@ interface IUseDropdownSelectionOptions {
 }
 
 /**
- * Selection state and handlers for `DropdownPopover`, in single and multimode.
+ * Selection state and handlers for `DropdownPopover`, in single-select and multi-select modes.
  */
 const useDropdownSelection = ({
     variant,
