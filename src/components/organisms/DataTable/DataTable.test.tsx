@@ -565,13 +565,14 @@ describe("Table Component - Manage Columns Integration", () => {
         expect(setup.find("thead th").length).toBe(mockColumns.length - 1);
     });
 
-    it("keeps the expander column first when a column is pinned and saved", async () => {
+    it("keeps the expander column first and pins it when a column is pinned and saved", async () => {
         await act(async () => {
             setup.setProps({ renderExpandedRow: () => <div>Expanded</div> });
         });
         setup.update();
 
         expect(setup.find("thead th").first().hasClass("tableHeaderCell_expander")).toBeTruthy();
+        expect(setup.find("thead th").first().hasClass("tableHeaderCell_pinned")).toBeFalsy();
 
         await act(async () => {
             setup
@@ -595,6 +596,7 @@ describe("Table Component - Manage Columns Integration", () => {
 
         const headerCells = setup.find("thead th");
         expect(headerCells.first().hasClass("tableHeaderCell_expander")).toBeTruthy();
+        expect(headerCells.first().hasClass("tableHeaderCell_pinned")).toBeTruthy();
         expect(headerCells.at(1).hasClass("tableHeaderCell_pinned")).toBeTruthy();
     });
 
@@ -1362,7 +1364,7 @@ describe("Table Component - column sizing", () => {
         const headers = wrapper.find("thead th");
         const cells = wrapper.find("tbody tr.tableRow").first().find("td");
 
-        const expectedCellStyles = [{ width: "44px", left: "0px" }, undefined, { width: "120px" }];
+        const expectedCellStyles = [{ width: "44px" }, undefined, { width: "120px" }];
         expect(headers.map((th) => th.prop("style"))).toEqual(expectedCellStyles);
         expect(cells.map((td) => td.prop("style"))).toEqual(expectedCellStyles);
         const expectedContentStyles = [undefined, { width: "120px", maxWidth: "none" }];
@@ -2668,6 +2670,18 @@ describe("Table Component - selection column pinning and Manage columns", () => 
             { label: "selection", isPinned: true },
             { label: "Email", isPinned: true },
             { label: "Name", isPinned: false }
+        ]);
+        wrapper.unmount();
+    });
+
+    it("does not pin the expander and selection columns while no column is pinned", async () => {
+        const wrapper = await mountPinningTable({ renderExpandedRow: (row) => <div>{row.name}</div> });
+
+        expect(getHeaders(wrapper)).toEqual([
+            { label: "", isPinned: false },
+            { label: "selection", isPinned: false },
+            { label: "Name", isPinned: false },
+            { label: "Email", isPinned: false }
         ]);
         wrapper.unmount();
     });

@@ -20,7 +20,7 @@ import Scrollbar from "@components/atoms/Scrollbar";
 import Pagination, { IPaginationProps } from "@components/molecules/Pagination";
 
 // Constants, context & helpers
-import { EXPANDER_COLUMN_ID, INITIAL_PAGE_SIZE } from "./constants";
+import { INITIAL_PAGE_SIZE } from "./constants";
 import { DataTableProvider, DirModeContext, IDataTableContext } from "./context";
 import {
     adaptColumns,
@@ -437,7 +437,7 @@ const DataTable = <TData,>({
         (pinning: ColumnPinningState | null): ColumnPinningState => {
             const { left = [], right = [] } = pinning ?? initialColumnPinning;
             const userPinned = left.filter((id) => !isBuiltInColumn(id));
-            const pinnedBuiltIns = builtInColumnIds.filter((id) => id === EXPANDER_COLUMN_ID || userPinned.length > 0);
+            const pinnedBuiltIns = userPinned.length > 0 ? builtInColumnIds : [];
 
             return { left: [...pinnedBuiltIns, ...userPinned], right };
         },
