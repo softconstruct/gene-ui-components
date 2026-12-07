@@ -5,7 +5,6 @@ import React, {
     forwardRef,
     HTMLAttributes,
     KeyboardEvent,
-    MouseEvent,
     Ref,
     useEffect,
     useImperativeHandle,
@@ -24,13 +23,13 @@ import HelperText from "@components/atoms/HelperText";
 import Label from "@components/atoms/Label";
 import Text from "@components/atoms/Text";
 
-// Styles
-import "./TextField.scss";
-
 // Helpers
 import { NUMERIC_STRING_PATTERN } from "../../../constants";
 // Constants
 import { actionButtonSizeMap, helperTextSizeMap, iconSizeMap, labelSizeMap } from "./constants";
+
+// Styles
+import "./TextField.scss";
 
 interface ITextFieldProps {
     /**
@@ -182,7 +181,8 @@ interface ITextFieldProps {
      * - `editable`: default text input behavior.
      * - `trigger`: non-editable trigger behavior for popover/picker controls.
      *   In trigger mode the input is read-only, not tabbable directly, and
-     *   mouse down does not focus the native input (prevents caret blinking).
+     *   ignores pointer events: a click lands on the wrapper, which takes focus
+     *   (blurring the previously focused element) without showing a text caret.
      *   Does not apply the read-only visual variant — use `readOnly` for that.
      * @default "editable"
      */
@@ -293,11 +293,6 @@ const TextField = forwardRef<ITextFieldRef, ITextFieldProps>(
             ...popoverProps
         };
 
-        const onInputMouseDown = (event: MouseEvent<HTMLInputElement>) => {
-            if (!isTriggerInput) return;
-            event.preventDefault();
-        };
-
         useImperativeHandle(ref, () => ({
             focus: () => {
                 inputRef.current?.focus();
@@ -358,7 +353,7 @@ const TextField = forwardRef<ITextFieldRef, ITextFieldProps>(
                         autoComplete={autoComplete}
                         name={name || type}
                         ref={inputRef}
-                        className="textField__input"
+                        className={classNames("textField__input", { textField__input_trigger: isTriggerInput })}
                         required={required}
                         disabled={disabled}
                         readOnly={readOnly || isTriggerInput}
@@ -369,7 +364,6 @@ const TextField = forwardRef<ITextFieldRef, ITextFieldProps>(
                         onBlur={onBlur}
                         onFocus={onInputFocus}
                         onKeyDown={onKeyDown}
-                        onMouseDown={onInputMouseDown}
                         aria-invalid={status === "error"}
                         aria-required={required}
                         {...inputConditionalProps}
