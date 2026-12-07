@@ -31,11 +31,10 @@ import {
 import Empty from "@components/molecules/Empty";
 import TextField from "@components/molecules/TextField";
 
-// Constants
-import { MENU_GAP_FROM_TARGET } from "./constants";
-
 // Styles
 import "./DropdownPopover.scss";
+
+const MENU_GAP_FROM_TARGET = 4;
 
 interface IDropdownPopoverRef {
     /**
