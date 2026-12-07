@@ -138,27 +138,60 @@ export type ColumnVisibilityState = Record<string, boolean>;
  * `pinningChanges` and `orderChanges` are `null` when the pinning or the order did not change.
  */
 export interface IManageColumnsDiffPayload {
+    /**
+     * Columns whose visibility changed, keyed by column id: `true` when the column is now visible,
+     * `false` when it is hidden.
+     */
     visibilityChanges: Record<string, boolean>;
+    /**
+     * The new pinning (`{ left, right }` with column ids), or `null` when the pinning did not change.
+     */
     pinningChanges: ColumnPinningState | null;
+    /**
+     * The new order of the column ids, pinned columns first, or `null` when the order did not change.
+     */
     orderChanges: ColumnOrderState | null;
 }
 
 export interface IManageColumnsTexts {
-    /** Text for the save button * */
+    /**
+     * Text for the save button.
+     * @default "Save"
+     */
     saveButton?: string;
-    /** Text for the cancel button * */
+    /**
+     * Text for the cancel button.
+     * @default "Cancel"
+     */
     cancelButton?: string;
-    /** Text for the restore-to-defaults button * */
+    /**
+     * Text for the restore-to-defaults button.
+     * @default "Restore defaults"
+     */
     restoreDefaultsButton?: string;
-    /** Placeholder text for the search field input * */
+    /**
+     * Placeholder text for the search field input.
+     * @default "Search"
+     */
     searchPlaceholder?: string;
-    /** Text for the manage columns button * */
+    /**
+     * Text for the manage columns button.
+     * @default "Manage columns"
+     */
     label?: string;
-    /** Text for the select/deselect all columns button * */
+    /**
+     * Text for the select/deselect all columns button.
+     * @default "All Columns"
+     */
     selectAllColumns?: string;
-    /** Title text to display when there are no results after search * */
+    /**
+     * Title text to display when there are no results after search.
+     * @default "No results found"
+     */
     noResultsFound?: string;
-    /** Description text to display when there are no results to display after search * */
+    /**
+     * Description text to display when there are no results after search.
+     */
     noResultsFoundDescription?: string;
 }
 
@@ -282,11 +315,20 @@ export interface IDataTableCellChangePayload<TData> {
 }
 
 export interface IDataTableEditTexts {
-    /** Text for the button that enters edit mode * */
+    /**
+     * Text for the button that enters edit mode.
+     * @default "Edit"
+     */
     editButton?: string;
-    /** Text for the save button * */
+    /**
+     * Text for the save button.
+     * @default "Save"
+     */
     saveButton?: string;
-    /** Text for the cancel button * */
+    /**
+     * Text for the cancel button.
+     * @default "Cancel"
+     */
     cancelButton?: string;
 }
 
@@ -362,6 +404,118 @@ export type ResolvedDataTableEditConfig<TData> = Omit<
 > &
     DataTableEditDefaults & {
         onSave: () => void;
+    };
+
+/**
+ * Selection reported by `onSelectionChange` and passed to a bulk action's `onClick`.
+ */
+export interface IDataTableRowSelection<TData> {
+    /**
+     * Ids (from `getRowId`) of the selected rows on every page, in selection order.
+     */
+    selectedRowIds: string[];
+    /**
+     * Selected rows keyed by id, for the rows the table has shown. An id whose row the table hasn't shown
+     * (preselected on another page, or after a remount) is in `selectedRowIds` only, so store `selectedRowIds`.
+     */
+    selectedRows: Record<string, TData>;
+}
+
+/**
+ * Payload passed to a bulk action's `onClick`.
+ */
+export type IDataTableBulkActionPayload<TData> = IDataTableRowSelection<TData>;
+
+/**
+ * An item of the Bulk Actions dropdown.
+ */
+export interface IDataTableBulkAction<TData> {
+    /**
+     * Unique id of the action.
+     */
+    id: string;
+    /**
+     * Label of the menu item.
+     */
+    title: string;
+    /**
+     * Click handler: receives the current selection.
+     */
+    onClick: (payload: IDataTableBulkActionPayload<TData>) => void;
+}
+
+/**
+ * Texts and labels of the bulk actions UI.
+ */
+export interface IDataTableBulkActionsTexts {
+    /**
+     * Label showing how many rows are selected, on every page.
+     * @default (count) => `${count} selected`
+     */
+    selectedCount?: (count: number) => string;
+    /**
+     * Text of the button that clears the selection on every page.
+     * @default "Deselect"
+     */
+    deselect?: string;
+    /**
+     * Label of the dropdown button that opens the bulk actions menu.
+     * @default "Bulk Actions"
+     */
+    bulkActionsButton?: string;
+}
+
+/**
+ * Configuration object for row selection and bulk actions.
+ */
+export interface IDataTableBulkActionsConfig<TData> {
+    /**
+     * Ids (from `getRowId`) of the selected rows, on every page. Passing it makes the selection controlled:
+     * store what `onSelectionChange` reports and pass it back.
+     */
+    selectedRowIds?: string[];
+    /**
+     * Ids selected on mount when `selectedRowIds` is not passed; the table then keeps the selection itself.
+     */
+    defaultSelectedRowIds?: string[];
+    /**
+     * Called with the new selection whenever the user changes it, in both modes.
+     */
+    onSelectionChange?: (selection: IDataTableRowSelection<TData>) => void;
+    /**
+     * Items of the Bulk Actions dropdown, which is always visible when the config is set.
+     */
+    actions: IDataTableBulkAction<TData>[];
+    /**
+     * Texts and labels of the bulk actions UI.
+     */
+    texts?: IDataTableBulkActionsTexts;
+}
+
+export type DataTableBulkActionsDefaults = {
+    texts: Required<IDataTableBulkActionsTexts>;
+};
+
+/**
+ * `IDataTableBulkActionsConfig` merged with its defaults, plus the fields computed by the table.
+ */
+export type ResolvedDataTableBulkActionsConfig<TData> = Omit<
+    IDataTableBulkActionsConfig<TData>,
+    "texts" | "selectedRowIds"
+> &
+    DataTableBulkActionsDefaults & {
+        /**
+         * Ids of the selected rows: `selectedRowIds` when controlled, the table's own selection otherwise.
+         */
+        selectedRowIds: string[];
+        /**
+         * Whether the checkboxes, Deselect and Bulk Actions are disabled (table loading or in edit mode).
+         */
+        isSelectionDisabled: boolean;
+        /**
+         * The current selection with its rows, for a bulk action's `onClick`.
+         */
+        getSelection: () => IDataTableRowSelection<TData>;
     };
 
 declare module "@tanstack/react-table" {

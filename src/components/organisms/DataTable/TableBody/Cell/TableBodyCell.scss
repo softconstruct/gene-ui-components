@@ -28,7 +28,8 @@
         display: none;
     }
 
-    &_expander {
+    &_expander,
+    &_selection {
         padding: 0;
     }
 
@@ -48,6 +49,11 @@
 
     &_expander &__content {
         padding-inline: var(--guit-ref-spacing-small);
+    }
+
+    &_selection &__content {
+        justify-content: center;
+        padding-inline: 0;
     }
 
     &__copy {

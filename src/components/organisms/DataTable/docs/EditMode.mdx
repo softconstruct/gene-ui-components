@@ -1,0 +1,122 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/blocks";
+
+import * as DataTableStories from "../DataTable.stories";
+import {
+    CellChangePayloadDocs,
+    EditColumnDocs,
+    EditConfigDocs,
+    EditTextsDocs
+} from "../../../../../stories/docs/__dataTable";
+
+<Meta of={DataTableStories} name="Edit mode" />
+
+<div style={{ paddingInlineStart: "20px" }}>
+
+# Edit mode
+
+Lets the user edit cells in place and save all the changes at once. Passing `editConfig` adds an **Edit** button to
+the toolbar; in edit mode the cells of the columns marked `editable` turn into editors, and the toolbar shows
+**Save** and **Cancel**.
+
+<Canvas of={DataTableStories.WithEditMode} />
+
+## How it works
+
+- **You own the mode.** `editing` says whether the table is in edit mode. Turn it on from `onEditStart`, and off
+  from `onCancel` and after a successful save. A failed save should leave it on, so the user keeps their changes.
+- **Only `editable` columns are edited.** A column with `editable: true` renders an editor picked by its `type`:
+  a text field for `text` (the default), a number field for `number`, a checkbox for `boolean`. Use
+  `renderEditCell` for anything else, such as a dropdown.
+- **Drafts: controlled or uncontrolled.** Pass `editValues` and update it from `onCellChange` to own the drafts.
+  Without `editValues` the table keeps them and passes them to `onSave`; they are discarded when `editing` turns
+  off.
+- **Drafts are sparse.** Both `editValues` and the `onSave` argument hold only the changed cells, keyed by row id
+  (from `getRowId`) and then by column id: `{ "12": { firstName: "Jane" } }`.
+- **Saving.** Set `loading` while the save runs: it disables the editors and both buttons and shows a loader on
+  **Save**. Use `saveDisabled` for your own conditions, such as nothing having changed yet.
+- **The column widths are fixed while editing**, so the editors don't shift the layout. In edit mode the row
+  selection is disabled and the **Manage columns** button is hidden.
+
+## Usage
+
+```tsx
+import { useMemo, useState } from "react";
+import { DataTable, DataTableColumn, DataTableEditValues, IDataTableEditConfig } from "@geneui/components";
+
+const columns: DataTableColumn<User>[] = [
+    { accessorKey: "id", header: "Id" },
+    { accessorKey: "name", header: "Name", editable: true },
+    { accessorKey: "age", header: "Age", type: "number", editable: true },
+    { accessorKey: "isActive", header: "Active", type: "boolean", editable: true }
+];
+
+const UsersTable = ({ users }: { users: User[] }) => {
+    const [isEditing, setIsEditing] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [drafts, setDrafts] = useState<DataTableEditValues<User>>({});
+
+    const editConfig = useMemo<IDataTableEditConfig<User>>(
+        () => ({
+            editing: isEditing,
+            loading: isSaving,
+            saveDisabled: Object.keys(drafts).length === 0,
+            onEditStart: () => setIsEditing(true),
+            onCellChange: ({ rowId, columnId, value }) =>
+                setDrafts((previous) => ({ ...previous, [rowId]: { ...previous[rowId], [columnId]: value } })),
+            onCancel: () => {
+                setDrafts({});
+                setIsEditing(false);
+            },
+            onSave: async (values) => {
+                setIsSaving(true);
+                try {
+                    await api.updateUsers(values);
+                    setDrafts({});
+                    setIsEditing(false);
+                } finally {
+                    setIsSaving(false);
+                }
+            }
+        }),
+        [isEditing, isSaving, drafts]
+    );
+
+    return (
+        <DataTable
+            columns={columns}
+            data={users}
+            getRowId={(user) => String(user.id)}
+            editConfig={editConfig}
+            editValues={drafts}
+        />
+    );
+};
+```
+
+For uncontrolled drafts, drop `editValues` and `onCellChange`, and read the changes from the `onSave` argument.
+
+<Canvas of={DataTableStories.WithUncontrolledEditMode} />
+
+## API
+
+### `editConfig`
+
+<ArgTypes of={EditConfigDocs} />
+
+### `editConfig.texts`
+
+Every text has a default; pass only the ones you want to change or translate.
+
+<ArgTypes of={EditTextsDocs} />
+
+### `onCellChange` payload
+
+<ArgTypes of={CellChangePayloadDocs} />
+
+### Column fields
+
+Fields of a column in `columns` that edit mode reads.
+
+<ArgTypes of={EditColumnDocs} />
+
+</div>

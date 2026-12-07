@@ -70,6 +70,7 @@ const meta: Meta<IDataTableProps<MockRowType>> = {
         manageColumnsConfig: args({ control: "object", ...propCategory.functionality }),
         editConfig: args({ control: "object", ...propCategory.functionality }),
         editValues: args({ control: "false", ...propCategory.content }),
+        bulkActionsConfig: args({ control: "object", ...propCategory.functionality }),
         getRowId: args({ control: "false", ...propCategory.functionality })
     },
     args: {
@@ -102,11 +103,6 @@ export const NoDataAvailable: Story = {
             noDataAvailableTitle: "No Data Available"
         }
     }
-};
-
-export const WithPagination: Story = {
-    render: (props) => <DataTable {...props} />,
-    args: { columns: mockColumns, data: mockData, pagination: true }
 };
 
 export const RowStatusFromCallback: Story = {
@@ -207,39 +203,6 @@ export const ColumnSizing: Story = {
     }
 };
 
-export const WithManageColumns: Story = {
-    render: (props) => <DataTable {...props} />,
-    args: {
-        data: mockData,
-        columns: mockColumns,
-        renderExpandedRow: (row) => renderMockExpandedRow(row),
-        manageColumnsConfig: {
-            visible: true,
-            loading: false,
-            disabledColumns: ["DayOffs"],
-            // Nested in the config object, so the global `^on.*` actions regex doesn't reach them: named spies
-            // make every manage-columns event show up in the Actions tab
-            onOpenChange: fn().mockName("manageColumnsConfig.onOpenChange"),
-            onSave: fn().mockName("manageColumnsConfig.onSave"),
-            onColumnVisibilityChange: fn().mockName("manageColumnsConfig.onColumnVisibilityChange"),
-            onColumnPin: fn().mockName("manageColumnsConfig.onColumnPin"),
-            onColumnOrderChange: fn().mockName("manageColumnsConfig.onColumnOrderChange"),
-            onSelectAllColumnsVisibility: fn().mockName("manageColumnsConfig.onSelectAllColumnsVisibility"),
-            onRestoreDefaults: fn().mockName("manageColumnsConfig.onRestoreDefaults"),
-            onSearch: fn().mockName("manageColumnsConfig.onSearch"),
-            texts: {
-                searchPlaceholder: "Search...",
-                cancelButton: "Cancel",
-                saveButton: "Save changes",
-                restoreDefaultsButton: "Restore defaults",
-                label: "Manage columns",
-                noResultsFound: "No results found",
-                noResultsFoundDescription: undefined
-            }
-        }
-    }
-};
-
 const statusOptions: IDropdownOption[] = [
     { id: "new", label: "New", value: "new" },
     { id: "active", label: "Active", value: "active" },
@@ -300,6 +263,7 @@ const EditModeTableWrapper = (props: IDataTableProps<MockRowType>) => {
     const [rows, setRows] = useState<MockRowType[]>(mockData);
     const [drafts, setDrafts] = useState<DataTableEditValues<MockRowType>>({});
     const [isEditing, setIsEditing] = useState(false);
+    const [selectedRowIds, setSelectedRowIds] = useState<string[]>([String(mockData[1].Id)]);
 
     const editConfig = useMemo<IDataTableEditConfig<MockRowType>>(
         () => ({
@@ -334,6 +298,17 @@ const EditModeTableWrapper = (props: IDataTableProps<MockRowType>) => {
             getRowId={(row) => String(row.Id)}
             editConfig={editConfig}
             editValues={drafts}
+            bulkActionsConfig={{
+                selectedRowIds,
+                onSelectionChange: ({ selectedRowIds: nextSelectedRowIds }) => setSelectedRowIds(nextSelectedRowIds),
+                // Nested in the config object, so the global `^on.*` actions regex doesn't reach them: named spies
+                // make every action click show up in the Actions tab
+                actions: [
+                    { id: "export", title: "Export", onClick: fn().mockName("bulkActionsConfig.actions.export") },
+                    { id: "suspend", title: "Suspend", onClick: fn().mockName("bulkActionsConfig.actions.suspend") },
+                    { id: "delete", title: "Delete", onClick: fn().mockName("bulkActionsConfig.actions.delete") }
+                ]
+            }}
         />
     );
 };
@@ -379,11 +354,38 @@ export const WithUncontrolledEditMode: Story = {
     }
 };
 
+/**
+ * The full-featured table: edit mode, bulk actions, Manage Columns, expandable rows and pagination together.
+ */
 export const WithEditMode: Story = {
     render: (props) => <EditModeTableWrapper {...props} />,
     args: {
         columns: editableColumns,
+        renderExpandedRow: (row) => renderMockExpandedRow(row),
         pagination: { pageSize: 10, rowsPerPageOptions: [2, 10, 20, 50, 100], showInputPageField: true },
-        manageColumnsConfig: { visible: true }
+        manageColumnsConfig: {
+            visible: true,
+            loading: false,
+            disabledColumns: ["DayOffs"],
+            // Nested in the config object, so the global `^on.*` actions regex doesn't reach them: named spies
+            // make every manage-columns event show up in the Actions tab
+            onOpenChange: fn().mockName("manageColumnsConfig.onOpenChange"),
+            onSave: fn().mockName("manageColumnsConfig.onSave"),
+            onColumnVisibilityChange: fn().mockName("manageColumnsConfig.onColumnVisibilityChange"),
+            onColumnPin: fn().mockName("manageColumnsConfig.onColumnPin"),
+            onColumnOrderChange: fn().mockName("manageColumnsConfig.onColumnOrderChange"),
+            onSelectAllColumnsVisibility: fn().mockName("manageColumnsConfig.onSelectAllColumnsVisibility"),
+            onRestoreDefaults: fn().mockName("manageColumnsConfig.onRestoreDefaults"),
+            onSearch: fn().mockName("manageColumnsConfig.onSearch"),
+            texts: {
+                searchPlaceholder: "Search...",
+                cancelButton: "Cancel",
+                saveButton: "Save changes",
+                restoreDefaultsButton: "Restore defaults",
+                label: "Manage columns",
+                noResultsFound: "No results found",
+                noResultsFoundDescription: undefined
+            }
+        }
     }
 };
