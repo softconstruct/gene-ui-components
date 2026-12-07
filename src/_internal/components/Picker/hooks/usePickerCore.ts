@@ -162,6 +162,10 @@ const usePickerCore = <F extends string>({
     const [fieldToFocus, setFieldToFocus] = useState<F | null>(null);
 
     const popoverOpenRef = useRef(false);
+    // Set while the icon takes the focus out of the input to keep the virtual keyboard closed.
+    const isHidingKeyboardRef = useRef(false);
+    // The blur of a field whose focus the icon took: the field is left once the popover closes elsewhere.
+    const parkedBlurRef = useRef<{ field: F; event: FocusEvent<HTMLElement> } | null>(null);
     const popoverRef = useRef<IPopoverRef>({
         floatingElement: { current: null },
         referenceElement: { current: null }
@@ -271,6 +275,8 @@ const usePickerCore = <F extends string>({
      * Settles a field that is left, then reports `onBlur`.
      */
     const leaveField = (field: F, event: FocusEvent<HTMLElement>) => {
+        parkedBlurRef.current = null;
+
         const finalValue = settleField(field, event);
 
         onBlur?.(getValues(field, finalValue), event, field);
@@ -298,6 +304,7 @@ const usePickerCore = <F extends string>({
                 if (!opensFromIconOnly) togglePopover(true);
             },
             onFocus: (event: FocusEvent<HTMLInputElement>) => {
+                parkedBlurRef.current = null;
                 setActiveField(field);
                 onFocus?.(event, field);
                 setShouldFocusPopover(false);
@@ -326,6 +333,13 @@ const usePickerCore = <F extends string>({
                 });
             },
             onBlur: (event: FocusEvent<HTMLInputElement>) => {
+                // The icon opening the popover only hides the keyboard: the field is not left yet.
+                if (isHidingKeyboardRef.current) {
+                    event.persist?.();
+                    parkedBlurRef.current = { field, event };
+                    return;
+                }
+
                 // The clear button and the popover are part of editing this field; the other range field is not.
                 if (isWithinPicker(event.relatedTarget) && !isFieldInput(event.relatedTarget)) return;
 
@@ -418,11 +432,15 @@ const usePickerCore = <F extends string>({
      */
     const handlePopoverClose: PopoverCloseHandler = (_event, reason) => {
         const isFocusInside = isFocusInPopover();
+        const parkedBlur = parkedBlurRef.current;
 
         togglePopover(false);
 
         if (reason === ESCAPE_CLOSE_REASON || isFocusInside) {
             focusInput(inputRefs[activeField].current);
+        } else if (parkedBlur) {
+            // Closed without the focus coming back, the field the icon took it from is left now.
+            leaveField(parkedBlur.field, parkedBlur.event);
         }
     };
 
@@ -445,7 +463,9 @@ const usePickerCore = <F extends string>({
         if (!isInteractive) return;
 
         // A focused input keeps the virtual keyboard open, so the focus leaves it; a pick brings it back.
+        isHidingKeyboardRef.current = true;
         input?.blur();
+        isHidingKeyboardRef.current = false;
         togglePopover(true);
     };
 

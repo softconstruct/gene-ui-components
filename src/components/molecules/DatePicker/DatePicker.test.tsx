@@ -4,6 +4,7 @@ import { mount, ReactWrapper } from "enzyme";
 import { act } from "react-dom/test-utils";
 
 // Components
+import { IPopoverProps } from "@components/atoms/Popover";
 import GeneUIProvider from "@components/providers/GeneUIProvider";
 
 import { INPUT_CHANGE_DEBOUNCE_MS } from "@internal/components/Picker";
@@ -1349,6 +1350,21 @@ describe("DatePicker", () => {
             expect(changedValues(onChange)).toEqual(["2026-03-16", "2026-03-16"]);
         });
 
+        it("falls back to the controlled value, not to a typed date it did not take, on incomplete text", () => {
+            const onBlur = jest.fn();
+
+            setup.setProps({ value: "2026-03-15", onBlur });
+            typeInto(setup, "16/03/2026");
+            blurInput(setup);
+            expect(inputs(setup).prop("value")).toBe("15/03/2026");
+
+            typeInto(setup, "1");
+            blurInput(setup);
+
+            expect(onBlur).toHaveBeenLastCalledWith("2026-03-15", expect.anything());
+            expect(inputs(setup).prop("value")).toBe("15/03/2026");
+        });
+
         it("reports pending typed text at once when the field is left", () => {
             const onChange = jest.fn();
 
@@ -1718,7 +1734,8 @@ describe("DatePicker", () => {
             input.focus();
             openFromIcon(picker);
             expect(document.activeElement).not.toBe(input);
-            expect(onBlur).toHaveBeenCalledTimes(1);
+            // Hiding the keyboard does not leave the field.
+            expect(onBlur).not.toHaveBeenCalled();
             expect(picker.find(".datePicker__calendar").exists()).toBeTruthy();
 
             click(picker, "Friday, November 20, 2026");
@@ -1726,10 +1743,81 @@ describe("DatePicker", () => {
             expect(inputs(picker).prop("inputMode")).toBe("none");
 
             act(() => input.blur());
+            expect(onBlur).toHaveBeenCalledTimes(1);
             expect(onBlur).toHaveBeenLastCalledWith("2026-11-20", expect.anything());
 
             picker.unmount();
             container.remove();
+        });
+
+        it("leaves the field once the calendar the icon opened is closed without a pick", () => {
+            window.scrollTo = jest.fn();
+            setWindowWidth(500);
+
+            const container = document.createElement("div");
+
+            document.body.appendChild(container);
+
+            const onBlur = jest.fn();
+            const picker = mount(<DatePicker defaultValue="2026-11-20" onBlur={onBlur} />, {
+                wrappingComponent: GeneUIProvider,
+                attachTo: container
+            });
+            const input = inputs(picker).getDOMNode<HTMLInputElement>();
+
+            input.focus();
+            typeWithoutPause(picker, "1");
+            openFromIcon(picker);
+            expect(onBlur).not.toHaveBeenCalled();
+
+            act(() => {
+                picker.find("PickerPopover").prop<IPopoverProps["onClose"]>("onClose")?.(
+                    new MouseEvent("click"),
+                    "mobile-dismiss"
+                );
+            });
+            picker.update();
+
+            expect(picker.find(".datePicker__calendar").exists()).toBeFalsy();
+            expect(onBlur).toHaveBeenCalledTimes(1);
+            expect(onBlur).toHaveBeenCalledWith("2026-11-20", expect.objectContaining({ target: input }));
+            expect(inputs(picker).prop("value")).toBe("20/11/2026");
+
+            picker.unmount();
+            container.remove();
+        });
+
+        it("makes the icon a button that opens and closes the calendar, out of the Tab sequence", () => {
+            window.scrollTo = jest.fn();
+            setWindowWidth(500);
+
+            const picker = mountSingle({ id: "date", localization: { chooseDate: "Pick a day" } });
+            const iconButton = () => picker.find("button.pickerShell__iconArea");
+
+            expect(iconButton().prop("aria-label")).toBe("Pick a day");
+            expect(iconButton().prop("tabIndex")).toBe(-1);
+            expect(iconButton().prop("aria-controls")).toBe("date-popover");
+            expect(iconButton().prop("aria-expanded")).toBe(false);
+
+            iconButton().simulate("click");
+            picker.update();
+            expect(picker.find(".datePicker__calendar").exists()).toBeTruthy();
+            expect(iconButton().prop("aria-expanded")).toBe(true);
+
+            iconButton().simulate("click");
+            picker.update();
+            expect(picker.find(".datePicker__calendar").exists()).toBeFalsy();
+
+            picker.unmount();
+        });
+
+        it.each<keyof ISingleDatePickerProps>(["disabled", "readOnly"])("disables the icon button when %s", (prop) => {
+            const picker = mountSingle({ [prop]: true });
+
+            expect(picker.find("button.pickerShell__iconArea").prop("disabled")).toBe(true);
+            expect(picker.find('button[aria-label="Choose date"]').exists()).toBeTruthy();
+
+            picker.unmount();
         });
 
         it("types a date without opening the calendar", () => {
@@ -2554,6 +2642,26 @@ describe("Date range picker", () => {
             inputs(setup).at(0).simulate("focus");
             typeInto(setup, "02/05/2027", 0);
             expect(headings(setup)).toEqual(["March 2027", "May 2027"]);
+        });
+
+        it("follows the end field when the start is left with incomplete text", () => {
+            const range = mountRange({ defaultValue: { start: "2026-03-09", end: "2026-06-20" } });
+
+            openPopover(range, 0);
+            click(range, "Next month", 1);
+            expect(headings(range)).toEqual(["March 2026", "July 2026"]);
+
+            typeWithoutPause(range, "1", 0);
+            inputs(range)
+                .at(0)
+                .simulate("blur", { relatedTarget: inputs(range).at(1).getDOMNode() });
+            inputs(range).at(1).simulate("focus");
+            range.update();
+
+            expect(inputs(range).at(0).prop("value")).toBe("09/03/2026");
+            expect(headings(range)).toEqual(["March 2026", "June 2026"]);
+
+            range.unmount();
         });
 
         it("draws the range behind its days, rounded only where it starts and ends", () => {

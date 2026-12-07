@@ -58,6 +58,7 @@ const DATE_MASK_REPLACEMENT: Record<string, RegExp> = { [MASK_PLACEHOLDER]: /\d/
 
 const DEFAULT_LOCALIZATION: Required<Omit<IDatePickerLocalization, keyof DatePickerNames>> = {
     clear: "Clear date selection",
+    chooseDate: "Choose date",
     previousMonth: "Previous month",
     nextMonth: "Next month",
     previousYear: "Previous year",

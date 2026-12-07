@@ -119,10 +119,15 @@ export {
     ISingleDatePickerProps,
     IRangeDatePickerProps,
     IDatePickerLocalization,
+    DatePickerFormat,
+    DatePickerSizes,
+    DatePickerStatus,
     DatePickerRangeFields,
     DatePickerRangeValue,
     DatePickerPreset,
-    DatePickerRangePreset
+    DatePickerPresetDay,
+    DatePickerRangePreset,
+    DatePickerRangePresetValue
 } from "./components/molecules/DatePicker";
 
 // Organisms

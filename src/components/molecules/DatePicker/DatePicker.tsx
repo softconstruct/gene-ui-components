@@ -126,6 +126,8 @@ interface IDatePickerBaseProps {
     /**
      * Custom texts of the component. Every key is optional and falls back to the English default:<br>
      * `clear` — accessible label of the clear button;<br>
+     * `chooseDate` — accessible label of the calendar icon, which opens and closes the calendar (on
+     * phones the field is left to typing, so the icon is what opens it);<br>
      * `previousMonth`, `nextMonth`, `previousYear`, `nextYear`, `previousDecade`, `nextDecade` —
      * accessible labels of the calendar header arrows;<br>
      * `chooseMonth`, `chooseYear` — added to the accessible labels of the header month and year, which
@@ -356,6 +358,7 @@ const SingleDatePicker = forwardRef<HTMLDivElement, ISingleDatePickerProps>(
                     required={required}
                     clearable={clearable}
                     clearLabel={setup.texts.clear}
+                    iconLabel={setup.texts.chooseDate}
                     status={status}
                     helperText={helperText}
                     popoverId={setup.popoverId}
@@ -438,6 +441,7 @@ const RangeDatePicker = forwardRef<HTMLDivElement, IRangeDatePickerProps>(
                     required={required}
                     clearable={clearable}
                     clearLabel={setup.texts.clear}
+                    iconLabel={setup.texts.chooseDate}
                     status={status}
                     helperText={helperText}
                     popoverId={setup.popoverId}

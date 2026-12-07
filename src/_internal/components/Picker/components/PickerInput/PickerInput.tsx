@@ -28,6 +28,7 @@ interface IPickerInputBaseProps
             | "anchorRef"
             | "onAreaClick"
             | "onIconClick"
+            | "iconLabel"
             | "onFocusOut"
         >,
         Pick<
@@ -161,6 +162,7 @@ const getSharedProps = (
         anchorRef,
         onAreaClick,
         onIconClick,
+        iconLabel,
         onFocusOut,
         isExpanded,
         popoverId
@@ -181,6 +183,9 @@ const getSharedProps = (
         anchorRef,
         onAreaClick,
         onIconClick,
+        iconLabel,
+        isExpanded,
+        popoverId,
         onFocusOut
     },
     input: {

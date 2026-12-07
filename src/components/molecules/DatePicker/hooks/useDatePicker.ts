@@ -68,6 +68,12 @@ const useDateField = (format: DatePickerFormat, value?: string | null, defaultVa
         lastValidValueRef.current = committedDate ? committedValue : null;
     }, [committedDate]);
 
+    // A typed date counts as held from the moment it is reported, but a controlled value the parent did
+    // not take is not held any more once the editing ends.
+    useEffect(() => {
+        if (!isEditing) lastValidValueRef.current = committedDate ? committedValue : null;
+    }, [isEditing]);
+
     const getDraftValue = (draft: string): string | null => {
         if (!draft) return null;
 

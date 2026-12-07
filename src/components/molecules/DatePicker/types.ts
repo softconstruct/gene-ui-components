@@ -117,6 +117,10 @@ export type IDatePickerLocalization = {
      */
     clear?: string;
     /**
+     * Accessible label of the calendar icon, a button that opens and closes the calendar.
+     */
+    chooseDate?: string;
+    /**
      * Accessible label of the button that shows the previous month.
      */
     previousMonth?: string;

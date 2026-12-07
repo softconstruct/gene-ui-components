@@ -197,6 +197,27 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
         [locale, texts]
     );
 
+    // The number and the accessible label of every day of the month, formatted once per month rather
+    // than on every hover.
+    const monthDays = useMemo(
+        () =>
+            view === "days"
+                ? getMonthWeeks(date.year, date.month).map((week) =>
+                      week.map((day) => {
+                          const isSupported = isSupportedDate(day);
+
+                          return {
+                              day,
+                              key: getCalendarCellKey("days", day),
+                              text: isSupported ? formatDay(day, locale) : "",
+                              label: isSupported ? formatFullDate(day, locale, texts) : ""
+                          };
+                      })
+                  )
+                : [],
+        [view, date.year, date.month, locale, texts]
+    );
+
     // An element replaced under the focus, as the page or the view changes, drops the focus without a
     // blur, so the grid takes it over.
     useEffect(() => {
@@ -247,6 +268,25 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
         if (key !== focusKey) onNavigate({ date: target }, false);
         if (view === "days") onPreview?.(target);
     };
+
+    const handleCellHover = (key: string | null) => {
+        if (view === "days") onPreview?.(key ? keyToDate(key) : null);
+    };
+
+    // The cells are memoized, so they get handlers that never change and call the ones of the latest render.
+    const cellHandlersRef = useRef({ click: handleCellClick, focus: handleCellFocus, hover: handleCellHover });
+
+    cellHandlersRef.current = { click: handleCellClick, focus: handleCellFocus, hover: handleCellHover };
+
+    const cellHandlers = useMemo(
+        () => ({
+            onCellClick: (key: string, event: MouseEvent<HTMLButtonElement>) =>
+                cellHandlersRef.current.click(key, event),
+            onCellFocus: (key: string) => cellHandlersRef.current.focus(key),
+            onCellHover: (key: string | null) => cellHandlersRef.current.hover(key)
+        }),
+        []
+    );
 
     const getHeaderStops = () =>
         [
@@ -305,9 +345,8 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
     };
 
     const getDayRows = (): CalendarGridCell[][] =>
-        getMonthWeeks(date.year, date.month).map((week) =>
-            week.map((day) => {
-                const key = getCalendarCellKey("days", day);
+        monthDays.map((week) =>
+            week.map(({ day, key, text, label }) => {
                 const isOutside = day.year !== date.year || day.month !== date.month;
 
                 if (!isSupportedDate(day) || (isRange && isOutside)) return emptyCell(key);
@@ -319,8 +358,8 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
 
                 return {
                     key,
-                    text: formatDay(day, locale),
-                    label: formatFullDate(day, locale, texts),
+                    text,
+                    label,
                     selected: isSameDate(day, start) || isSameDate(day, end),
                     disabled: isDateOutOfBounds(day, bounds),
                     current: isToday,
@@ -502,9 +541,9 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
                 shouldFocus={shouldFocusGrid}
                 onFocusMoved={onFocusMoved}
                 onKeyDown={handleGridKeyDown}
-                onCellClick={handleCellClick}
-                onCellFocus={handleCellFocus}
-                onCellHover={view === "days" ? (key) => onPreview?.(key ? keyToDate(key) : null) : undefined}
+                onCellClick={cellHandlers.onCellClick}
+                onCellFocus={cellHandlers.onCellFocus}
+                onCellHover={cellHandlers.onCellHover}
                 onFocusLeave={() => onPreview?.(null)}
             />
         </div>
