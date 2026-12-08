@@ -235,6 +235,7 @@ const DropdownPopover = forwardRef<IDropdownPopoverRef, IDropdownPopoverProps>(
         const pendingFocusIndexRef = useRef<number | null>(null);
 
         const showMultiSelectActions = isMulti && !loading && !!options.length;
+        const multiSelectActionsDisabled = loading || disabled || readOnly;
         const showHeader = searchable || showMultiSelectActions;
 
         const getFocusableOptionButtons = (): HTMLButtonElement[] => {
@@ -379,14 +380,14 @@ const DropdownPopover = forwardRef<IDropdownPopoverRef, IDropdownPopoverProps>(
                                             checked={selectAllChecked}
                                             indeterminate={selectAllIndeterminate}
                                             onChange={onSelectAll}
-                                            disabled={!options.length || loading || disabled || readOnly}
+                                            disabled={!options.length || multiSelectActionsDisabled}
                                         />
                                         <Button
                                             appearance="secondary"
                                             layout="text"
                                             size="small"
                                             onClick={onClear}
-                                            disabled={clearDisabled || loading || disabled || readOnly}
+                                            disabled={clearDisabled || multiSelectActionsDisabled}
                                         >
                                             {clearLabel}
                                         </Button>
