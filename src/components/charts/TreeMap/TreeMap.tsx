@@ -1,7 +1,6 @@
-import React, { FC, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { FC, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 import Highcharts from "highcharts";
-import highchartsTreemap from "highcharts/modules/treemap";
 import HighchartsReact from "highcharts-react-official";
 
 // Components
@@ -13,11 +12,7 @@ import ChartSubtitle from "@internal/components/ChartSubtitle";
 import ChartTooltip from "@internal/components/ChartTooltip";
 
 // Helpers
-import {
-    getDefaultGroupedChartSeriesColorToken,
-    mergeChartOptions,
-    resolveGroupedChartSeriesColor
-} from "../../../helpers/charts";
+import { mergeChartOptions, resolveGroupedChartSeriesColor } from "../../../helpers/charts";
 // Constants
 import {
     CHANNEL_HEADER_OFFSET,
@@ -41,6 +36,9 @@ import { ITreeMapNode, ITreeMapSeries, ITreeMapTooltipState } from "./types";
 
 // Styles
 import "./TreeMap.scss";
+
+// Highcharts modules
+import "highcharts/modules/treemap";
 
 interface ITreeMapProps {
     /**
@@ -106,12 +104,7 @@ interface ITreeMapHighcharts {
     seriesTypes: { treemap: { prototype: Record<string, unknown> } };
 }
 
-// Highcharts is a factory function, not an object, when it is imported without a `window` (SSR).
-if (typeof Highcharts === "object") {
-    highchartsTreemap(Highcharts);
-    (Highcharts as unknown as ITreeMapHighcharts).seriesTypes.treemap.prototype[SUB_CHANNELS_LAYOUT] =
-        subChannelsLayout;
-}
+(Highcharts as unknown as ITreeMapHighcharts).seriesTypes.treemap.prototype[SUB_CHANNELS_LAYOUT] = subChannelsLayout;
 
 /**
  * Tree map chart built on Highcharts. Use it to compare the shares of many channels at a glance;
@@ -132,10 +125,17 @@ const TreeMap: FC<ITreeMapProps> = ({
     valueFormatter = defaultValueFormatter,
     options
 }) => {
-    const colorProbeRef = useRef<HTMLSpanElement>(null);
     const bodyRef = useRef<HTMLDivElement>(null);
 
-    const [resolvedSeries, setResolvedSeries] = useState<ITreeMapNode[]>([]);
+    const resolvedSeries = useMemo<ITreeMapNode[]>(
+        () =>
+            series?.some((channel) => getValue(channel) > 0)
+                ? series.map((channel, index) =>
+                      resolveNode(channel, resolveGroupedChartSeriesColor(channel.color, index))
+                  )
+                : [],
+        [series]
+    );
     const [tooltip, setTooltip] = useState<ITreeMapTooltipState>(CLOSED_TOOLTIP);
     const [hiddenSeriesIndexes, setHiddenSeriesIndexes] = useState<Record<number, boolean>>({});
     const [focusPath, setFocusPath] = useState<number[]>([]);
@@ -198,26 +198,6 @@ const TreeMap: FC<ITreeMapProps> = ({
         },
         formatValue: valueFormatter
     };
-
-    useLayoutEffect(() => {
-        if (!series?.some((channel) => getValue(channel) > 0)) {
-            setResolvedSeries([]);
-            return;
-        }
-
-        const probe = colorProbeRef.current;
-
-        setResolvedSeries(
-            series.map((channel, index) => {
-                const color =
-                    resolveGroupedChartSeriesColor(probe, channel.color, index) ||
-                    channel.color ||
-                    `var(${getDefaultGroupedChartSeriesColorToken(index)})`;
-
-                return resolveNode(channel, probe, color);
-            })
-        );
-    }, [series]);
 
     const legendItems = useMemo(
         () =>
@@ -293,21 +273,21 @@ const TreeMap: FC<ITreeMapProps> = ({
                             textOverflow: "ellipsis",
                             whiteSpace: "nowrap"
                         },
-                        formatter(this: Highcharts.PointLabelObject) {
-                            const { point } = this;
-                            const custom = getPointCustom(point);
-                            const { width = 0, height = 0 } = point.shapeArgs ?? {};
+                        formatter(this: Highcharts.Point) {
+                            const { name, shapeArgs } = this;
+                            const custom = getPointCustom(this);
+                            const { width = 0, height = 0 } = shapeArgs ?? {};
 
                             if (!custom) {
                                 return undefined;
                             }
 
                             if (custom.isGroup) {
-                                return fitsChannelFrame(width, height) ? point.name : undefined;
+                                return fitsChannelFrame(width, height) ? name : undefined;
                             }
 
                             return height >= LABEL_LINE_HEIGHT
-                                ? `${point.name}: ${chartHandlersRef.current.formatValue(custom.node.value, custom.percentage ?? 0)}`
+                                ? `${name}: ${chartHandlersRef.current.formatValue(custom.node.value, custom.percentage ?? 0)}`
                                 : undefined;
                         }
                     },
@@ -369,12 +349,6 @@ const TreeMap: FC<ITreeMapProps> = ({
                 treeMap_legendExpanded: isLegendExpanded
             })}
         >
-            <span
-                ref={colorProbeRef}
-                className="treeMap__colorProbe"
-                style={{ backgroundColor: `var(${getDefaultGroupedChartSeriesColorToken(0)})` }}
-                aria-hidden
-            />
             {subtitle && <ChartSubtitle className="treeMap__subtitle">{subtitle}</ChartSubtitle>}
             <div
                 ref={bodyRef}
