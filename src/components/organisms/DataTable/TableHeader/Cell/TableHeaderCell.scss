@@ -21,7 +21,8 @@
         display: none;
     }
 
-    &_expander {
+    &_expander,
+    &_selection {
         padding: 0;
     }
 
@@ -32,6 +33,11 @@
         min-width: 100%;
         max-width: 18rem;
         padding-inline: var(--guit-ref-spacing-large);
+    }
+
+    &_selection &__content {
+        justify-content: center;
+        padding-inline: 0;
     }
 
     &__text {

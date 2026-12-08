@@ -93,8 +93,9 @@ export const parameters = {
         }
     },
     options: {
-        storySort: {
-            order: [
+        // Storybook reads this function from the file's source, so it must be self-contained (no outer variables)
+        storySort: (a, b) => {
+            const order = [
                 "Introduction",
                 "Changelog",
                 "Getting started",
@@ -104,7 +105,23 @@ export const parameters = {
                 "Organisms",
                 "Charts",
                 "Hooks"
-            ]
+            ];
+            const rankOf = (entry) => {
+                const index = order.indexOf(entry.title.split("/")[0].trim());
+
+                return index === -1 ? order.length : index;
+            };
+            // The component's stories file: an MDX page attached with `<Meta of>` lists it in `storiesImports`
+            const fileOf = (entry) => (entry.storiesImports && entry.storiesImports[0]) || entry.importPath;
+
+            // The comparison has to be a consistent total order, or the sort may leave entries where they are
+            if (rankOf(a) !== rankOf(b)) return rankOf(a) - rankOf(b);
+            if (fileOf(a) !== fileOf(b)) return fileOf(a) < fileOf(b) ? -1 : 1;
+
+            // Within a component, every docs page (Docs and its feature pages) comes before the stories
+            if (a.type !== b.type) return a.type === "docs" ? -1 : 1;
+
+            return 0;
         }
     }
 };
