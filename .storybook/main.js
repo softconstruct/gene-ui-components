@@ -7,6 +7,7 @@ module.exports = {
         "./../stories/gettingStarted.mdx",
         "./../stories/provider.mdx",
         "./../src/components/**/**/*.stories.tsx",
+        "./../src/components/**/*.mdx",
         "./../stories/**/**/*.stories.tsx",
         "./../src/hooks/**/*.mdx"
     ],
