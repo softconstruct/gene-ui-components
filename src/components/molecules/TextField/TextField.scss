@@ -216,6 +216,10 @@
         &::placeholder {
             color: var(--guit-sem-color-foreground-neutral-1);
         }
+
+        &_trigger {
+            pointer-events: none;
+        }
     }
 
     &__actions {
