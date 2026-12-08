@@ -217,8 +217,6 @@
             color: var(--guit-sem-color-foreground-neutral-1);
         }
 
-        // A click passes through to the wrapper, which takes focus natively; cancelling mousedown on the input instead
-        // would also keep focus on the previously focused element
         &_trigger {
             pointer-events: none;
         }
