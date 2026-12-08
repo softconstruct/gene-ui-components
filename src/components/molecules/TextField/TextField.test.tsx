@@ -304,6 +304,15 @@ describe("TextField ", () => {
         expect(wrapper.find(".textField__wrapper").hasClass("textField__wrapper_readOnly")).toBe(false);
     });
 
+    it.each<[ITextFieldProps["inputBehavior"], boolean]>([
+        ["trigger", true],
+        ["editable", false]
+    ])('should have input trigger modifier for "%s" inputBehavior: %s', (inputBehavior, hasModifier) => {
+        const wrapper = setup.setProps({ inputBehavior });
+
+        expect(wrapper.find(".textField__input").hasClass("textField__input_trigger")).toBe(hasModifier);
+    });
+
     it('inputBehavior="trigger" allows overriding default wrapper role/tabIndex via popoverProps', () => {
         const wrapper = setup.setProps({
             inputBehavior: "trigger",
