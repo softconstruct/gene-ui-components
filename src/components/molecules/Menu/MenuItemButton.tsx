@@ -24,6 +24,66 @@ interface IMenuItemButtonProps {
     title?: string;
 }
 
+interface IMenuItemContentProps {
+    type: IMenuItemButtonProps["type"];
+    IconBefore?: FC<IconProps>;
+    IconAfter?: FC<IconProps>;
+    selected?: boolean;
+    danger?: boolean;
+    children?: ReactNode;
+}
+
+/**
+ * Inner content of a menu item: the cell with the icon before and the label, then the icon after.
+ * Shared by `MenuItemButton` and by items rendered through `MenuItem`'s `render`.
+ */
+export const MenuItemContent: FC<IMenuItemContentProps> = ({
+    type,
+    IconBefore,
+    IconAfter,
+    selected,
+    danger,
+    children
+}) => {
+    const isRTLMode = document.dir === "rtl";
+
+    const iconAfter = useMemo(() => {
+        if (type === "parent") {
+            return isRTLMode ? (
+                <ChevronLeft className="menu__icon" size={20} />
+            ) : (
+                <ChevronRight className="menu__icon" size={20} />
+            );
+        }
+        if (type !== "header" && type !== "custom") {
+            if (selected && !IconAfter && !danger) {
+                return <CheckMark className="menu__icon" size={20} />;
+            }
+            if (IconAfter) {
+                return <IconAfter className="menu__icon" size={20} />;
+            }
+        }
+
+        return null;
+    }, [type, selected, IconAfter, danger, isRTLMode]);
+
+    return (
+        <>
+            <span className="menu__cell">
+                {type === "header" &&
+                    (isRTLMode ? (
+                        <ChevronRight className="menu__icon" size={20} />
+                    ) : (
+                        <ChevronLeft className="menu__icon" size={20} />
+                    ))}
+                {IconBefore && <IconBefore className="menu__icon" size={20} />}
+                {children}
+            </span>
+            {iconAfter}
+        </>
+    );
+};
+
 const MenuItemButton: FC<IMenuItemButtonProps> = ({
     type,
     onItemClickHandler,
@@ -41,7 +101,6 @@ const MenuItemButton: FC<IMenuItemButtonProps> = ({
     const titleRef = useRef<HTMLSpanElement | null>(null);
     const isTitleTruncated = useEllipsisDetection(titleRef, [title]);
 
-    const isRTLMode = document.dir === "rtl";
     const onItemClick = () => {
         switch (type) {
             case "parent":
@@ -52,26 +111,6 @@ const MenuItemButton: FC<IMenuItemButtonProps> = ({
                 return onItemClickHandler(false);
         }
     };
-
-    const MemoizedIconAfter = useMemo(() => {
-        if (type === "parent") {
-            return isRTLMode ? (
-                <ChevronLeft className="menu__icon" size={20} />
-            ) : (
-                <ChevronRight className="menu__icon" size={20} />
-            );
-        }
-        if (type !== "header" && type !== "custom") {
-            if (selected && !IconAfter && !danger) {
-                return <CheckMark className="menu__icon" size={20} />;
-            }
-            if (IconAfter) {
-                return <IconAfter className="menu__icon" size={20} />;
-            }
-        }
-
-        return <></>;
-    }, [type, selected, IconAfter, onItemClick, danger]);
 
     const titleElement = title ? (
         <Tooltip text={title} isVisible={isTitleTruncated}>
@@ -99,17 +138,15 @@ const MenuItemButton: FC<IMenuItemButtonProps> = ({
                 {...(disabled ? { tabIndex: -1 } : {})}
                 {...propsForPopover}
             >
-                <span className="menu__cell">
-                    {type === "header" &&
-                        (isRTLMode ? (
-                            <ChevronRight className="menu__icon" size={20} />
-                        ) : (
-                            <ChevronLeft className="menu__icon" size={20} />
-                        ))}
-                    {IconBefore && <IconBefore className="menu__icon" size={20} />}
+                <MenuItemContent
+                    type={type}
+                    IconBefore={IconBefore}
+                    IconAfter={IconAfter}
+                    selected={selected}
+                    danger={danger}
+                >
                     {children || titleElement}
-                </span>
-                {MemoizedIconAfter}
+                </MenuItemContent>
             </button>
             {divider && (
                 <div className="menu__divider">
