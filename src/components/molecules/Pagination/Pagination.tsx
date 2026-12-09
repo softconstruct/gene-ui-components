@@ -275,11 +275,12 @@ const Pagination: FC<IPaginationProps> = ({
         () =>
             (rowsPerPageOptions || []).map((optionValue) => {
                 const value = optionValue.toString();
+                const label = pageSizeSuffixLabel ? `${value}/${pageSizeSuffixLabel}` : value;
 
                 return {
                     id: optionValue,
                     value,
-                    label: pageSizeSuffixLabel ? `${value}/${pageSizeSuffixLabel}` : value
+                    label
                 };
             }),
         [rowsPerPageOptions, pageSizeSuffixLabel]
@@ -291,7 +292,7 @@ const Pagination: FC<IPaginationProps> = ({
                 <div className="pagination__perpage">
                     <div
                         className={classNames("pagination__select", {
-                            pagination__select_withSuffix: pageSizeSuffixLabel
+                            pagination__select_withSuffix: !!pageSizeSuffixLabel
                         })}
                     >
                         <Dropdown
