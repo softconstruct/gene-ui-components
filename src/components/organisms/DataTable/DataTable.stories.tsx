@@ -88,7 +88,12 @@ export const Default: Story = {
         columns: mockColumns,
         data: mockData,
         renderExpandedRow: (row) => renderMockExpandedRow(row),
-        pagination: { pageSize: 10, rowsPerPageOptions: [2, 10, 20, 50, 100], showInputPageField: true },
+        pagination: {
+            pageSize: 10,
+            rowsPerPageOptions: [2, 10, 20, 50, 100],
+            showInputPageField: true,
+            pageSizeSuffixLabel: "Page"
+        },
         rowActions: defaultRowActions
     }
 };
