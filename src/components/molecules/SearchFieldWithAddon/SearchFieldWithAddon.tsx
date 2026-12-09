@@ -1,16 +1,30 @@
-import React, { ChangeEvent, FC, KeyboardEvent, MouseEvent, useRef, useState } from "react";
+import React, { ChangeEvent, FC, KeyboardEvent, MouseEvent, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 
 import { CaretDownFilled, Magnifier, X } from "@geneui/icons";
 
 // Components
 import Button from "@components/atoms/Button";
+import { IDropdownOption } from "@components/molecules/Dropdown/types";
+
+import DropdownPopover, { useDropdownSelection } from "@internal/components/DropdownPopover";
 
 // Constants
 import { clearButtonSizeMap, iconSizeMap } from "./constants";
 
 // Styles
 import "./SearchFieldWithAddon.scss";
+
+interface ISearchFieldWithAddonOption {
+    /**
+     * Unique value of the option, used in `addonValue`, `defaultAddonValue` and `onAddonChange`.
+     */
+    value: string;
+    /**
+     * Text of the option in the addon menu.
+     */
+    label: string;
+}
 
 interface ISearchFieldWithAddonProps {
     /**
@@ -33,9 +47,26 @@ interface ISearchFieldWithAddonProps {
      */
     placeholder?: string;
     /**
-     * Text of the addon button. It stays the same when options are selected.
+     * Text of the addon button. It stays the same when an option is selected.
      */
     addonText?: string;
+    /**
+     * Options of the addon menu.
+     */
+    addonOptions: ISearchFieldWithAddonOption[];
+    /**
+     * Controlled selected option value. Use together with `onAddonChange`.
+     */
+    addonValue?: string | null;
+    /**
+     * Initial selected option value for the uncontrolled mode.
+     * @default null
+     */
+    defaultAddonValue?: string | null;
+    /**
+     * Fires when the selected option changes, with the selected option value.
+     */
+    onAddonChange?: (value: string | null) => void;
     /**
      * Accessible name of the input. Recommended, as the component has no visible label.
      */
@@ -76,6 +107,10 @@ const SearchFieldWithAddon: FC<ISearchFieldWithAddonProps> = ({
     disabled,
     placeholder,
     addonText,
+    addonOptions,
+    addonValue,
+    defaultAddonValue = null,
+    onAddonChange,
     "aria-label": ariaLabel,
     value,
     defaultValue = "",
@@ -86,6 +121,28 @@ const SearchFieldWithAddon: FC<ISearchFieldWithAddonProps> = ({
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const [internalValue, setInternalValue] = useState(defaultValue);
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [popoverProps, setPopoverProps] = useState<Record<string, unknown>>({});
+
+    const menuOptions = useMemo<IDropdownOption[]>(
+        () => addonOptions.map((option) => ({ id: option.value, value: option.value, label: option.label })),
+        [addonOptions]
+    );
+
+    const handleAddonChange = (selected: IDropdownOption | IDropdownOption[] | null) => {
+        if (Array.isArray(selected)) return;
+
+        onAddonChange?.(selected?.value ?? null);
+    };
+
+    const { selectedValues, selectOption } = useDropdownSelection({
+        variant: "single",
+        options: menuOptions,
+        value: addonValue,
+        defaultValue: defaultAddonValue,
+        disabled,
+        onChange: handleAddonChange
+    });
 
     const isControlled = value !== undefined;
     const inputValue = isControlled ? value : internalValue;
@@ -112,6 +169,20 @@ const SearchFieldWithAddon: FC<ISearchFieldWithAddonProps> = ({
 
         event.preventDefault();
         inputRef.current?.focus();
+    };
+
+    const toggleMenu = () => {
+        if (disabled) return;
+        setIsMenuOpen((prev) => !prev);
+    };
+
+    const closeMenu = () => {
+        setIsMenuOpen(false);
+    };
+
+    const handleOptionSelect = (option: IDropdownOption) => {
+        selectOption(option);
+        closeMenu();
     };
 
     return (
@@ -153,12 +224,32 @@ const SearchFieldWithAddon: FC<ISearchFieldWithAddonProps> = ({
                     />
                 )}
             </div>
-            <button type="button" className="searchFieldWithAddon__addon" disabled={disabled}>
+            <button
+                {...popoverProps}
+                type="button"
+                className={classNames("searchFieldWithAddon__addon", {
+                    searchFieldWithAddon__addon_open: isMenuOpen
+                })}
+                disabled={disabled}
+                onClick={toggleMenu}
+            >
                 <span className="searchFieldWithAddon__addonText">{addonText}</span>
                 <CaretDownFilled className="searchFieldWithAddon__icon" size={iconSizeMap[size]} />
             </button>
+            <DropdownPopover
+                className="searchFieldWithAddon__menu"
+                open={isMenuOpen}
+                setProps={setPopoverProps}
+                onClose={closeMenu}
+                position="bottom-right"
+                size={size}
+                disabled={disabled}
+                options={menuOptions}
+                selectedValues={selectedValues}
+                onOptionSelect={handleOptionSelect}
+            />
         </div>
     );
 };
 
-export { ISearchFieldWithAddonProps, SearchFieldWithAddon as default };
+export { ISearchFieldWithAddonOption, ISearchFieldWithAddonProps, SearchFieldWithAddon as default };

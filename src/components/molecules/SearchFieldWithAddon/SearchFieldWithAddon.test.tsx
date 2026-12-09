@@ -7,7 +7,7 @@ import SearchFieldWithAddon, { ISearchFieldWithAddonProps } from "./index";
 describe("SearchFieldWithAddon ", () => {
     let setup: ReactWrapper<ISearchFieldWithAddonProps>;
     beforeEach(() => {
-        setup = mount(<SearchFieldWithAddon />);
+        setup = mount(<SearchFieldWithAddon addonOptions={[]} />);
     });
 
     it("renders without crashing", () => {

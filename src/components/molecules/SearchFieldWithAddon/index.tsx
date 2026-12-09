@@ -1,1 +1,1 @@
-export { ISearchFieldWithAddonProps, default } from "./SearchFieldWithAddon";
+export { ISearchFieldWithAddonOption, ISearchFieldWithAddonProps, default } from "./SearchFieldWithAddon";
