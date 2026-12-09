@@ -49,7 +49,7 @@
             pointer-events: none;
         }
 
-        &:not(#{ $that }_active) {
+        &:not(#{ $that }_active, #{ $that }_readOnly) {
             color: var(--guit-sem-color-foreground-neutral-2);
         }
 
@@ -73,6 +73,12 @@
         &_iconOnly {
             padding-inline-start: var(--guit-ref-spacing-2xsmall);
             padding-inline-end: var(--guit-ref-spacing-2xsmall);
+        }
+
+        &_readOnly {
+            pointer-events: none;
+            cursor: default;
+            color: var(--guit-sem-color-foreground-neutral-1);
         }
         &:not(#{ $that }_iconBefore, #{ $that }_iconOnly) {
             padding-inline-start: var(--guit-ref-spacing-medium);

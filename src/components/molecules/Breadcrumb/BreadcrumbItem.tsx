@@ -24,12 +24,16 @@ interface IBreadcrumbItemProps {
      * Optional icon component rendered before the title.
      */
     Icon?: FC<IconProps>;
+    /**
+     * Renders the breadcrumb item as non-interactive (read-only), disabling click and navigation behavior.
+     */
+    readOnly?: boolean;
 }
 
-const BreadcrumbItem: FC<IBreadcrumbItemProps> = ({ path, title, Icon }) => {
+const BreadcrumbItem: FC<IBreadcrumbItemProps> = ({ path, title, Icon, readOnly }) => {
     const { iconOnly, isLastItem, render, onClick } = useContext(BreadcrumbContext);
 
-    const itemProps: IBreadcrumbItemProps = { path, title, Icon };
+    const itemProps: IBreadcrumbItemProps = { path, title, Icon, readOnly };
 
     const onClickHandler = () => {
         if (onClick && !isLastItem) {
@@ -68,7 +72,8 @@ const BreadcrumbItem: FC<IBreadcrumbItemProps> = ({ path, title, Icon }) => {
                     className: classNames("breadcrumb__link", {
                         breadcrumb__link_active: isLastItem,
                         breadcrumb__link_iconBefore: !!Icon && !iconOnly,
-                        breadcrumb__link_iconOnly: iconOnly
+                        breadcrumb__link_iconOnly: iconOnly,
+                        breadcrumb__link_readOnly: readOnly
                     }),
                     tabIndex: 0,
                     onClick: onClickHandler
@@ -82,7 +87,8 @@ const BreadcrumbItem: FC<IBreadcrumbItemProps> = ({ path, title, Icon }) => {
                 <span
                     className={classNames("breadcrumb__link breadcrumb__link_active", {
                         breadcrumb__link_iconBefore: !!Icon && !iconOnly,
-                        breadcrumb__link_iconOnly: iconOnly
+                        breadcrumb__link_iconOnly: iconOnly,
+                        breadcrumb__link_readOnly: readOnly
                     })}
                     aria-current="page"
                 >
@@ -96,7 +102,8 @@ const BreadcrumbItem: FC<IBreadcrumbItemProps> = ({ path, title, Icon }) => {
                 type="button"
                 className={classNames("breadcrumb__link", {
                     breadcrumb__link_iconBefore: !!Icon && !iconOnly,
-                    breadcrumb__link_iconOnly: iconOnly
+                    breadcrumb__link_iconOnly: iconOnly,
+                    breadcrumb__link_readOnly: readOnly
                 })}
                 tabIndex={0}
                 onClick={onClickHandler}

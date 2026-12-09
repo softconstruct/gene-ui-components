@@ -74,12 +74,13 @@ const BreadcrumbVariations: FC<IBreadcrumbProps> = (props) => {
                                 <Breadcrumb
                                     {...props}
                                     items={[
-                                        { title: "Nav Item 1", path: "javascript:void(0)" },
+                                        { title: "Nav Item 1", path: "javascript:void(0)", readOnly: true },
                                         {
                                             title: "Nav Item 2",
                                             path: "javascript:void(0)",
                                             Icon: Receipt
-                                        }
+                                        },
+                                        { title: "Nav Item 3", path: "javascript:void(0)" }
                                     ]}
                                 />
                             </Section>
