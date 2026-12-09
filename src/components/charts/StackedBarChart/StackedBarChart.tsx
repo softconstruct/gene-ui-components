@@ -1,4 +1,4 @@
-import React, { FC, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { FC, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
@@ -15,7 +15,6 @@ import ChartTooltip, { IChartTooltipItem } from "@internal/components/ChartToolt
 import {
     CHART_AXIS_LABEL_STYLE,
     CHART_AXIS_TITLE_STYLE,
-    getDefaultGroupedChartSeriesColorToken,
     mergeChartOptions,
     resolveGroupedChartSeriesColor
 } from "../../../helpers/charts";
@@ -35,7 +34,7 @@ interface IStackedBarChartSeries {
     data: number[];
     /**
      * Optional bar color. Defaults cycle through the multi-series accent palette.
-     * CSS variables / custom-property names are resolved through a DOM probe for Highcharts.
+     * Accepts any CSS color; a CSS variable or a custom-property name (`--name`) follows the theme.
      */
     color?: string;
 }
@@ -153,10 +152,18 @@ const StackedBarChart: FC<IStackedBarChartProps> = ({
     valueFormatter = defaultValueFormatter,
     options
 }) => {
-    const colorProbeRef = useRef<HTMLSpanElement>(null);
     const bodyRef = useRef<HTMLDivElement>(null);
 
-    const [resolvedSeries, setResolvedSeries] = useState<IStackedBarChartSeries[]>([]);
+    const resolvedSeries = useMemo<IStackedBarChartSeries[]>(
+        () =>
+            series?.some(({ data }) => data?.length)
+                ? series.map((seriesItem, index) => ({
+                      ...seriesItem,
+                      color: resolveGroupedChartSeriesColor(seriesItem.color, index)
+                  }))
+                : [],
+        [series]
+    );
     const [isTooltipOpen, setIsTooltipOpen] = useState(false);
     const [tooltipItems, setTooltipItems] = useState<IChartTooltipItem[]>([]);
     const [tooltipCategoryIndex, setTooltipCategoryIndex] = useState<number | string | null>(null);
@@ -234,27 +241,6 @@ const StackedBarChart: FC<IStackedBarChartProps> = ({
             setTooltipItems([]);
         }
     };
-
-    useLayoutEffect(() => {
-        if (!series?.length || !series.some(({ data }) => data?.length)) {
-            setResolvedSeries([]);
-            return;
-        }
-
-        const probe = colorProbeRef.current;
-
-        setResolvedSeries(
-            series.map((seriesItem, index) => {
-                const fallbackColor = `var(${getDefaultGroupedChartSeriesColorToken(index)})`;
-                const resolved = resolveGroupedChartSeriesColor(probe, seriesItem.color, index);
-
-                return {
-                    ...seriesItem,
-                    color: resolved || seriesItem.color || fallbackColor
-                };
-            })
-        );
-    }, [series]);
 
     const legendItems = useMemo(
         () =>
@@ -414,12 +400,6 @@ const StackedBarChart: FC<IStackedBarChartProps> = ({
                 stackedBarChart_legendExpanded: isLegendExpanded
             })}
         >
-            <span
-                ref={colorProbeRef}
-                className="stackedBarChart__colorProbe"
-                style={{ backgroundColor: `var(${getDefaultGroupedChartSeriesColorToken(0)})` }}
-                aria-hidden
-            />
             {subtitle && <ChartSubtitle className="stackedBarChart__subtitle">{subtitle}</ChartSubtitle>}
             <div
                 ref={bodyRef}
