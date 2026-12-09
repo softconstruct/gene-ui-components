@@ -9,11 +9,11 @@ import Dropdown, { IDropdownOption } from "@components/molecules/Dropdown";
 import PaginationButton from "@components/molecules/Pagination/PaginationButton";
 import TextField from "@components/molecules/TextField";
 
-// Styles
-import "./Pagination.scss";
-
 // Helpers
 import { allowOnlyDigits } from "../../../helpers";
+
+// Styles
+import "./Pagination.scss";
 
 interface IPaginationProps {
     /**
@@ -74,7 +74,8 @@ interface IPaginationProps {
      */
     showInputPageField?: boolean;
     /**
-     * The text or suffix to display after each page size option in the dropdown (e.g., '/Page').
+     * The text displayed after each page size option in the dropdown, separated by `/` (e.g., 'Page' renders `20/Page`).
+     * When not provided, only the number is shown.
      */
     pageSizeSuffixLabel?: string;
     /**
@@ -129,7 +130,6 @@ const createPageNumbers = (currentPage: number, totalPages: number, pageLimit: n
 
 const MAXIMUM_SIZE_IN_VIEW_PORT = 5;
 const DOUBLE_ARROW_PAGE_JUMP_COUNT = 3;
-const DEFAULT_PAGE_SIZE_SUFFIX = "Page";
 const DEFAULT_PAGE_SIZE_OF_LABEL = "of";
 const DEFAULT_GO_TO_PAGE_LABEL = "Go to";
 const DEFAULT_GO_TO_PAGE_SUFFIX = "Page";
@@ -149,7 +149,7 @@ const Pagination: FC<IPaginationProps> = ({
     onPageChange,
     onPageSizeChange,
     showInputPageField,
-    pageSizeSuffixLabel = DEFAULT_PAGE_SIZE_SUFFIX,
+    pageSizeSuffixLabel,
     pageSizeOfLabel = DEFAULT_PAGE_SIZE_OF_LABEL,
     goToPageLabel = DEFAULT_GO_TO_PAGE_LABEL,
     goToPageSuffixLabel = DEFAULT_GO_TO_PAGE_SUFFIX
@@ -273,11 +273,15 @@ const Pagination: FC<IPaginationProps> = ({
 
     const pageSizeOptions = useMemo(
         () =>
-            (rowsPerPageOptions || []).map((optionValue) => ({
-                id: optionValue,
-                value: optionValue.toString(),
-                label: `${optionValue}/${pageSizeSuffixLabel}`
-            })),
+            (rowsPerPageOptions || []).map((optionValue) => {
+                const value = optionValue.toString();
+
+                return {
+                    id: optionValue,
+                    value,
+                    label: pageSizeSuffixLabel ? `${value}/${pageSizeSuffixLabel}` : value
+                };
+            }),
         [rowsPerPageOptions, pageSizeSuffixLabel]
     );
 
