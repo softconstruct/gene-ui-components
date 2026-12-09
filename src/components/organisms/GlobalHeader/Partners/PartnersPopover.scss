@@ -1,0 +1,100 @@
+@use "../../../../assets/styles/mixins";
+
+.partnersPopover {
+    $this: &;
+
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding-block: var(--guit-ref-spacing-3xsmall);
+
+    &__header {
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        row-gap: var(--guit-ref-spacing-xsmall);
+        padding-block: var(--guit-ref-spacing-3xsmall) var(--guit-ref-spacing-xsmall);
+        padding-inline: var(--guit-ref-spacing-large);
+        border-block-end: var(--guit-sem-border-default-width) var(--guit-sem-border-default-style)
+            var(--guit-sem-color-border-neutral-2);
+    }
+
+    &__titles {
+        display: flex;
+        column-gap: var(--guit-ref-spacing-xsmall);
+    }
+
+    &__nameTitle {
+        flex: 1;
+        min-width: 0;
+        color: var(--guit-sem-color-foreground-neutral-2);
+    }
+
+    &__idTitle {
+        flex: none;
+        color: var(--guit-sem-color-foreground-neutral-1);
+
+        [dir="rtl"] & {
+            font-weight: var(--guit-sem-font-label-medium-default-semibold-font-weight);
+            color: var(--guit-sem-color-foreground-disabled);
+        }
+    }
+
+    &__scrollbar {
+        flex: 1;
+        min-height: 0;
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        row-gap: var(--guit-ref-spacing-3xsmall);
+        padding-block: var(--guit-ref-spacing-3xsmall);
+        padding-inline: var(--guit-ref-spacing-xsmall);
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        column-gap: var(--guit-ref-spacing-xsmall);
+        height: var(--guit-sem-dimension-height-medium);
+        padding-block: var(--guit-ref-spacing-2xsmall);
+        padding-inline: var(--guit-ref-spacing-medium);
+        border-radius: var(--guit-ref-radius-3xsmall);
+        color: var(--guit-sem-color-foreground-neutral-2);
+
+        @include mixins.media-hover {
+            &:hover {
+                background-color: var(--guit-sem-color-background-neutral-1-nudge-hover);
+            }
+        }
+
+        &:active {
+            background-color: var(--guit-sem-color-background-neutral-1-nudge-pressed);
+        }
+
+        &_selected {
+            color: var(--guit-sem-color-foreground-selected);
+        }
+    }
+
+    &__itemName {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__itemId {
+        flex: none;
+        color: var(--guit-sem-color-foreground-neutral-1);
+
+        #{ $this }__item_selected & {
+            color: inherit;
+        }
+    }
+
+    &__state {
+        display: flex;
+        justify-content: center;
+        padding: var(--guit-ref-spacing-large);
+    }
+}
