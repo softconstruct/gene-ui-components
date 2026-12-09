@@ -289,7 +289,11 @@ const Pagination: FC<IPaginationProps> = ({
         <div className={classNames("pagination", className)}>
             {rowsPerPageOptions && (
                 <div className="pagination__perpage">
-                    <div className="pagination__select">
+                    <div
+                        className={classNames("pagination__select", {
+                            pagination__select_withSuffix: pageSizeSuffixLabel
+                        })}
+                    >
                         <Dropdown
                             options={pageSizeOptions}
                             value={currentPageSize.toString()}
