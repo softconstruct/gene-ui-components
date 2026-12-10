@@ -27,9 +27,9 @@ import {
     getPointCustom,
     getPoints,
     getValue,
+    registerSubChannelsLayout,
     renderChannelBackgrounds,
-    resolveNode,
-    subChannelsLayout
+    resolveNode
 } from "./helpers";
 // Types
 import { ITreeMapNode, ITreeMapSeries, ITreeMapTooltipState } from "./types";
@@ -100,12 +100,6 @@ interface ITreeMapProps {
     options?: Highcharts.Options;
 }
 
-interface ITreeMapHighcharts {
-    seriesTypes: { treemap: { prototype: Record<string, unknown> } };
-}
-
-(Highcharts as unknown as ITreeMapHighcharts).seriesTypes.treemap.prototype[SUB_CHANNELS_LAYOUT] = subChannelsLayout;
-
 /**
  * Tree map chart built on Highcharts. Use it to compare the shares of many channels at a glance;
  * a channel can be broken down into sub-channels to any depth, and a group takes the whole plot on click.
@@ -125,6 +119,8 @@ const TreeMap: FC<ITreeMapProps> = ({
     valueFormatter = defaultValueFormatter,
     options
 }) => {
+    registerSubChannelsLayout();
+
     const bodyRef = useRef<HTMLDivElement>(null);
 
     const resolvedSeries = useMemo<ITreeMapNode[]>(
