@@ -1,8 +1,11 @@
 import React from "react";
 import { mount, ReactWrapper } from "enzyme";
+import { act } from "react-dom/test-utils";
 
 // Components
-import SearchFieldWithAddon, { ISearchFieldWithAddonProps } from "./index";
+import DropdownPopover from "@internal/components/DropdownPopover";
+
+import SearchFieldWithAddon, { ISearchFieldWithAddonOption, ISearchFieldWithAddonProps } from "./index";
 
 describe("SearchFieldWithAddon ", () => {
     let setup: ReactWrapper<ISearchFieldWithAddonProps>;
@@ -21,5 +24,18 @@ describe("SearchFieldWithAddon ", () => {
         expect(wrapper.hasClass(className)).toBeTruthy();
     });
 
-    // Your tests here
+    it("calls onAddonChange with the selected option", () => {
+        const addonOptions: ISearchFieldWithAddonOption[] = [
+            { value: "name", label: "Name" },
+            { value: "email", label: "Email" }
+        ];
+        const onAddonChange = jest.fn();
+        const wrapper = setup.setProps({ addonOptions, onAddonChange });
+
+        act(() => {
+            wrapper.find(DropdownPopover).prop("onOptionSelect")({ id: "email", value: "email", label: "Email" });
+        });
+
+        expect(onAddonChange).toHaveBeenCalledWith({ value: "email", label: "Email" });
+    });
 });

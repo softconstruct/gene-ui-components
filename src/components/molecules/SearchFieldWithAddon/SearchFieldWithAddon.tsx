@@ -17,7 +17,7 @@ import "./SearchFieldWithAddon.scss";
 
 interface ISearchFieldWithAddonOption {
     /**
-     * Unique value of the option, used in `addonValue`, `defaultAddonValue` and `onAddonChange`.
+     * Unique value of the option, used in `addonValue` and `defaultAddonValue`.
      */
     value: string;
     /**
@@ -64,9 +64,9 @@ interface ISearchFieldWithAddonProps {
      */
     defaultAddonValue?: string | null;
     /**
-     * Fires when the selected option changes, with the selected option value.
+     * Fires when the selected option changes, with the selected option or `null`.
      */
-    onAddonChange?: (value: string | null) => void;
+    onAddonChange?: (option: ISearchFieldWithAddonOption | null) => void;
     /**
      * Accessible name of the input. Recommended, as the component has no visible label.
      */
@@ -85,17 +85,18 @@ interface ISearchFieldWithAddonProps {
      */
     clearable?: boolean;
     /**
-     * Fires on every input change.
+     * Fires on every input change. `fields` holds the selected addon option values, empty when none is selected.
      */
-    onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+    onChange?: (event: ChangeEvent<HTMLInputElement>, fields: string[]) => void;
     /**
      * Fires after the clear button is pressed.
      */
     onClear?: () => void;
     /**
-     * Fires on Enter and after the input is cleared.
+     * Fires on Enter, after the input is cleared, and when the selected addon option changes while the input has text.
+     * `fields` holds the selected addon option values, empty when none is selected.
      */
-    onSearch?: (value: string) => void;
+    onSearch?: (value: string, fields: string[]) => void;
 }
 
 /**
@@ -132,7 +133,9 @@ const SearchFieldWithAddon: FC<ISearchFieldWithAddonProps> = ({
     const handleAddonChange = (selected: IDropdownOption | IDropdownOption[] | null) => {
         if (Array.isArray(selected)) return;
 
-        onAddonChange?.(selected?.value ?? null);
+        const selectedOption = addonOptions.find((option) => option.value === selected?.value) ?? null;
+
+        onAddonChange?.(selectedOption);
     };
 
     const { selectedValues, selectOption } = useDropdownSelection({
@@ -150,18 +153,18 @@ const SearchFieldWithAddon: FC<ISearchFieldWithAddonProps> = ({
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
         if (!isControlled) setInternalValue(event.target.value);
-        onChange?.(event);
+        onChange?.(event, selectedValues);
     };
 
     const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-        if (event.key === "Enter") onSearch?.(inputValue);
+        if (event.key === "Enter") onSearch?.(inputValue, selectedValues);
     };
 
     const handleClear = () => {
         if (!isControlled) setInternalValue("");
         inputRef.current?.focus();
         onClear?.();
-        onSearch?.("");
+        onSearch?.("", selectedValues);
     };
 
     const handleFieldMouseDown = (event: MouseEvent<HTMLDivElement>) => {
@@ -181,8 +184,12 @@ const SearchFieldWithAddon: FC<ISearchFieldWithAddonProps> = ({
     };
 
     const handleOptionSelect = (option: IDropdownOption) => {
+        const isFieldChanged = !selectedValues.includes(option.value);
+
         selectOption(option);
         closeMenu();
+
+        if (isFieldChanged && inputValue) onSearch?.(inputValue, [option.value]);
     };
 
     return (
