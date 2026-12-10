@@ -114,6 +114,21 @@ export {
     TimePickerRangeFields,
     TimePickerRangeValue
 } from "./components/molecules/TimePicker";
+export {
+    default as DatePicker,
+    ISingleDatePickerProps,
+    IRangeDatePickerProps,
+    IDatePickerLocalization,
+    DatePickerFormat,
+    DatePickerSizes,
+    DatePickerStatus,
+    DatePickerRangeFields,
+    DatePickerRangeValue,
+    DatePickerPreset,
+    DatePickerPresetDay,
+    DatePickerRangePreset,
+    DatePickerRangePresetValue
+} from "./components/molecules/DatePicker";
 
 // Organisms
 export {

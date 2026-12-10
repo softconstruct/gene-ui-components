@@ -26,6 +26,10 @@
             height: var(--guit-sem-dimension-height-large);
             padding-inline-end: var(--guit-ref-spacing-medium);
             border-radius: var(--guit-ref-radius-2xsmall);
+
+            #{$this}__iconArea {
+                --picker-shell-icon-area-end: var(--guit-ref-spacing-medium);
+            }
         }
 
         &_medium {
@@ -74,9 +78,22 @@
     &__append {
         flex: 0 0 auto;
         display: flex;
+        align-self: stretch;
         align-items: center;
         justify-content: flex-end;
         gap: var(--guit-ref-spacing-3xsmall);
+    }
+
+    &__iconArea {
+        --picker-shell-icon-area-end: var(--guit-ref-spacing-xsmall);
+
+        flex: 0 0 auto;
+        display: flex;
+        align-self: stretch;
+        align-items: center;
+        margin-inline: calc(var(--guit-ref-spacing-3xsmall) * -1) calc(var(--picker-shell-icon-area-end) * -1);
+        padding-inline: var(--guit-ref-spacing-3xsmall) var(--picker-shell-icon-area-end);
+        cursor: inherit;
     }
 
     &__icon {
