@@ -15,7 +15,7 @@ export interface ITreeMapSeries {
     /**
      * Optional item color. Channels default to the grouped chart accent palette; nested items default to
      * their parent's color, a step lighter on each nesting level.
-     * CSS variables / custom-property names are resolved through a DOM probe for Highcharts.
+     * Accepts any CSS color; a CSS variable or a custom-property name (`--name`) follows the theme.
      */
     color?: string;
     /**

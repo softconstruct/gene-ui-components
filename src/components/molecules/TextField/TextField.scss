@@ -156,6 +156,10 @@
             background-color: var(--guit-sem-color-background-neutral-3);
         }
 
+        &_trigger {
+            user-select: none;
+        }
+
         &_error {
             border-color: var(--guit-sem-color-border-error);
         }
@@ -215,6 +219,10 @@
 
         &::placeholder {
             color: var(--guit-sem-color-foreground-neutral-1);
+        }
+
+        &_trigger {
+            pointer-events: none;
         }
     }
 
