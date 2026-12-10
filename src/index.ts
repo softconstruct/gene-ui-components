@@ -114,6 +114,7 @@ export {
     TimePickerRangeFields,
     TimePickerRangeValue
 } from "./components/molecules/TimePicker";
+export { default as TextArea } from "./components/molecules/TextArea";
 
 // Organisms
 export {
