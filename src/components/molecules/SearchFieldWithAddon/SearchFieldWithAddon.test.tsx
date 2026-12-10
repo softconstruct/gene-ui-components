@@ -24,6 +24,15 @@ describe("SearchFieldWithAddon ", () => {
         expect(wrapper.hasClass(className)).toBeTruthy();
     });
 
+    it("calls onKeyDown when a key is pressed in the input", () => {
+        const onKeyDown = jest.fn();
+        const wrapper = setup.setProps({ onKeyDown });
+
+        wrapper.find(".searchFieldWithAddon__input").simulate("keydown", { key: "Enter" });
+
+        expect(onKeyDown).toHaveBeenCalledWith(expect.objectContaining({ key: "Enter" }));
+    });
+
     it("calls onAddonChange with the selected option", () => {
         const addonOptions: ISearchFieldWithAddonOption[] = [
             { value: "name", label: "Name" },

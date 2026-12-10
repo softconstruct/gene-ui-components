@@ -23,8 +23,8 @@ const meta: Meta<ISearchFieldWithAddonProps> = {
         defaultValue: args({ control: "text", ...propCategory.content }),
         clearable: args({ control: "boolean", ...propCategory.functionality }),
         onChange: args({ control: "false", ...propCategory.action }),
+        onKeyDown: args({ control: "false", ...propCategory.action }),
         onClear: args({ control: "false", ...propCategory.action }),
-        onSearch: args({ control: "false", ...propCategory.action }),
         "aria-label": args({ control: "text", ...propCategory.others })
     },
     args: {

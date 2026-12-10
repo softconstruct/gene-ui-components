@@ -88,18 +88,17 @@ interface ISearchFieldWithAddonProps {
      */
     clearable?: boolean;
     /**
-     * Fires on every input change. `fields` holds the selected addon option values, empty when none is selected.
+     * Fires on every input change.
      */
-    onChange?: (event: ChangeEvent<HTMLInputElement>, fields: string[]) => void;
+    onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+    /**
+     * Fires when a key is pressed while the input is focused.
+     */
+    onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
     /**
      * Fires after the clear button is pressed.
      */
     onClear?: () => void;
-    /**
-     * Fires on Enter, after the input is cleared, and when the selected addon option changes while the input has text.
-     * `fields` holds the selected addon option values, empty when none is selected.
-     */
-    onSearch?: (value: string, fields: string[]) => void;
 }
 
 /**
@@ -120,8 +119,8 @@ const SearchFieldWithAddon: FC<ISearchFieldWithAddonProps> = ({
     defaultValue = "",
     clearable = true,
     onChange,
-    onClear,
-    onSearch
+    onKeyDown,
+    onClear
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const [internalValue, setInternalValue] = useState(defaultValue);
@@ -156,18 +155,13 @@ const SearchFieldWithAddon: FC<ISearchFieldWithAddonProps> = ({
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
         if (!isControlled) setInternalValue(event.target.value);
-        onChange?.(event, selectedValues);
-    };
-
-    const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-        if (event.key === "Enter") onSearch?.(inputValue, selectedValues);
+        onChange?.(event);
     };
 
     const handleClear = () => {
         if (!isControlled) setInternalValue("");
         inputRef.current?.focus();
         onClear?.();
-        onSearch?.("", selectedValues);
     };
 
     const handleFieldMouseDown = (event: MouseEvent<HTMLDivElement>) => {
@@ -187,12 +181,8 @@ const SearchFieldWithAddon: FC<ISearchFieldWithAddonProps> = ({
     };
 
     const handleOptionSelect = (option: IDropdownOption) => {
-        const isFieldChanged = !selectedValues.includes(option.value);
-
         selectOption(option);
         closeMenu();
-
-        if (isFieldChanged && inputValue) onSearch?.(inputValue, [option.value]);
     };
 
     return (
@@ -222,7 +212,7 @@ const SearchFieldWithAddon: FC<ISearchFieldWithAddonProps> = ({
                     disabled={disabled}
                     aria-label={ariaLabel}
                     onChange={handleChange}
-                    onKeyDown={handleKeyDown}
+                    onKeyDown={onKeyDown}
                 />
                 {isClearable && (
                     <Button
