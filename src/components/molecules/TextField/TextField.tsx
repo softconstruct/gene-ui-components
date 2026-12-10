@@ -182,7 +182,8 @@ interface ITextFieldProps {
      * - `trigger`: non-editable trigger behavior for popover/picker controls.
      *   In trigger mode the input is read-only, not tabbable directly, and
      *   ignores pointer events: a click lands on the wrapper, which takes focus
-     *   (blurring the previously focused element) without showing a text caret.
+     *   (blurring the previously focused element). The wrapper's text is not
+     *   selectable, so the click leaves no text caret.
      *   Does not apply the read-only visual variant — use `readOnly` for that.
      * @default "editable"
      */
@@ -320,6 +321,7 @@ const TextField = forwardRef<ITextFieldRef, ITextFieldProps>(
 
         const paddedClassesForIcon = {
             textField__wrapper_readOnly: readOnly && !disabled,
+            textField__wrapper_trigger: isTriggerInput,
             textField__wrapper_disabled: disabled,
             textField__wrapper_error: status === "error",
             textField__wrapper_withIcons: IconBefore && iconAfter,

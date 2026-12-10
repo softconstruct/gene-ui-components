@@ -114,6 +114,15 @@ describe("Pagination", () => {
         expect(dropdownOptions[0]?.label).toBe(`10/${customLabel}`);
     });
 
+    it("renders only the number in page size options when pageSizeSuffixLabel is not provided", () => {
+        setup = mount(<Pagination {...baseProps} rowsPerPageOptions={[10, 20, 30]} />, {
+            wrappingComponent: GeneUIProvider
+        });
+
+        const dropdownOptions = setup.find(Dropdown).prop("options") || [];
+        expect(dropdownOptions[0]?.label).toBe("10");
+    });
+
     it("renders pageSizeOfLabel prop correctly", () => {
         const customLabel = "of";
         setup = mount(<Pagination {...baseProps} rowsPerPageOptions={[10, 20]} pageSizeOfLabel={customLabel} />, {
