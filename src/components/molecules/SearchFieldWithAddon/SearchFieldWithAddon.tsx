@@ -44,10 +44,12 @@ interface ISearchFieldWithAddonProps {
     disabled?: boolean;
     /**
      * Text shown while the input is empty.
+     * @default "Search"
      */
     placeholder?: string;
     /**
      * Text of the addon button. It stays the same when an option is selected.
+     * @default "Filter"
      */
     addonText?: string;
     /**
@@ -69,6 +71,7 @@ interface ISearchFieldWithAddonProps {
     onAddonChange?: (option: ISearchFieldWithAddonOption | null) => void;
     /**
      * Accessible name of the input. Recommended, as the component has no visible label.
+     * @default "Search"
      */
     "aria-label"?: string;
     /**
@@ -106,13 +109,13 @@ const SearchFieldWithAddon: FC<ISearchFieldWithAddonProps> = ({
     className,
     size = "medium",
     disabled,
-    placeholder,
-    addonText,
+    placeholder = "Search",
+    addonText = "Filter",
     addonOptions,
     addonValue,
     defaultAddonValue = null,
     onAddonChange,
-    "aria-label": ariaLabel,
+    "aria-label": ariaLabel = "Search",
     value,
     defaultValue = "",
     clearable = true,
