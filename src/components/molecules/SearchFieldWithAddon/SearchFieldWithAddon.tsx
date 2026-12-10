@@ -17,7 +17,7 @@ import "./SearchFieldWithAddon.scss";
 
 interface ISearchFieldWithAddonOption {
     /**
-     * Unique value of the option, used in `addonValue` and `defaultAddonValue`.
+     * Unique value of the option, used in `addonValues` and `defaultAddonValues`.
      */
     value: string;
     /**
@@ -57,18 +57,28 @@ interface ISearchFieldWithAddonProps {
      */
     addonOptions: ISearchFieldWithAddonOption[];
     /**
-     * Controlled selected option value. Use together with `onAddonChange`.
+     * Controlled selected option values. Use together with `onAddonChange`.
      */
-    addonValue?: string | null;
+    addonValues?: string[];
     /**
-     * Initial selected option value for the uncontrolled mode.
-     * @default null
+     * Initial selected option values for the uncontrolled mode.
+     * @default []
      */
-    defaultAddonValue?: string | null;
+    defaultAddonValues?: string[];
     /**
-     * Fires when the selected option changes, with the selected option or `null`.
+     * Fires when the selected options change, with the selected options in `addonOptions` order.
      */
-    onAddonChange?: (option: ISearchFieldWithAddonOption | null) => void;
+    onAddonChange?: (options: ISearchFieldWithAddonOption[]) => void;
+    /**
+     * Label of the `Select all` checkbox in the addon menu.
+     * @default "Select All"
+     */
+    selectAllLabel?: string;
+    /**
+     * Label of the clear action in the addon menu.
+     * @default "Clear"
+     */
+    clearLabel?: string;
     /**
      * Accessible name of the input. Recommended, as the component has no visible label.
      * @default "Search"
@@ -111,9 +121,11 @@ const SearchFieldWithAddon: FC<ISearchFieldWithAddonProps> = ({
     placeholder = "Search",
     addonText = "Filter",
     addonOptions,
-    addonValue,
-    defaultAddonValue = null,
+    addonValues,
+    defaultAddonValues = [],
     onAddonChange,
+    selectAllLabel = "Select All",
+    clearLabel = "Clear",
     "aria-label": ariaLabel = "Search",
     value,
     defaultValue = "",
@@ -133,21 +145,23 @@ const SearchFieldWithAddon: FC<ISearchFieldWithAddonProps> = ({
     );
 
     const handleAddonChange = (selected: IDropdownOption | IDropdownOption[] | null) => {
-        if (Array.isArray(selected)) return;
+        if (!Array.isArray(selected)) return;
 
-        const selectedOption = addonOptions.find((option) => option.value === selected?.value) ?? null;
+        const nextValues = selected.map((option) => option.value);
+        const selectedOptions = addonOptions.filter((option) => nextValues.includes(option.value));
 
-        onAddonChange?.(selectedOption);
+        onAddonChange?.(selectedOptions);
     };
 
-    const { selectedValues, selectOption } = useDropdownSelection({
-        variant: "single",
-        options: menuOptions,
-        value: addonValue,
-        defaultValue: defaultAddonValue,
-        disabled,
-        onChange: handleAddonChange
-    });
+    const { selectedValues, selectAllChecked, selectAllIndeterminate, clearDisabled, selectOption, selectAll, clear } =
+        useDropdownSelection({
+            variant: "multi",
+            options: menuOptions,
+            values: addonValues,
+            defaultValues: defaultAddonValues,
+            disabled,
+            onChange: handleAddonChange
+        });
 
     const isControlled = value !== undefined;
     const inputValue = isControlled ? value : internalValue;
@@ -178,11 +192,6 @@ const SearchFieldWithAddon: FC<ISearchFieldWithAddonProps> = ({
 
     const closeMenu = () => {
         setIsMenuOpen(false);
-    };
-
-    const handleOptionSelect = (option: IDropdownOption) => {
-        selectOption(option);
-        closeMenu();
     };
 
     return (
@@ -243,10 +252,18 @@ const SearchFieldWithAddon: FC<ISearchFieldWithAddonProps> = ({
                 onClose={closeMenu}
                 position="bottom-right"
                 size={size}
+                variant="multi"
                 disabled={disabled}
                 options={menuOptions}
                 selectedValues={selectedValues}
-                onOptionSelect={handleOptionSelect}
+                onOptionSelect={selectOption}
+                selectAllLabel={selectAllLabel}
+                selectAllChecked={selectAllChecked}
+                selectAllIndeterminate={selectAllIndeterminate}
+                onSelectAll={selectAll}
+                clearLabel={clearLabel}
+                clearDisabled={clearDisabled}
+                onClear={clear}
             />
         </div>
     );

@@ -16,9 +16,11 @@ const meta: Meta<ISearchFieldWithAddonProps> = {
         placeholder: args({ control: "text", ...propCategory.content }),
         addonText: args({ control: "text", ...propCategory.content }),
         addonOptions: args({ control: "object", ...propCategory.content }),
-        addonValue: args({ control: "text", ...propCategory.content }),
-        defaultAddonValue: args({ control: "text", ...propCategory.content }),
+        addonValues: args({ control: "object", ...propCategory.content }),
+        defaultAddonValues: args({ control: "object", ...propCategory.content }),
         onAddonChange: args({ control: "false", ...propCategory.action }),
+        selectAllLabel: args({ control: "text", ...propCategory.content }),
+        clearLabel: args({ control: "text", ...propCategory.content }),
         value: args({ control: "text", ...propCategory.content }),
         defaultValue: args({ control: "text", ...propCategory.content }),
         clearable: args({ control: "boolean", ...propCategory.functionality }),
@@ -37,6 +39,9 @@ const meta: Meta<ISearchFieldWithAddonProps> = {
             { value: "phone", label: "Phone" },
             { value: "id", label: "ID" }
         ],
+        defaultAddonValues: ["name", "email", "phone", "id"],
+        selectAllLabel: "Select All",
+        clearLabel: "Clear",
         "aria-label": "Search"
     }
 };
