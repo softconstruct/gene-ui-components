@@ -270,10 +270,8 @@ describe("TextArea ", () => {
         expect(wrapper.find(Copy).prop("disabled")).toBeFalsy();
     });
 
-    it("should have vertical resize by default", () => {
-        expect(
-            setup.find(".textArea__resizeHandle").hasClass("textArea__resizeHandle_direction_vertical")
-        ).toBeTruthy();
+    it("should have all resize by default", () => {
+        expect(setup.find(".textArea__resizeHandle").hasClass("textArea__resizeHandle_direction_all")).toBeTruthy();
     });
 
     it.each<ITextAreaProps["resize"]>(["horizontal", "vertical", "all"])("should have %s resize", (resize) => {

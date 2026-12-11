@@ -110,7 +110,7 @@ interface ITextAreaProps {
     /**
      * Direction in which the user can resize the field by dragging the handle in its corner.<br>
      * Possible values: `none | horizontal | vertical | all`
-     * @default "vertical"
+     * @default "all"
      */
     resize?: "none" | "horizontal" | "vertical" | "all";
     /**
