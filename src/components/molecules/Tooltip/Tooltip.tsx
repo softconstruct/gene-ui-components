@@ -9,6 +9,7 @@ import React, {
     ReactNode,
     Ref,
     useContext,
+    useLayoutEffect,
     useRef,
     useState,
     version as reactVersion
@@ -81,9 +82,8 @@ interface ITooltipProps {
         top?: number;
     };
     /**
-     * The element the tooltip is anchored to (the first child, Fragments included).<br>
-     * It must attach a `ref` to a DOM node: a DOM element or a `forwardRef` component such as `Button` or `Text`.
-     * On React 16.8–18 a function component without `forwardRef` can't receive a ref, so the tooltip won't open on it.
+     * The element the tooltip is anchored to: the first child, Fragments included.<br>
+     * The tooltip is positioned against the root DOM element the child renders.
      */
     children: JSX.Element | JSX.Element[];
     /**
@@ -133,16 +133,12 @@ const MEMO_TYPE = Symbol.for("react.memo");
 const isRefAProp = parseInt(reactVersion, 10) >= 19;
 
 /**
- * Whether an element of this type attaches a `ref` to a DOM node: a DOM element, a `forwardRef` component (also
- * wrapped in `memo`) or, on React 19, a function component, which receives `ref` as a prop.
+ * Whether an element of this type attaches a `ref` to its DOM node: a DOM element or a `forwardRef` component (also
+ * wrapped in `memo`). Other components get the tooltip through a hidden anchor, see `Tooltip`.
  * Reads `$$typeof` of the type, not of the element: element symbols differ between React versions, type symbols don't.
  */
 const canHoldRef = (type: unknown): boolean => {
     if (typeof type === "string") return true;
-
-    if (typeof type === "function") {
-        return isRefAProp && !(type as { prototype?: { isReactComponent?: unknown } }).prototype?.isReactComponent;
-    }
 
     if (typeof type === "object" && type !== null) {
         const { $$typeof, type: innerType } = type as { $$typeof?: symbol; type?: unknown };
@@ -255,16 +251,39 @@ const Tooltip: FC<ITooltipProps> = ({
         refs.setReference
     ]);
 
+    // A component that doesn't forward its ref (a plain function or class component) can't give us its DOM node.
+    // A hidden span is rendered right before it instead, and its next sibling, the component's root, is the reference.
+    const anchorRef = useRef<HTMLSpanElement | null>(null);
+    const usesAnchor = !!referenceElement && !isReferenceRefable;
+
+    useLayoutEffect(() => {
+        if (!usesAnchor) return;
+
+        const anchoredElement = anchorRef.current?.nextElementSibling ?? null;
+        if (anchoredElement !== refs.domReference.current) {
+            refs.setReference(anchoredElement);
+        }
+    });
+
     if (!referenceElement) {
         return children;
     }
 
-    const component = replaceReferenceElement(children, referenceElement, (element) =>
-        cloneElement(element, {
+    const component = replaceReferenceElement(children, referenceElement, (element) => {
+        const reference = cloneElement(element, {
             ...getReferenceProps(element.props),
             ...(isReferenceRefable && { ref: referenceRef })
-        })
-    );
+        });
+
+        return usesAnchor ? (
+            <>
+                <span hidden ref={anchorRef} />
+                {reference}
+            </>
+        ) : (
+            reference
+        );
+    });
 
     const [currentDirection] = placement.split("-") as [keyof typeof staticSides];
 

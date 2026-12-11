@@ -6,6 +6,7 @@ import * as TestsUtils from "react-dom/test-utils";
 import { Info } from "@geneui/icons";
 
 import Button from "@components/atoms/Button";
+import HelperText from "@components/atoms/HelperText";
 
 import GeneUIProvider from "../../providers/GeneUIProvider";
 import Tooltip, { ITooltipProps } from "./index";
@@ -79,6 +80,8 @@ describe("Tooltip", () => {
             </span>
         ));
         const MemoForwardRefChild = memo(ForwardRefChild);
+        const PlainChild = ({ children }: { children: ReactNode }) => <span className="test">{children}</span>;
+        const MemoPlainChild = memo(PlainChild);
 
         const hover = async (wrapper: ReactWrapper) => {
             const node = wrapper.find(".test").hostNodes().getDOMNode();
@@ -93,6 +96,9 @@ describe("Tooltip", () => {
             ["a forwardRef component", <ForwardRefChild>Test</ForwardRefChild>],
             ["a memo(forwardRef) component", <MemoForwardRefChild>Test</MemoForwardRefChild>],
             ["Button", <Button className="test">Test</Button>],
+            ["a function component without forwardRef", <PlainChild>Test</PlainChild>],
+            ["a memo function component without forwardRef", <MemoPlainChild>Test</MemoPlainChild>],
+            ["HelperText", <HelperText className="test" text="Test" />],
             [
                 "a child inside a Fragment",
                 <>
@@ -146,20 +152,37 @@ describe("Tooltip", () => {
             wrapper.unmount();
         });
 
-        it("renders a function component without forwardRef without warnings", () => {
+        it("anchors a function component without forwardRef with a hidden element, without warnings", async () => {
             const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
-            const PlainChild = () => <span className="test">Test</span>;
             const wrapper = mount(
                 <Tooltip text="tooltip text">
-                    <PlainChild />
+                    <PlainChild>Test</PlainChild>
                 </Tooltip>,
                 { wrappingComponent: GeneUIProvider }
             );
 
-            expect(wrapper.find(".test").exists()).toBeTruthy();
+            const anchor = wrapper.find("span[hidden]");
+            expect(anchor.exists()).toBeTruthy();
+            expect(anchor.getDOMNode().nextElementSibling).toBe(wrapper.find(".test").hostNodes().getDOMNode());
+
+            await hover(wrapper);
+            expect(wrapper.find(".tooltip").exists()).toBeTruthy();
             expect(consoleError).not.toHaveBeenCalled();
 
             consoleError.mockRestore();
+            wrapper.unmount();
+        });
+
+        it("renders no hidden element for a child that takes a ref", () => {
+            const wrapper = mount(
+                <Tooltip text="tooltip text">
+                    <Button className="test">Test</Button>
+                </Tooltip>,
+                { wrappingComponent: GeneUIProvider }
+            );
+
+            expect(wrapper.find("span[hidden]").exists()).toBeFalsy();
+
             wrapper.unmount();
         });
     });
