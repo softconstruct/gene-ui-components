@@ -44,6 +44,7 @@ const meta: Meta<IButtonProps> = {
             ...propCategory.action
         }),
         type: args({ control: "select", ...propCategory.functionality }),
+        form: args({ control: "text", ...propCategory.functionality }),
         tabIndex: args({ control: "number", ...propCategory.others }),
         id: args({ control: "text", ...propCategory.others }),
         ref: args({

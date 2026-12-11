@@ -1,5 +1,6 @@
-import React, { FC, ReactNode, useEffect, useState } from "react";
+import React, { FC, FormEvent, KeyboardEvent, ReactNode, useEffect, useMemo, useState } from "react";
 import classNames from "classnames";
+import { nanoid } from "nanoid/non-secure";
 
 import { Save } from "@geneui/icons";
 
@@ -8,6 +9,25 @@ import Button from "@components/atoms/Button";
 import { Popover, PopoverBody, PopoverFooter } from "@components/atoms/Popover";
 import Drawer from "@components/molecules/Drawer";
 import TextField from "@components/molecules/TextField";
+
+// Styles
+import "./Filter.scss";
+
+// The input types whose Enter submits a form in the browser ("implicit submission"); the others keep Enter for themselves
+const ENTER_SUBMITTING_INPUT_TYPES = [
+    "text",
+    "search",
+    "url",
+    "tel",
+    "email",
+    "password",
+    "number",
+    "date",
+    "month",
+    "week",
+    "time",
+    "datetime-local"
+];
 
 interface IFilterSaveConfig {
     /**
@@ -68,7 +88,8 @@ interface IFilterSaveConfig {
      */
     popoverSaveLoading?: boolean;
     /**
-     * Callback fired when the save popover is confirmed. Receives the filter name as typed by the user;
+     * Callback fired when the save popover is confirmed, by its save button or by Enter in the filter name field.
+     * Receives the filter name as typed by the user;
      * storing the current filter values under that name is up to the consumer.
      * The panel reports the confirm and nothing more: keeping `popoverSaveLoading` on while the save runs,
      * and turning `popoverOpen` off once it succeeded, is the consumer's.
@@ -136,7 +157,9 @@ interface IFilterProps {
      */
     saveConfig?: IFilterSaveConfig;
     /**
-     * Callback fired when the Apply button is clicked.
+     * Callback fired when the Apply button is clicked, or when Enter is pressed in a single-line field of the panel
+     * (unless `applyDisabled`). A field that gives Enter its own meaning keeps it by calling `event.preventDefault()`;
+     * a field inside the consumer's own `<form>` submits that form instead.
      */
     onApply?: () => void;
     /**
@@ -168,8 +191,23 @@ const Filter: FC<IFilterProps> = ({
 }) => {
     const [saveButtonProps, setSaveButtonProps] = useState({});
     const [saveName, setSaveName] = useState("");
+    const saveFormId = useMemo(() => `filter-save-form-${nanoid()}`, []);
 
     const isSavePopoverOpen = !!saveConfig?.popoverOpen;
+
+    // The fields are the consumer's content, which may hold its own forms and buttons, so the panel can't wrap them in a
+    // `<form>` of its own: it applies on Enter the way a browser submits a form on it.
+    const fieldsKeyDownHandler = (event: KeyboardEvent<HTMLDivElement>) => {
+        const { target, currentTarget, nativeEvent } = event;
+
+        if (event.key !== "Enter" || event.repeat || event.defaultPrevented || nativeEvent.isComposing) return;
+        // React bubbles events out of portals: a dropdown's search field is not a field of the panel
+        if (!(target instanceof HTMLInputElement) || !currentTarget.contains(target)) return;
+        if (target.form || !ENTER_SUBMITTING_INPUT_TYPES.includes(target.type) || applyDisabled) return;
+
+        event.preventDefault();
+        onApply?.();
+    };
 
     useEffect(() => {
         if (open && saveConfig) return;
@@ -229,16 +267,25 @@ const Filter: FC<IFilterProps> = ({
                 mobileHeightMode="fit"
             >
                 <PopoverBody withScrollbar={false}>
-                    <TextField
-                        size="large"
-                        label={popoverLabelText}
-                        value={saveName}
-                        required
-                        autoFocus
-                        autoComplete="off"
-                        disabled={popoverSaveLoading}
-                        onChange={(event) => setSaveName(event.target.value)}
-                    />
+                    <form
+                        id={saveFormId}
+                        className="filter__saveForm"
+                        onSubmit={(event: FormEvent<HTMLFormElement>) => {
+                            event.preventDefault();
+                            if (!popoverSaveLoading) onSave(saveName);
+                        }}
+                    >
+                        <TextField
+                            size="large"
+                            label={popoverLabelText}
+                            value={saveName}
+                            required
+                            autoFocus
+                            autoComplete="off"
+                            disabled={popoverSaveLoading}
+                            onChange={(event) => setSaveName(event.target.value)}
+                        />
+                    </form>
                 </PopoverBody>
                 <PopoverFooter
                     actions={[
@@ -252,11 +299,10 @@ const Filter: FC<IFilterProps> = ({
                         {
                             id: "filter-save-submit",
                             text: popoverSaveText,
+                            type: "submit",
+                            form: saveFormId,
                             disabled: !saveName,
-                            loading: popoverSaveLoading,
-                            onClick: () => {
-                                if (!popoverSaveLoading) onSave(saveName);
-                            }
+                            loading: popoverSaveLoading
                         }
                     ]}
                 />
@@ -285,7 +331,9 @@ const Filter: FC<IFilterProps> = ({
             headerSwappable={saveConfig && renderSavedFiltersButton(saveConfig)}
             footerSwappable={saveConfig && renderSaveSection(saveConfig)}
         >
-            {children}
+            <div className="filter__fields" role="presentation" onKeyDown={fieldsKeyDownHandler}>
+                {children}
+            </div>
         </Drawer>
     );
 };

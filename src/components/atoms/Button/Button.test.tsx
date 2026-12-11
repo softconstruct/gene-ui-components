@@ -1,4 +1,4 @@
-import React, { MouseEvent } from "react";
+import React, { FormEvent, MouseEvent } from "react";
 import { mount, ReactWrapper } from "enzyme";
 
 import { Globe } from "@geneui/icons";
@@ -125,5 +125,93 @@ describe("Button ", () => {
         wrapper.find("button").simulate("mouseleave");
 
         expect(onMouseLeaveMock).toHaveBeenCalled();
+    });
+
+    it("renders form prop correctly", () => {
+        const form = "user-form";
+        const wrapper = setup.setProps({ form });
+        expect(wrapper.find("button").props().form).toBe(form);
+    });
+
+    it("should cancel the click without calling onClick while loading", () => {
+        const wrapper = setup.setProps({ onClick: mockFn, loading: true });
+        const event = { preventDefault: jest.fn() } as unknown as MouseEvent<HTMLButtonElement>;
+        wrapper.find("button").props().onClick!(event);
+        expect(event.preventDefault).toHaveBeenCalled();
+        expect(mockFn).not.toHaveBeenCalled();
+    });
+
+    it("should be announced as busy and disabled only while loading", () => {
+        expect(setup.find("button").prop("aria-busy")).toBeUndefined();
+        expect(setup.find("button").prop("aria-disabled")).toBeUndefined();
+
+        const button = setup.setProps({ loading: true }).find("button");
+        expect(button.prop("aria-busy")).toBe(true);
+        expect(button.prop("aria-disabled")).toBe(true);
+    });
+
+    it("should keep the loading state when disabled is set together with loading", () => {
+        const button = setup.setProps({ disabled: true, loading: true }).find("button");
+        expect(button.prop("disabled")).toBeFalsy();
+        expect(button.hasClass("button_loading")).toBeTruthy();
+        expect(button.prop("aria-disabled")).toBe(true);
+        expect(button.prop("tabIndex")).toBe(-1);
+    });
+
+    it("should not call onClick when a focused button is pressed while loading", () => {
+        // Enter and Space on a focused button reach it as a click, which jsdom can't trigger from key events
+        const container = document.createElement("div");
+        document.body.appendChild(container);
+        const onClick = jest.fn();
+        const wrapper = mount(<Button onClick={onClick}>Save</Button>, { attachTo: container });
+        const button = wrapper.find("button").getDOMNode<HTMLButtonElement>();
+
+        button.focus();
+        wrapper.setProps({ loading: true, disabled: true });
+        button.click();
+
+        expect(document.activeElement).toBe(button);
+        expect(onClick).not.toHaveBeenCalled();
+
+        wrapper.detach();
+        container.remove();
+    });
+
+    describe("form submission", () => {
+        let container: HTMLDivElement;
+
+        beforeEach(() => {
+            container = document.createElement("div");
+            document.body.appendChild(container);
+        });
+
+        afterEach(() => {
+            container.remove();
+        });
+
+        // The form attribute is resolved by id in the document, so the button must be attached to it
+        const clickSubmitButton = (props: IButtonProps) => {
+            const onSubmit = jest.fn((event: FormEvent) => event.preventDefault());
+            const wrapper = mount(
+                <div>
+                    <form id="user-form" onSubmit={onSubmit} />
+                    <Button type="submit" form="user-form" {...props}>
+                        Save
+                    </Button>
+                </div>,
+                { attachTo: container }
+            );
+            wrapper.find("button").getDOMNode<HTMLButtonElement>().click();
+            wrapper.detach();
+            return onSubmit;
+        };
+
+        it("should submit the form linked by the form prop", () => {
+            expect(clickSubmitButton({})).toHaveBeenCalledTimes(1);
+        });
+
+        it.each<keyof IButtonProps>(["loading", "disabled"])("should not submit the form while %s", (prop) => {
+            expect(clickSubmitButton({ [prop]: true })).not.toHaveBeenCalled();
+        });
     });
 });

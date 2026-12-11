@@ -42,9 +42,21 @@ export interface IPopoverFooterActionProps {
      */
     disabled?: boolean;
     /**
-     * Shows the loading spinner in the button.
+     * Shows the loading spinner in the button. A loading button ignores clicks and does not submit its form.
      */
     loading?: boolean;
+    /**
+     * The button type attribute for HTML form behavior. <br>
+     * Possible values: `button | submit | reset`
+     * @default "button"
+     */
+    type?: "button" | "submit" | "reset";
+    /**
+     * The `id` of the `<form>` the button belongs to. The footer is outside the `PopoverBody` content,
+     * so a submit action reaches a form in the body only through this id. With `type: "submit"` the button submits
+     * the form on click, and pressing Enter in a field of the form clicks it.
+     */
+    form?: string;
 }
 
 export interface IPopoverFooterProps {
@@ -55,6 +67,7 @@ export interface IPopoverFooterProps {
     /**
      * An array of action button objects to display in the footer.
      * The rendered buttons are automatically wrapped in a `ButtonGroup` component to ensure proper spacing and alignment.
+     * To submit a form placed in `PopoverBody`, give the action `type: "submit"` and the form's `id` in `form`.
      * @example
      * actions={[
      *   {

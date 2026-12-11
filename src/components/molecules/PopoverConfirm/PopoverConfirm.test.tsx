@@ -94,6 +94,19 @@ describe("PopoverConfirm", () => {
         expect(onPrimaryClick).toHaveBeenCalled();
     });
 
+    it("renders the primary action as the submit button of the form linked by form", () => {
+        setup.setProps({
+            open: true,
+            actions: {
+                primary: { text: "Delete", type: "submit", form: "confirm-form" },
+                secondary: { text: "Cancel" }
+            }
+        });
+        const primary = provider().find(".popover__footerActions button").last();
+        expect(primary.prop("type")).toBe("submit");
+        expect(primary.prop("form")).toBe("confirm-form");
+    });
+
     it("calls secondary action onClick when secondary button is clicked", () => {
         const onSecondaryClick = jest.fn();
         setup.setProps({
