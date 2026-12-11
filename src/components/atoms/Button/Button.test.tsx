@@ -141,6 +141,42 @@ describe("Button ", () => {
         expect(mockFn).not.toHaveBeenCalled();
     });
 
+    it("should be announced as busy and disabled only while loading", () => {
+        expect(setup.find("button").prop("aria-busy")).toBeUndefined();
+        expect(setup.find("button").prop("aria-disabled")).toBeUndefined();
+
+        const button = setup.setProps({ loading: true }).find("button");
+        expect(button.prop("aria-busy")).toBe(true);
+        expect(button.prop("aria-disabled")).toBe(true);
+    });
+
+    it("should keep the loading state when disabled is set together with loading", () => {
+        const button = setup.setProps({ disabled: true, loading: true }).find("button");
+        expect(button.prop("disabled")).toBeFalsy();
+        expect(button.hasClass("button_loading")).toBeTruthy();
+        expect(button.prop("aria-disabled")).toBe(true);
+        expect(button.prop("tabIndex")).toBe(-1);
+    });
+
+    it("should not call onClick when a focused button is pressed while loading", () => {
+        // Enter and Space on a focused button reach it as a click, which jsdom can't trigger from key events
+        const container = document.createElement("div");
+        document.body.appendChild(container);
+        const onClick = jest.fn();
+        const wrapper = mount(<Button onClick={onClick}>Save</Button>, { attachTo: container });
+        const button = wrapper.find("button").getDOMNode<HTMLButtonElement>();
+
+        button.focus();
+        wrapper.setProps({ loading: true, disabled: true });
+        button.click();
+
+        expect(document.activeElement).toBe(button);
+        expect(onClick).not.toHaveBeenCalled();
+
+        wrapper.detach();
+        container.remove();
+    });
+
     describe("form submission", () => {
         let container: HTMLDivElement;
 

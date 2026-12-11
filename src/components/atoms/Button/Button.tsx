@@ -34,7 +34,8 @@ interface IButtonProps {
      */
     fullWidth?: boolean;
     /**
-     * Indicates whether the `button` is `disabled`, preventing user interaction, focus, click etc...
+     * Indicates whether the `button` is `disabled`, preventing user interaction, focus, click etc...<br>
+     * While `loading` is set, the button shows the loading state instead, and stays unusable the same way.
      */
     disabled?: boolean;
     /**
@@ -75,8 +76,9 @@ interface IButtonProps {
     iconPosition?: "before" | "after";
     /**
      * The prop responsible for showing the loading spinner if passed `true`. The default value is `false`.<br>
-     * While loading, the button ignores clicks: `onClick` is not called and a submit button does not submit its form,
-     * so a pending action can't be sent twice.
+     * While loading, the button ignores clicks, by mouse or keyboard: `onClick` is not called and a submit button does
+     * not submit its form, so a pending action can't be sent twice. It keeps its look, even with `disabled`,
+     * leaves the Tab order and is announced as busy and disabled (`aria-busy`, `aria-disabled`).
      */
     loading?: boolean;
     /**
@@ -205,6 +207,8 @@ const Button = forwardRef<HTMLButtonElement, IButtonProps>(
                 )}
                 aria-label={ariaLabel}
                 aria-expanded={ariaExpanded}
+                aria-busy={loading}
+                aria-disabled={loading}
             >
                 {loading && (
                     <Loader
