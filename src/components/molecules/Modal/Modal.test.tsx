@@ -1,4 +1,4 @@
-import React from "react";
+import React, { FormEvent } from "react";
 import { mount, ReactWrapper } from "enzyme";
 
 import { ErrorFilled, Info, TriangleAlert } from "@geneui/icons";
@@ -135,5 +135,24 @@ describe("Modal ", () => {
     it.each<IModalProps["position"]>(["top", "center"])("should have %s position", (position) => {
         const wrapper = setup.setProps({ position });
         expect(wrapper.find(".modal").hasClass(`modal_position_${position}`)).toBeTruthy();
+    });
+
+    it("should submit a form of the content through a footer action linked by form", () => {
+        // The form attribute is resolved by id in the document, so the modal must be attached to it
+        const container = document.createElement("div");
+        document.body.appendChild(container);
+        const onSubmit = jest.fn((event: FormEvent) => event.preventDefault());
+        const wrapper = mount(
+            <Modal open actions={[{ children: "Save", type: "submit", form: "user-form" }]}>
+                <form id="user-form" onSubmit={onSubmit} />
+            </Modal>,
+            { wrappingComponent: GeneUIProvider, attachTo: container }
+        );
+
+        wrapper.setProps({}).update().find(".modal__footer button").getDOMNode<HTMLButtonElement>().click();
+        expect(onSubmit).toHaveBeenCalledTimes(1);
+
+        wrapper.detach();
+        container.remove();
     });
 });

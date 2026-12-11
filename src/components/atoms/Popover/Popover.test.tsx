@@ -1,4 +1,4 @@
-import React from "react";
+import React, { FormEvent } from "react";
 import { mount, ReactWrapper } from "enzyme";
 import { act } from "react-dom/test-utils";
 
@@ -252,6 +252,30 @@ describe("Popover", () => {
         expect(provider().find(".footer-content").exists()).toBeTruthy();
         expect(provider().find(Button).exists()).toBeTruthy();
         expect(provider().find(ButtonGroup).exists()).toBeTruthy();
+    });
+
+    it("should submit a form of PopoverBody through a PopoverFooter action linked by form", () => {
+        // The form attribute is resolved by id in the document, so the popover must be attached to it
+        const container = document.createElement("div");
+        document.body.appendChild(container);
+        const onSubmit = jest.fn((event: FormEvent) => event.preventDefault());
+        const wrapper = mount(
+            <Popover open setProps={() => {}}>
+                <PopoverBody>
+                    <form id="user-form" onSubmit={onSubmit} />
+                </PopoverBody>
+                <PopoverFooter actions={[{ text: "Save", type: "submit", form: "user-form" }]} />
+            </Popover>,
+            { wrappingComponent: GeneUIProvider, attachTo: container }
+        );
+
+        const button = wrapper.setProps({}).update().find(".popover__footerActions button");
+        expect(button.prop("type")).toBe("submit");
+        button.getDOMNode<HTMLButtonElement>().click();
+        expect(onSubmit).toHaveBeenCalledTimes(1);
+
+        wrapper.detach();
+        container.remove();
     });
 
     it("renders ButtonGroup when actions are provided", () => {

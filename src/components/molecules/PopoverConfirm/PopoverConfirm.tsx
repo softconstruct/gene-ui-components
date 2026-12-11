@@ -102,6 +102,8 @@ interface IPopoverConfirmProps {
      * Button appearances are derived internally:
      * - `primary`: based on `status` (`warning` -> `primary`, `error` -> `danger`)
      * - `secondary`: always `secondary`
+     *
+     * To submit a form placed in `children`, give the action `type: "submit"` and the form's `id` in `form`.
      * @example
      * actions={{
      *   secondary: { text: "Cancel", onClick: handleCancel },

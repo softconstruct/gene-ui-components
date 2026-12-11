@@ -74,7 +74,9 @@ interface IButtonProps {
      */
     iconPosition?: "before" | "after";
     /**
-     * The prop responsible for showing the loading spinner if passed `true`. The default value is `false`
+     * The prop responsible for showing the loading spinner if passed `true`. The default value is `false`.<br>
+     * While loading, the button ignores clicks: `onClick` is not called and a submit button does not submit its form,
+     * so a pending action can't be sent twice.
      */
     loading?: boolean;
     /**
@@ -98,6 +100,13 @@ interface IButtonProps {
      * Default: `button`
      */
     type?: "button" | "submit" | "reset";
+    /**
+     * The `id` of the `<form>` the button belongs to.<br>
+     * Links a button rendered outside the form, such as a footer action of `Modal`, `Drawer` or `Popover` whose form
+     * is in the content. With `type="submit"` the button then submits that form on click, and pressing Enter in a
+     * field of the form clicks it.
+     */
+    form?: string;
     /**
      *  Event handler for when the button element loses focus. Provides the focus event as a callback's argument.
      */
@@ -127,6 +136,9 @@ const loadingTypes = {
     transparent: { fill: "inverse", outline: "inverse", text: "inverse" }
 } as const;
 
+// Canceling the click also cancels the form submission it would start, including the one started by Enter in a field.
+const cancelClick = (event: MouseEvent<HTMLButtonElement>) => event.preventDefault();
+
 /**
  * Button initiates an action or event. Use buttons for key actions like submitting a form, saving changes, or advancing to the next step.
  */
@@ -150,6 +162,7 @@ const Button = forwardRef<HTMLButtonElement, IButtonProps>(
             loading,
             "aria-label": ariaLabel,
             type = "button",
+            form,
             onBlur,
             onFocus,
             tabIndex = 0,
@@ -173,7 +186,8 @@ const Button = forwardRef<HTMLButtonElement, IButtonProps>(
                 onMouseLeave={onMouseLeave}
                 // eslint-disable-next-line react/button-has-type
                 type={type || "button"}
-                onClick={onClick}
+                form={form}
+                onClick={loading ? cancelClick : onClick}
                 disabled={isButtonDisabled}
                 tabIndex={loading ? -1 : tabIndex}
                 className={classNames(

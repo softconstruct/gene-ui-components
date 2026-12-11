@@ -1,4 +1,4 @@
-import React, { MouseEvent } from "react";
+import React, { FormEvent, MouseEvent } from "react";
 import { mount, ReactWrapper } from "enzyme";
 
 import { Globe } from "@geneui/icons";
@@ -125,5 +125,57 @@ describe("Button ", () => {
         wrapper.find("button").simulate("mouseleave");
 
         expect(onMouseLeaveMock).toHaveBeenCalled();
+    });
+
+    it("renders form prop correctly", () => {
+        const form = "user-form";
+        const wrapper = setup.setProps({ form });
+        expect(wrapper.find("button").props().form).toBe(form);
+    });
+
+    it("should cancel the click without calling onClick while loading", () => {
+        const wrapper = setup.setProps({ onClick: mockFn, loading: true });
+        const event = { preventDefault: jest.fn() } as unknown as MouseEvent<HTMLButtonElement>;
+        wrapper.find("button").props().onClick!(event);
+        expect(event.preventDefault).toHaveBeenCalled();
+        expect(mockFn).not.toHaveBeenCalled();
+    });
+
+    describe("form submission", () => {
+        let container: HTMLDivElement;
+
+        beforeEach(() => {
+            container = document.createElement("div");
+            document.body.appendChild(container);
+        });
+
+        afterEach(() => {
+            container.remove();
+        });
+
+        // The form attribute is resolved by id in the document, so the button must be attached to it
+        const clickSubmitButton = (props: IButtonProps) => {
+            const onSubmit = jest.fn((event: FormEvent) => event.preventDefault());
+            const wrapper = mount(
+                <div>
+                    <form id="user-form" onSubmit={onSubmit} />
+                    <Button type="submit" form="user-form" {...props}>
+                        Save
+                    </Button>
+                </div>,
+                { attachTo: container }
+            );
+            wrapper.find("button").getDOMNode<HTMLButtonElement>().click();
+            wrapper.detach();
+            return onSubmit;
+        };
+
+        it("should submit the form linked by the form prop", () => {
+            expect(clickSubmitButton({})).toHaveBeenCalledTimes(1);
+        });
+
+        it.each<keyof IButtonProps>(["loading", "disabled"])("should not submit the form while %s", (prop) => {
+            expect(clickSubmitButton({ [prop]: true })).not.toHaveBeenCalled();
+        });
     });
 });

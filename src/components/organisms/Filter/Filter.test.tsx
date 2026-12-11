@@ -1,4 +1,5 @@
-import React from "react";
+import React, { ReactElement } from "react";
+import { createPortal } from "react-dom";
 import { mount, ReactWrapper } from "enzyme";
 
 // Components
@@ -34,6 +35,7 @@ describe("Filter", () => {
     const render = (props: IFilterProps = {}) => setup.setProps(props).update();
     const button = (text: string) => setup.find(Button).filterWhere((item) => item.text() === text);
     const popoverButtons = () => setup.find(".popover__footerActions button");
+    const saveForm = () => setup.find("form.filter__saveForm");
     const savedFiltersButton = () => setup.find(".drawer__headerSwappable button");
     const openSave = (config: Partial<IFilterSaveConfig> = {}) =>
         render({ saveConfig: saveConfig({ popoverOpen: true, ...config }) });
@@ -98,6 +100,58 @@ describe("Filter", () => {
         expect(button(texts[textProp]).find("button").prop("disabled")).toBeFalsy();
         render({ [disabledProp]: true });
         expect(button(texts[textProp]).find("button").prop("disabled")).toBeTruthy();
+    });
+
+    describe("Enter in a field", () => {
+        const pressEnter = (eventData: object = {}) =>
+            setup
+                .find(".test-field")
+                .hostNodes()
+                .simulate("keydown", { key: "Enter", ...eventData });
+
+        it("should call onApply on Enter in a single-line field", () => {
+            const onApply = jest.fn();
+            render({ onApply, children: <input className="test-field" /> });
+            pressEnter();
+            expect(onApply).toHaveBeenCalledTimes(1);
+        });
+
+        it.each<[string, ReactElement, Partial<IFilterProps>, object?]>([
+            ["applyDisabled is set", <input className="test-field" />, { applyDisabled: true }],
+            ["the field is a textarea", <textarea className="test-field" />, {}],
+            ["the field is a checkbox", <input type="checkbox" className="test-field" />, {}],
+            [
+                "the field handles Enter itself",
+                <input className="test-field" onKeyDown={(event) => event.preventDefault()} />,
+                {}
+            ],
+            [
+                "the field is in a form of its own",
+                <form>
+                    <input className="test-field" />
+                </form>,
+                {}
+            ],
+            [
+                "the field is portaled out of the panel",
+                createPortal(<input className="test-field" />, document.createElement("div")),
+                {}
+            ],
+            ["the key is held down", <input className="test-field" />, {}, { repeat: true }],
+            ["a text is being composed", <input className="test-field" />, {}, { nativeEvent: { isComposing: true } }]
+        ])("should not call onApply when %s", (_, children, props, eventData = {}) => {
+            const onApply = jest.fn();
+            render({ onApply, children, ...props });
+            pressEnter(eventData);
+            expect(onApply).not.toHaveBeenCalled();
+        });
+
+        it("should not call onApply on other keys", () => {
+            const onApply = jest.fn();
+            render({ onApply, children: <input className="test-field" /> });
+            pressEnter({ key: "a" });
+            expect(onApply).not.toHaveBeenCalled();
+        });
     });
 
     it("should call onClose when the close button is clicked", () => {
@@ -212,12 +266,21 @@ describe("Filter", () => {
         expect(popoverButtons().first().getDOMNode()).toBe(cancel);
     });
 
+    it("should link the save confirm button to the save form as its submit button", () => {
+        openSave();
+        const formId = saveForm().prop("id");
+        expect(formId).toBeTruthy();
+        expect(popoverButtons().last().prop("type")).toBe("submit");
+        expect(popoverButtons().last().prop("form")).toBe(formId);
+    });
+
     it("should call onSave with the typed name and leave closing the save popover to the consumer", () => {
         const onSave = jest.fn();
         const onPopoverOpenChange = jest.fn();
         openSave({ onSave, onPopoverOpenChange });
         typeName("  My filter ");
-        popoverButtons().last().simulate("click");
+        // The confirm button and Enter in the name field both submit the save form
+        saveForm().simulate("submit");
         setup.update();
         expect(onSave).toHaveBeenCalledWith("  My filter ");
         expect(onPopoverOpenChange).not.toHaveBeenCalled();
@@ -241,7 +304,7 @@ describe("Filter", () => {
         openSave({ onSave });
         typeName("My filter");
         openSave({ onSave, popoverSaveLoading: true });
-        popoverButtons().last().simulate("click");
+        saveForm().simulate("submit");
         expect(onSave).not.toHaveBeenCalled();
     });
 
