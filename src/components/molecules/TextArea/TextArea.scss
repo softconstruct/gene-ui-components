@@ -1,5 +1,262 @@
+@use "../../../assets/styles/mixins";
+
 .textArea {
-    // Your styles here
-    color: var(--guit-ref-color-magenta-500base);
-    font-size: var(--guit-sem-font-caption-large-medium-font-size);
+    $the: &;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--guit-ref-spacing-3xsmall);
+    align-items: flex-start;
+    min-width: 28rem;
+
+    &__wrapper {
+        $this: &;
+
+        position: relative;
+        width: 100%;
+        min-width: 24rem;
+        border-width: var(--guit-ref-border-width-thin);
+        border-style: var(--guit-ref-border-style-solid);
+        border-color: var(--guit-sem-color-border-neutral-2);
+
+        &_size {
+            &_large {
+                height: var(--guit-sem-dimension-height-6xlarge);
+                min-height: var(--guit-sem-dimension-height-6xlarge);
+                border-radius: var(--guit-ref-radius-2xsmall);
+            }
+
+            &_medium {
+                height: var(--guit-sem-dimension-height-5xlarge);
+                min-height: var(--guit-sem-dimension-height-5xlarge);
+                border-radius: var(--guit-ref-radius-3xsmall);
+            }
+
+            &_small {
+                height: var(--guit-sem-dimension-height-4xlarge);
+                min-height: var(--guit-sem-dimension-height-4xlarge);
+                border-radius: var(--guit-ref-radius-3xsmall);
+            }
+        }
+
+        &_readOnly {
+            border-color: transparent;
+            background-color: var(--guit-sem-color-background-neutral-3);
+
+            #{ $the }__resizeHandle {
+                bottom: var(--guit-ref-border-width-thin);
+                inset-inline-end: var(--guit-ref-border-width-thin);
+            }
+        }
+
+        &_error {
+            border-color: var(--guit-sem-color-border-error);
+        }
+
+        &_disabled {
+            border-color: var(--guit-sem-color-border-disabled-1);
+            pointer-events: none;
+            user-select: none;
+
+            #{ $the }__input {
+                color: var(--guit-sem-color-foreground-disabled);
+
+                &::placeholder {
+                    color: var(--guit-sem-color-foreground-disabled);
+                }
+            }
+
+            #{ $the }__resizeHandle {
+                color: var(--guit-sem-color-foreground-disabled);
+            }
+        }
+
+        @include mixins.media-hover {
+            &:not(#{ $this }_readOnly, #{ $this }_disabled):hover {
+                background-color: var(--guit-sem-color-background-neutral-1-hover);
+            }
+        }
+
+        &:not(#{ $this }_disabled):focus-within {
+            outline-offset: var(--guit-ref-border-width-thin);
+            outline: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
+                var(--guit-sem-color-border-focus);
+        }
+    }
+
+    &__content {
+        $content: &;
+
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 100%;
+
+        &::after,
+        #{ $the }__input {
+            grid-area: 1 / 1;
+            white-space: pre-wrap;
+            overflow-wrap: break-word;
+        }
+
+        &::after {
+            content: attr(data-value) " ";
+            visibility: hidden;
+        }
+
+        &_size {
+            &_large,
+            &_medium {
+                font-family: var(--guit-sem-font-body-medium-default-medium-font-family);
+                font-size: var(--guit-sem-font-body-medium-default-medium-font-size);
+                font-weight: var(--guit-sem-font-body-medium-default-medium-font-weight);
+                line-height: var(--guit-sem-font-body-medium-default-medium-line-height);
+            }
+
+            &_large {
+                &::after,
+                #{ $the }__input {
+                    padding: calc(var(--guit-ref-spacing-medium) - var(--guit-ref-border-width-thin))
+                        calc(var(--guit-ref-spacing-large) - var(--guit-ref-border-width-thin));
+                }
+
+                &#{ $content }_copyable {
+                    &::after,
+                    #{ $the }__input {
+                        padding-inline-end: calc(
+                            var(--guit-sem-dimension-width-xlarge) - var(--guit-ref-border-width-thin)
+                        );
+                    }
+                }
+            }
+
+            &_medium {
+                &::after,
+                #{ $the }__input {
+                    padding: calc(var(--guit-ref-spacing-xsmall) - var(--guit-ref-border-width-thin))
+                        calc(var(--guit-ref-spacing-medium) - var(--guit-ref-border-width-thin));
+                }
+
+                &#{ $content }_copyable {
+                    &::after,
+                    #{ $the }__input {
+                        padding-inline-end: calc(
+                            var(--guit-sem-dimension-width-large) - var(--guit-ref-border-width-thin)
+                        );
+                    }
+                }
+            }
+
+            &_small {
+                font-family: var(--guit-sem-font-caption-large-medium-font-family);
+                font-size: var(--guit-sem-font-caption-large-medium-font-size);
+                font-weight: var(--guit-sem-font-caption-large-medium-font-weight);
+                line-height: var(--guit-sem-font-caption-large-medium-line-height);
+                letter-spacing: var(--guit-sem-font-caption-large-medium-letter-spacing);
+
+                &::after,
+                #{ $the }__input {
+                    padding: calc(var(--guit-ref-spacing-xsmall) - var(--guit-ref-border-width-thin))
+                        calc(var(--guit-ref-spacing-medium) - var(--guit-ref-border-width-thin));
+                }
+
+                &#{ $content }_copyable {
+                    &::after,
+                    #{ $the }__input {
+                        padding-inline-end: calc(
+                            var(--guit-sem-dimension-width-large-nudge) - var(--guit-ref-border-width-thin)
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    &__input {
+        width: 100%;
+        border: none;
+        background-color: transparent;
+        color: var(--guit-sem-color-foreground-neutral-2);
+        font: inherit;
+        letter-spacing: inherit;
+        resize: none;
+        overflow: hidden;
+        outline: none;
+
+        &::placeholder {
+            color: var(--guit-sem-color-foreground-neutral-1);
+        }
+    }
+
+    &__actions {
+        position: absolute;
+        display: flex;
+
+        &_size {
+            &_large {
+                top: calc(var(--guit-ref-spacing-medium) - var(--guit-ref-border-width-thin));
+                inset-inline-end: calc(var(--guit-ref-spacing-medium) - var(--guit-ref-border-width-thin));
+            }
+
+            &_medium,
+            &_small {
+                top: calc(var(--guit-ref-spacing-xsmall) - var(--guit-ref-border-width-thin));
+                inset-inline-end: calc(var(--guit-ref-spacing-xsmall) - var(--guit-ref-border-width-thin));
+            }
+        }
+    }
+
+    &__resizeHandle {
+        position: absolute;
+        bottom: 0;
+        inset-inline-end: 0;
+        display: flex;
+        color: var(--guit-sem-color-foreground-neutral-1);
+        touch-action: none;
+        user-select: none;
+
+        [dir="rtl"] & {
+            transform: scaleX(-1);
+        }
+
+        &_direction {
+            &_vertical {
+                cursor: ns-resize;
+            }
+
+            &_horizontal {
+                cursor: ew-resize;
+            }
+
+            &_all {
+                cursor: nwse-resize;
+
+                [dir="rtl"] & {
+                    cursor: nesw-resize;
+                }
+            }
+        }
+    }
+
+    &__info {
+        display: flex;
+        align-items: center;
+        gap: var(--guit-ref-spacing-xsmall);
+        width: 100%;
+    }
+
+    &__helperText {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    &__characterLimit {
+        flex: 0 0 auto;
+        margin-inline-start: auto;
+        white-space: nowrap;
+        color: var(--guit-sem-color-foreground-neutral-2);
+
+        &_disabled {
+            color: var(--guit-sem-color-foreground-disabled);
+        }
+    }
 }
