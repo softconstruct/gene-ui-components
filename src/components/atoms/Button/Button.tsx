@@ -1,4 +1,4 @@
-import React, { FC, FocusEvent, forwardRef, MouseEvent } from "react";
+import React, { ButtonHTMLAttributes, FC, FocusEvent, forwardRef, MouseEvent } from "react";
 import classNames from "classnames";
 
 import { IconProps } from "@geneui/icons";
@@ -19,7 +19,7 @@ const iconSizes: Record<"large" | "medium" | "small" | "smallNudge", IconProps["
     smallNudge: 16
 } as const;
 
-interface IButtonProps {
+interface IButtonOwnProps {
     /**
      * Specifies the name of the `button`, which can be useful for form submission to identify which button was clicked.
      */
@@ -118,6 +118,12 @@ interface IButtonProps {
     id?: string;
 }
 
+/**
+ * Other native `button` attributes (`aria-*`, `data-*`, `title`, event handlers…) are passed through to the `button`
+ * element, so wrappers like `Tooltip` and `Popover` can attach their handlers.
+ */
+interface IButtonProps extends IButtonOwnProps, Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof IButtonOwnProps> {}
+
 const loadingTypes = {
     primary: { fill: "inverse", outline: "brand", text: "brand" },
     secondary: { fill: "neutral", outline: "neutral", text: "neutral" },
@@ -153,7 +159,8 @@ const Button = forwardRef<HTMLButtonElement, IButtonProps>(
             onBlur,
             onFocus,
             tabIndex = 0,
-            "aria-expanded": ariaExpanded
+            "aria-expanded": ariaExpanded,
+            ...rest
         }: IButtonProps,
         ref
     ) => {
@@ -164,6 +171,7 @@ const Button = forwardRef<HTMLButtonElement, IButtonProps>(
 
         return (
             <button
+                {...rest}
                 ref={ref}
                 name={name}
                 id={id}
