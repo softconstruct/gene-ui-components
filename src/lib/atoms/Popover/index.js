@@ -1,5 +1,6 @@
 import React, { useState, Children, useMemo, useEffect, forwardRef, useCallback, useRef, useContext } from 'react';
 import ReactPopover from 'react-tiny-popover';
+import ResizeObserver from 'resize-observer-polyfill';
 import { useSwipeable } from 'react-swipeable';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
@@ -18,6 +19,24 @@ import Scrollbar from '../Scrollbar';
 
 // Styles
 import './index.scss';
+
+const isRtl = () => document?.documentElement?.dir === 'rtl';
+
+class DirectionAwarePopover extends ReactPopover {
+    getLocationForPosition(position, targetRect, popoverRect) {
+        const location = super.getLocationForPosition(position, targetRect, popoverRect);
+        const isAlignedHorizontally = position === 'top' || position === 'bottom';
+
+        if (!isRtl() || !isAlignedHorizontally) return location;
+
+        const { align } = this.props;
+
+        if (align === 'start') location.left = targetRect.right - popoverRect.width;
+        if (align === 'end') location.left = targetRect.left;
+
+        return location;
+    }
+}
 
 const setRef = (ref, currentRef) => {
     if (!ref) return;
@@ -60,6 +79,7 @@ const Popover = forwardRef((props, ref) => {
 
     const id = guid();
     const popoverBodyRef = useRef(null);
+    const positionerRef = useRef(null);
     const [popoverOpened, setPopoverOpened] = useState(false);
     const isControlled = 'isOpen' in props;
     const popoverState = isControlled ? isOpen : popoverOpened;
@@ -130,6 +150,7 @@ const Popover = forwardRef((props, ref) => {
 
     const setPopoverRef = (popoverRef) => {
         setRef(ref, popoverRef);
+        positionerRef.current = popoverRef;
         const rect = popoverRef && popoverRef.target.getBoundingClientRect();
         setTargetWidth(rect && rect.width);
     };
@@ -159,7 +180,9 @@ const Popover = forwardRef((props, ref) => {
             <ul
                 onClick={stopEvent}
                 ref={generateContentRef}
-                className={classnames('popover-content', { fullHeight: fullHeight && isMobile })}
+                className={classnames('popover-content', {
+                    fullHeight: fullHeight && isMobile
+                })}
                 style={{ bottom: swipingPosition }}
             >
                 {Header && <li className="popover-header">{Header}</li>}
@@ -205,9 +228,30 @@ const Popover = forwardRef((props, ref) => {
         !popoverState && updatePortalContainerRef(null);
     }, [popoverState]);
 
+    useEffect(() => {
+        const container = portalContainerRef.current;
+
+        if (!container || isMobile || !isRtl()) return undefined;
+
+        let { width } = container.getBoundingClientRect();
+
+        const resizeObserver = new ResizeObserver(() => {
+            const { width: currentWidth } = container.getBoundingClientRect();
+
+            if (currentWidth === width) return;
+
+            width = currentWidth;
+            positionerRef.current && positionerRef.current.renderPopover();
+        });
+
+        resizeObserver.observe(container);
+
+        return () => resizeObserver.disconnect();
+    }, [portalContainerRef.current, isMobile]);
+
     return Content ? (
         <>
-            <ReactPopover
+            <DirectionAwarePopover
                 contentDestination={geneUIProviderRef.current}
                 disableReposition={disableReposition}
                 ref={setPopoverRef}
@@ -237,7 +281,7 @@ const Popover = forwardRef((props, ref) => {
                 {...restProps}
             >
                 {childElements}
-            </ReactPopover>
+            </DirectionAwarePopover>
             {portalContainerRef.current && (
                 <Portal isOpen container={portalContainerRef.current}>
                     {portalContent}
