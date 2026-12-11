@@ -1,4 +1,125 @@
+@use "../../../assets/styles/mixins" as mixins;
+
 .textFieldWithAddon {
-    color: var(--guit-sem-color-foreground-neutral-2);
-    font-size: var(--guit-sem-font-caption-large-medium-font-size);
+    $this: &;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--guit-ref-spacing-3xsmall);
+
+    &__field {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        border-width: var(--guit-ref-border-width-thin);
+        border-style: var(--guit-ref-border-style-solid);
+        border-color: var(--guit-sem-color-border-neutral-2);
+
+        @include mixins.media-hover {
+            &:hover {
+                background-color: var(--guit-sem-color-background-neutral-1-hover);
+            }
+        }
+
+        &:focus-within {
+            outline-offset: var(--guit-ref-border-width-thin);
+            outline: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
+                var(--guit-sem-color-border-focus);
+        }
+    }
+
+    &__input {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 100%;
+        border: none;
+        background-color: transparent;
+        color: var(--guit-sem-color-foreground-neutral-2);
+        font: inherit;
+        outline: none;
+
+        &::placeholder {
+            color: var(--guit-sem-color-foreground-neutral-1);
+        }
+    }
+
+    &_size {
+        &_large,
+        &_medium {
+            #{ $this }__field {
+                font-family: var(--guit-sem-font-body-medium-default-medium-font-family);
+                font-size: var(--guit-sem-font-body-medium-default-medium-font-size);
+                font-weight: var(--guit-sem-font-body-medium-default-medium-font-weight);
+                line-height: var(--guit-sem-font-body-medium-default-medium-line-height);
+            }
+        }
+
+        &_large {
+            #{ $this }__field {
+                height: var(--guit-sem-dimension-height-large);
+                border-radius: var(--guit-ref-radius-2xsmall);
+            }
+
+            #{ $this }__input {
+                padding: var(--guit-ref-spacing-small) var(--guit-ref-spacing-large);
+            }
+        }
+
+        &_medium {
+            #{ $this }__field {
+                height: var(--guit-sem-dimension-height-medium);
+                border-radius: var(--guit-ref-radius-3xsmall);
+            }
+
+            #{ $this }__input {
+                padding: var(--guit-ref-spacing-2xsmall) var(--guit-ref-spacing-medium);
+            }
+        }
+
+        &_small {
+            #{ $this }__field {
+                height: var(--guit-sem-dimension-height-small);
+                border-radius: var(--guit-ref-radius-3xsmall);
+                font-family: var(--guit-sem-font-caption-large-medium-font-family);
+                font-size: var(--guit-sem-font-caption-large-medium-font-size);
+                font-weight: var(--guit-sem-font-caption-large-medium-font-weight);
+                line-height: var(--guit-sem-font-caption-large-medium-line-height);
+                letter-spacing: var(--guit-sem-font-caption-large-medium-letter-spacing);
+            }
+
+            #{ $this }__input {
+                padding: var(--guit-ref-spacing-3xsmall) var(--guit-ref-spacing-medium);
+            }
+        }
+    }
+
+    &_readOnly {
+        #{ $this }__field {
+            border-color: transparent;
+            background-color: var(--guit-sem-color-background-neutral-3);
+        }
+    }
+
+    &_status_error {
+        #{ $this }__field {
+            border-color: var(--guit-sem-color-border-error);
+        }
+    }
+
+    &_disabled {
+        #{ $this }__field {
+            border-color: var(--guit-sem-color-border-disabled-1);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        #{ $this }__input {
+            color: var(--guit-sem-color-foreground-disabled);
+
+            &::placeholder {
+                color: var(--guit-sem-color-foreground-disabled);
+            }
+        }
+    }
 }
