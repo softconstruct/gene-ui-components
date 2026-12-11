@@ -174,6 +174,19 @@ describe("TextArea ", () => {
         expect(onChange.mock.calls[0][0].target.value).toEqual("changed");
     });
 
+    it.each<[string, number | undefined, boolean]>([
+        ["below the limit", 10, false],
+        ["equal to the limit", 7, false],
+        ["above the limit", 3, true],
+        ["without a limit", undefined, false]
+    ])("should call onChange with limitDetails when the value is %s", (_, characterLimit, isLimitExceeded) => {
+        const onChange = jest.fn();
+        const wrapper = setup.setProps({ onChange, characterLimit });
+        wrapper.find("textarea").simulate("change", { target: { value: "changed" } });
+
+        expect(onChange.mock.calls[0][1]).toEqual({ characterCount: 7, characterLimit, isLimitExceeded });
+    });
+
     it("should call onFocus, onBlur and onKeyDown", () => {
         const onFocus = jest.fn();
         const onBlur = jest.fn();
@@ -194,7 +207,15 @@ describe("TextArea ", () => {
         const wrapper = setup.setProps({ characterLimit: 100, value: "test" });
 
         expect(wrapper.find(".textArea__characterLimit").hostNodes().text()).toEqual("4/100");
-        expect(wrapper.find("textarea").prop("maxLength")).toEqual(100);
+    });
+
+    it("should allow a value longer than characterLimit", () => {
+        const wrapper = setup.setProps({ characterLimit: 3 });
+        wrapper.find("textarea").simulate("change", { target: { value: "test" } });
+
+        expect(wrapper.find("textarea").prop("value")).toEqual("test");
+        expect(wrapper.find("textarea").prop("maxLength")).toBeUndefined();
+        expect(wrapper.find(".textArea__characterLimit").hostNodes().text()).toEqual("4/3");
     });
 
     it("should have the disabled modifier on the character counter when disabled", () => {

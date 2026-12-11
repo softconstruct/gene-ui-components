@@ -92,7 +92,7 @@ interface ITextAreaProps {
      */
     status?: "rest" | "warning" | "error";
     /**
-     * Maximum number of characters. Shows a `current/limit` counter under the field and prevents typing past the limit.
+     * Maximum number of characters. Shows a `current/limit` counter under the field. Typing past the limit is not blocked.
      */
     characterLimit?: number;
     /**
@@ -116,8 +116,13 @@ interface ITextAreaProps {
     /**
      * Callback triggered when the value changes.
      * event - React change event with textarea details
+     * limitDetails - `characterCount` is the length of the new value, `characterLimit` is the value of the `characterLimit` prop,
+     * `isLimitExceeded` is `true` when the new value is longer than the limit
      */
-    onChange?: (event: ChangeEvent<HTMLTextAreaElement>) => void;
+    onChange?: (
+        event: ChangeEvent<HTMLTextAreaElement>,
+        limitDetails: { characterCount: number; characterLimit?: number; isLimitExceeded: boolean }
+    ) => void;
     /**
      * Callback triggered when the textarea receives focus.
      * event - React focus event
@@ -167,7 +172,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
             copyable,
             copyTooltipText,
             copiedTooltipText,
-            resize = "vertical",
+            resize = "all",
             onChange,
             onFocus,
             onBlur,
@@ -188,9 +193,16 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
         const inputConditionalProps = { autoFocus };
 
         const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
-            if (!isControlled) setInternalValue(event.target.value);
+            const { value: nextValue } = event.target;
+            const characterCount = nextValue.length;
 
-            onChange?.(event);
+            if (!isControlled) setInternalValue(nextValue);
+
+            onChange?.(event, {
+                characterCount,
+                characterLimit,
+                isLimitExceeded: !!characterLimit && characterCount > characterLimit
+            });
         };
 
         const handleResizeStart = (event: PointerEvent<HTMLSpanElement>) => {
@@ -268,7 +280,6 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
                                 required={required}
                                 disabled={disabled}
                                 readOnly={readOnly}
-                                maxLength={characterLimit}
                                 onChange={handleChange}
                                 onFocus={onFocus}
                                 onBlur={onBlur}
