@@ -33,6 +33,7 @@
         flex: 1 1 auto;
         min-width: 0;
         height: 100%;
+        padding: 0;
         border: none;
         background-color: transparent;
         color: var(--guit-sem-color-foreground-neutral-2);
@@ -44,52 +45,91 @@
         }
     }
 
+    &__icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        color: var(--guit-sem-color-foreground-neutral-1);
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+    }
+
     &_size {
         &_large,
         &_medium {
             #{ $this }__field {
+                gap: var(--guit-ref-spacing-xsmall);
                 font-family: var(--guit-sem-font-body-medium-default-medium-font-family);
                 font-size: var(--guit-sem-font-body-medium-default-medium-font-size);
                 font-weight: var(--guit-sem-font-body-medium-default-medium-font-weight);
                 line-height: var(--guit-sem-font-body-medium-default-medium-line-height);
+            }
+
+            #{ $this }__actions {
+                gap: var(--guit-ref-spacing-4xsmall);
             }
         }
 
         &_large {
             #{ $this }__field {
                 height: var(--guit-sem-dimension-height-large);
+                padding-inline: var(--guit-ref-spacing-large);
                 border-radius: var(--guit-ref-radius-2xsmall);
-            }
 
-            #{ $this }__input {
-                padding: var(--guit-ref-spacing-small) var(--guit-ref-spacing-large);
+                &_iconBefore {
+                    padding-inline-start: var(--guit-ref-spacing-medium);
+                }
+
+                &_iconAfter {
+                    padding-inline-end: var(--guit-ref-spacing-medium);
+                }
             }
         }
 
         &_medium {
             #{ $this }__field {
                 height: var(--guit-sem-dimension-height-medium);
+                padding-inline: var(--guit-ref-spacing-medium);
                 border-radius: var(--guit-ref-radius-3xsmall);
-            }
 
-            #{ $this }__input {
-                padding: var(--guit-ref-spacing-2xsmall) var(--guit-ref-spacing-medium);
+                &_iconBefore {
+                    padding-inline-start: var(--guit-ref-spacing-xsmall);
+                }
+
+                &_iconAfter {
+                    padding-inline-end: var(--guit-ref-spacing-xsmall);
+                }
             }
         }
 
         &_small {
             #{ $this }__field {
+                gap: var(--guit-ref-spacing-2xsmall);
                 height: var(--guit-sem-dimension-height-small);
+                padding-inline: var(--guit-ref-spacing-medium);
                 border-radius: var(--guit-ref-radius-3xsmall);
                 font-family: var(--guit-sem-font-caption-large-medium-font-family);
                 font-size: var(--guit-sem-font-caption-large-medium-font-size);
                 font-weight: var(--guit-sem-font-caption-large-medium-font-weight);
                 line-height: var(--guit-sem-font-caption-large-medium-line-height);
                 letter-spacing: var(--guit-sem-font-caption-large-medium-letter-spacing);
+
+                &_iconBefore {
+                    padding-inline-start: var(--guit-ref-spacing-xsmall);
+                }
+
+                &_iconAfter {
+                    padding-inline-end: var(--guit-ref-spacing-xsmall);
+                }
             }
 
-            #{ $this }__input {
-                padding: var(--guit-ref-spacing-3xsmall) var(--guit-ref-spacing-medium);
+            #{ $this }__actions {
+                gap: var(--guit-ref-spacing-3xsmall);
             }
         }
     }
@@ -114,12 +154,13 @@
             user-select: none;
         }
 
+        #{ $this }__icon,
         #{ $this }__input {
             color: var(--guit-sem-color-foreground-disabled);
+        }
 
-            &::placeholder {
-                color: var(--guit-sem-color-foreground-disabled);
-            }
+        #{ $this }__input::placeholder {
+            color: var(--guit-sem-color-foreground-disabled);
         }
     }
 }

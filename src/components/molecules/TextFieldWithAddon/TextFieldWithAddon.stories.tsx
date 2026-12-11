@@ -1,5 +1,7 @@
 import { Meta, StoryObj } from "@storybook/react";
 
+import { CurrencyGlobal, Info } from "@geneui/icons";
+
 // Helpers
 import { args, propCategory } from "../../../../stories/assets/storybook.globals";
 // Components
@@ -20,7 +22,17 @@ const meta: Meta<ITextFieldWithAddonProps> = {
         placeholder: args({ control: "text", ...propCategory.content }),
         disabled: args({ control: "boolean", ...propCategory.states }),
         readOnly: args({ control: "boolean", ...propCategory.states }),
-        "aria-label": args({ control: "text", ...propCategory.others })
+        "aria-label": args({ control: "text", ...propCategory.others }),
+        value: args({ control: "text", ...propCategory.content }),
+        defaultValue: args({ control: "text", ...propCategory.content }),
+        clearable: args({ control: "boolean", ...propCategory.functionality }),
+        IconBefore: args({ control: "false", ...propCategory.appearance }),
+        IconAfter: args({ control: "false", ...propCategory.appearance }),
+        onChange: args({ control: "false", ...propCategory.action }),
+        onFocus: args({ control: "false", ...propCategory.action }),
+        onBlur: args({ control: "false", ...propCategory.action }),
+        onKeyDown: args({ control: "false", ...propCategory.action }),
+        onClear: args({ control: "false", ...propCategory.action })
     },
     args: {
         size: "medium",
@@ -36,3 +48,12 @@ export default meta;
 type Story = StoryObj<ITextFieldWithAddonProps>;
 
 export const Default: Story = {};
+
+export const WithIcons: Story = {
+    args: {
+        IconBefore: Info,
+        IconAfter: CurrencyGlobal,
+        clearable: true,
+        defaultValue: "Value"
+    }
+};
