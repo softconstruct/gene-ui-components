@@ -45,7 +45,7 @@ describe("Label ", () => {
 
     it("renders disabled prop correctly", () => {
         const wrapper = setup.setProps({ disabled: true });
-        expect(wrapper.find(".label__text").hasClass("label__text_disabled")).toBeTruthy();
+        expect(wrapper.find(".label__text").hostNodes().hasClass("label__text_disabled")).toBeTruthy();
     });
 
     it("renders readOnly prop correctly", () => {

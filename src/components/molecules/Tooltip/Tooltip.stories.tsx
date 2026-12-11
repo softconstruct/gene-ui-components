@@ -3,9 +3,10 @@ import { Meta, StoryObj } from "@storybook/react";
 
 import { Info } from "@geneui/icons";
 
-import { args, propCategory } from "../../../../stories/assets/storybook.globals";
-import HelperText from "../../atoms/HelperText";
 // Components
+import Button from "@components/atoms/Button";
+
+import { args, propCategory } from "../../../../stories/assets/storybook.globals";
 import TooltipComponent, { ITooltipProps } from "./index";
 
 const meta: Meta<ITooltipProps> = {
@@ -42,7 +43,7 @@ export const WithIcons: Story = {
         return (
             <div style={{ height: "200px", padding: "200px 300px" }}>
                 <TooltipComponent {...props}>
-                    <HelperText text="hover for tooltip" status="warning" />
+                    <Button appearance="secondary">Hover for tooltip</Button>
                 </TooltipComponent>
             </div>
         );
