@@ -1,6 +1,8 @@
 import React from "react";
 import { mount, ReactWrapper } from "enzyme";
 
+import { CheckMark, ChevronRight, Receipt } from "@geneui/icons";
+
 // Components
 import Loader from "@components/atoms/Loader";
 import Popover from "@components/atoms/Popover/Popover";
@@ -71,6 +73,42 @@ describe("Menu ", () => {
 
         expect(wrapper.find(".menu__item .customContent").exists()).toBeTruthy();
         expect(wrapper.find(".menu__item .ellipsis-text").exists()).toBeFalsy();
+        wrapper.unmount();
+    });
+
+    it("renders icons of an item with render prop", () => {
+        const wrapper = mount(
+            <Menu setPropsForPopover={() => {}} open>
+                <MenuItem
+                    id="link"
+                    IconBefore={Receipt}
+                    IconAfter={ChevronRight}
+                    render={({ id, title }) => <a href={`/${id}`}>{title}</a>}
+                >
+                    Link
+                </MenuItem>
+            </Menu>,
+            { wrappingComponent: GeneUIProvider }
+        );
+
+        const link = wrapper.find("a.menu__item");
+        expect(link.find(".menu__cell").find(Receipt).exists()).toBeTruthy();
+        expect(link.find(ChevronRight).exists()).toBeTruthy();
+        expect(link.find(".menu__cell .ellipsis-text").text()).toBe("Link");
+        wrapper.unmount();
+    });
+
+    it("renders the selected check mark of an item with render prop", () => {
+        const wrapper = mount(
+            <Menu setPropsForPopover={() => {}} open>
+                <MenuItem id="link" selected render={({ id, title }) => <a href={`/${id}`}>{title}</a>}>
+                    Link
+                </MenuItem>
+            </Menu>,
+            { wrappingComponent: GeneUIProvider }
+        );
+
+        expect(wrapper.find("a.menu__item").find(CheckMark).exists()).toBeTruthy();
         wrapper.unmount();
     });
 

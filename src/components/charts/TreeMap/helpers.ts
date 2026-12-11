@@ -10,7 +10,8 @@ import {
     CLICKABLE_CLASS,
     HOVER_BRIGHTNESS,
     LABEL_LINE_HEIGHT,
-    SUB_CHANNEL_TINT
+    SUB_CHANNEL_TINT,
+    SUB_CHANNELS_LAYOUT
 } from "./constants";
 // Types
 import {
@@ -35,24 +36,17 @@ export const getValue = (item: ITreeMapSeries): number => {
 const getShade = (color: string, level: number) =>
     level ? String(Highcharts.color(color).tweenTo(Highcharts.color("#ffffff"), level * SUB_CHANNEL_TINT)) : color;
 
-export const resolveNode = (
-    item: ITreeMapSeries,
-    probe: HTMLElement | null,
-    baseColor: string,
-    level = 0
-): ITreeMapNode => ({
+export const resolveNode = (item: ITreeMapSeries, baseColor: string, level = 0): ITreeMapNode => ({
     name: item.name,
     value: getValue(item),
     color: getShade(baseColor, level),
     children: (item.subChannels ?? [])
         .filter((subChannel) => getValue(subChannel) > 0)
-        .map((subChannel) => {
-            const ownColor = subChannel.color && (resolveChartSeriesColor(probe, subChannel.color) || subChannel.color);
-
-            return ownColor
-                ? resolveNode(subChannel, probe, ownColor)
-                : resolveNode(subChannel, probe, baseColor, level + 1);
-        })
+        .map((subChannel) =>
+            subChannel.color
+                ? resolveNode(subChannel, resolveChartSeriesColor(subChannel.color))
+                : resolveNode(subChannel, baseColor, level + 1)
+        )
 });
 
 const getNode = (nodes: ITreeMapNode[], path: number[]) =>
@@ -225,3 +219,37 @@ export function renderChannelBackgrounds(this: Highcharts.Chart) {
         point.dataLabel?.css({ width: Math.max(width - 2 * CHANNEL_HEADER_OFFSET.x, 0) });
     });
 }
+
+interface ITreeMapHighcharts {
+    version?: string;
+    seriesTypes?: { treemap?: { prototype: Record<string, unknown> } };
+}
+
+let isSubChannelsLayoutRegistered = false;
+
+/**
+ * Registers the custom sub-channels layout on the Highcharts treemap series.
+ * Runs on the first TreeMap render instead of at module load, so importing the package
+ * never touches Highcharts unless a TreeMap is actually rendered.
+ * `highcharts/modules/treemap` self-registers only on Highcharts 12+; on older versions
+ * `seriesTypes.treemap` is missing and we fail with an actionable message.
+ */
+export const registerSubChannelsLayout = () => {
+    // Highcharts is a factory function, not an object, when it is imported without a `window` (SSR).
+    if (isSubChannelsLayoutRegistered || typeof window === "undefined" || typeof Highcharts !== "object") {
+        return;
+    }
+
+    const { seriesTypes, version } = Highcharts as unknown as ITreeMapHighcharts;
+    const treemapSeries = seriesTypes?.treemap;
+
+    if (!treemapSeries) {
+        throw new Error(
+            `[@geneui/components] TreeMap requires highcharts >= 12 (found ${version ?? "unknown"}). ` +
+                "Install the highcharts version listed in the @geneui/components peerDependencies."
+        );
+    }
+
+    treemapSeries.prototype[SUB_CHANNELS_LAYOUT] = subChannelsLayout;
+    isSubChannelsLayoutRegistered = true;
+};
