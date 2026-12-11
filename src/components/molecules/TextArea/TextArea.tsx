@@ -296,7 +296,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
                                 value={inputValue}
                                 size={copySizeMap[size]}
                                 appearance="secondary"
-                                disabled={disabled || readOnly}
+                                disabled={disabled}
                                 copyTooltipText={copyTooltipText}
                                 copiedTooltipText={copiedTooltipText}
                             />

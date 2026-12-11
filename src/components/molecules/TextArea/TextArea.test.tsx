@@ -258,10 +258,16 @@ describe("TextArea ", () => {
         expect(wrapper.find(".textArea__actions").hasClass(`textArea__actions_size_${size}`)).toBeTruthy();
     });
 
-    it.each<keyof ITextAreaProps>(["disabled", "readOnly"])("should disable Copy when %s", (prop) => {
-        const wrapper = setup.setProps({ copyable: true, [prop]: true });
+    it("should disable Copy when disabled", () => {
+        const wrapper = setup.setProps({ copyable: true, disabled: true });
 
         expect(wrapper.find(Copy).prop("disabled")).toBeTruthy();
+    });
+
+    it("should not disable Copy when readOnly", () => {
+        const wrapper = setup.setProps({ copyable: true, readOnly: true });
+
+        expect(wrapper.find(Copy).prop("disabled")).toBeFalsy();
     });
 
     it("should have vertical resize by default", () => {
