@@ -20,7 +20,7 @@ import Scrollbar from '../Scrollbar';
 // Styles
 import './index.scss';
 
-const isRtl = () => document.documentElement.dir === 'rtl';
+const isRtl = () => document?.documentElement?.dir === 'rtl';
 
 class DirectionAwarePopover extends ReactPopover {
     getLocationForPosition(position, targetRect, popoverRect) {
