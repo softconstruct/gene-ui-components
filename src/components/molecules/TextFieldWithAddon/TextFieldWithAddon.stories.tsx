@@ -22,6 +22,14 @@ const protocolOptions: IDropdownOption[] = [
     { id: 2, label: "http://", value: "http" }
 ];
 
+const columnOptions: IDropdownOption[] = [
+    { id: 1, label: "Name", value: "name" },
+    { id: 2, label: "Email", value: "email" },
+    { id: 3, label: "Country", value: "country" },
+    { id: 4, label: "Status", value: "status" },
+    { id: 5, label: "Created", value: "created" }
+];
+
 const meta: Meta<ITextFieldWithAddonProps> = {
     title: "Molecules/TextFieldWithAddon",
     component: TextFieldWithAddon,
@@ -76,7 +84,9 @@ const WithIconsStory = (renderProps: ITextFieldWithAddonProps) => {
                 position: "before",
                 options: protocolOptions,
                 value: protocol,
-                onChange: (option) => setProtocol(option?.value ?? null)
+                onChange: (option) => {
+                    if (!Array.isArray(option)) setProtocol(option?.value ?? null);
+                }
             }}
         />
     );
@@ -92,4 +102,19 @@ export const WithIcons: Story = {
         clearable: true
     },
     render: (renderProps) => <WithIconsStory {...renderProps} />
+};
+
+export const MultiSelect: Story = {
+    args: {
+        label: "Search",
+        placeholder: "Search in columns",
+        addonConfig: {
+            variant: "multi",
+            options: columnOptions,
+            defaultValues: ["name", "email", "country"],
+            placeholder: "Columns",
+            selectAllLabel: "Select all",
+            clearLabel: "Clear"
+        }
+    }
 };

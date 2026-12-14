@@ -30,21 +30,43 @@ interface ITextFieldAddonConfig {
      */
     options: IDropdownOption[];
     /**
-     * `value` of the selected option; the addon shows that option's `label` (controlled).
+     * Selection mode of the addon dropdown.<br>
+     * Possible values: `single | multi`
+     * @default "single"
+     */
+    variant?: "single" | "multi";
+    /**
+     * `value` of the selected option; the addon shows that option's `label` (controlled, `single` variant).
      */
     value?: string | null;
     /**
-     * `value` of the option selected initially; the addon shows that option's `label` (uncontrolled).
+     * `value` of the option selected initially; the addon shows that option's `label` (uncontrolled, `single` variant).
      */
     defaultValue?: string | null;
+    /**
+     * `value`s of the selected options (controlled, `multi` variant).
+     */
+    values?: string[];
+    /**
+     * `value`s of the options selected initially (uncontrolled, `multi` variant).
+     */
+    defaultValues?: string[];
     /**
      * Text shown in the addon when no option is selected.
      */
     placeholder?: string;
     /**
-     * Called with the option selected in the addon.
+     * Label of the select-all checkbox in the menu (`multi` variant).
      */
-    onChange?: (option: IDropdownOption | null) => void;
+    selectAllLabel?: string;
+    /**
+     * Label of the clear button in the menu (`multi` variant).
+     */
+    clearLabel?: string;
+    /**
+     * Called with the selected option (`single` variant), the selected options (`multi` variant), or `null`.
+     */
+    onChange?: (value: IDropdownOption | IDropdownOption[] | null) => void;
 }
 
 interface ITextFieldWithAddonProps {
@@ -199,9 +221,14 @@ const TextFieldWithAddon: FC<ITextFieldWithAddonProps> = ({
             position={addonPosition}
             size={size}
             options={addonConfig.options}
+            variant={addonConfig.variant}
             value={addonConfig.value}
             defaultValue={addonConfig.defaultValue}
+            values={addonConfig.values}
+            defaultValues={addonConfig.defaultValues}
             placeholder={addonConfig.placeholder}
+            selectAllLabel={addonConfig.selectAllLabel}
+            clearLabel={addonConfig.clearLabel}
             onChange={addonConfig.onChange}
             disabled={disabled}
             readOnly={readOnly}

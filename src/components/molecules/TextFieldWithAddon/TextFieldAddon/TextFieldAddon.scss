@@ -49,6 +49,12 @@
         }
     }
 
+    &__suffix {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        color: var(--guit-sem-color-foreground-neutral-1);
+    }
+
     &__icon {
         display: flex;
         align-items: center;
@@ -115,7 +121,8 @@
         color: var(--guit-sem-color-foreground-disabled);
         pointer-events: none;
 
-        #{ $this }__input::placeholder {
+        #{ $this }__input::placeholder,
+        #{ $this }__suffix {
             color: var(--guit-sem-color-foreground-disabled);
         }
     }
