@@ -135,13 +135,18 @@ const PartnersPopover: FC<IPartnersPopoverProps> = ({
         >
             <PopoverBody withPadding={false} withScrollbar={false}>
                 <div className="partnersPopover">
-                    <div className="partnersPopover__header">
+                    <div
+                        className={classNames("partnersPopover__header", {
+                            partnersPopover__header_loading: loading
+                        })}
+                    >
                         <TextField
                             value={searchValue}
                             onChange={(event) => setSearchValue(event.target.value)}
                             onClear={() => setSearchValue("")}
                             onKeyDown={searchKeyDown}
                             clearable
+                            disabled={loading}
                             inputMode="search"
                             placeholder={searchPlaceholder}
                             IconBefore={Magnifier}

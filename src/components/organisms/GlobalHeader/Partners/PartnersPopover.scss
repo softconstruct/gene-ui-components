@@ -19,6 +19,10 @@
         padding-inline: var(--guit-ref-spacing-large);
         border-block-end: var(--guit-sem-border-default-width) var(--guit-sem-border-default-style)
             var(--guit-sem-color-border-neutral-2);
+
+        &_loading {
+            user-select: none;
+        }
     }
 
     &__titles {

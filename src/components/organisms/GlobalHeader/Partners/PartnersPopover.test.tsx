@@ -99,7 +99,7 @@ describe("PartnersPopover ", () => {
 
         expect(getItems()).toHaveLength(0);
         expect(setup.find(Loader).prop("text")).toBe("Loading");
-        expect(setup.find("input").exists()).toBeTruthy();
+        expect(setup.find("input").prop("disabled")).toBeTruthy();
     });
 
     it("should call onPartnerSelect with the clicked partner", () => {
