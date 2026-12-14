@@ -287,6 +287,23 @@ describe("Filter", () => {
         expect(setup.find(".popover").exists()).toBeTruthy();
     });
 
+    it("should not submit a consumer form the Filter is placed in when the save form is submitted", () => {
+        const onSave = jest.fn();
+        const onSubmit = jest.fn();
+        const renderInForm = (popoverOpen: boolean) => (
+            <form onSubmit={onSubmit}>
+                <Filter open {...texts} saveConfig={saveConfig({ onSave, popoverOpen })} />
+            </form>
+        );
+        const wrapper = mount(renderInForm(false), { wrappingComponent: GeneUIProvider });
+        // The portal target exists only after the provider's first render
+        wrapper.setProps({ children: renderInForm(true).props.children }).update();
+        wrapper.find("form.filter__saveForm").simulate("submit");
+        expect(onSave).toHaveBeenCalledTimes(1);
+        expect(onSubmit).not.toHaveBeenCalled();
+        wrapper.unmount();
+    });
+
     it("should render saveConfig popoverSaveLoading correctly", () => {
         openSave();
         typeName("My filter");

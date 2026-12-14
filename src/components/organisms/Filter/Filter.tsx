@@ -159,7 +159,10 @@ interface IFilterProps {
     /**
      * Callback fired when the Apply button is clicked, or when Enter is pressed in a single-line field of the panel
      * (unless `applyDisabled`). A field that gives Enter its own meaning keeps it by calling `event.preventDefault()`;
-     * a field inside the consumer's own `<form>` submits that form instead.
+     * a field inside the consumer's own `<form>` submits that form instead.<br>
+     * On Enter the field keeps the focus, so its value is applied as reported by its last `onChange`: a field that
+     * corrects its value only when it loses the focus (`NumberField` clamping to `min`/`max`, `TimePicker` completing a
+     * partly typed time) is applied uncorrected, as a browser submits a form on Enter. Validate the values in `onApply`.
      */
     onApply?: () => void;
     /**
@@ -272,6 +275,8 @@ const Filter: FC<IFilterProps> = ({
                         className="filter__saveForm"
                         onSubmit={(event: FormEvent<HTMLFormElement>) => {
                             event.preventDefault();
+                            // React bubbles the submit out of the popover portal into a `<form>` the Filter sits in
+                            event.stopPropagation();
                             if (!popoverSaveLoading) onSave(saveName);
                         }}
                     >
