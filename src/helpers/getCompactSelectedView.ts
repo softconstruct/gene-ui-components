@@ -1,4 +1,6 @@
-import { FALLBACK_VISIBLE_ITEMS, MEASURE_SAFETY_OFFSET, TEXT_MEASURE_FALLBACK_CHAR_WIDTH_PX } from "./constants";
+const MEASURE_SAFETY_OFFSET = 24;
+const TEXT_MEASURE_FALLBACK_CHAR_WIDTH_PX = 8;
+const FALLBACK_VISIBLE_ITEMS = 2;
 
 export interface ICompactSelectedView {
     visibleText: string;
@@ -34,6 +36,17 @@ const getFallbackCompactText = (selectedLabels: string[]): ICompactSelectedView 
     return { visibleText, suffixText: `+${remainingCount}...` };
 };
 
+/**
+ * Fits selected labels into the given width: the labels that fit, and a `+N...` suffix for the rest.
+ * Without a measured width or input, shows the first two labels.
+ * @param selectedLabels - Labels of the selected options, in order
+ * @param triggerInputWidth - Width (px) of the input the text is shown in
+ * @param inputNode - Input whose font is used to measure the text
+ * @returns The visible labels and the suffix for the hidden ones
+ * @example
+ * getCompactSelectedView(["Name"], 120, node)                   // { visibleText: "Name", suffixText: "" }
+ * getCompactSelectedView(["Name", "Email", "Phone"], 120, node) // { visibleText: "Name, Email", suffixText: "+1..." }
+ */
 export const getCompactSelectedView = (
     selectedLabels: string[],
     triggerInputWidth: number,
@@ -65,3 +78,5 @@ export const getCompactSelectedView = (
     // The input text will truncate if needed.
     return { visibleText: selectedLabels[0], suffixText: `+${selectedLabels.length - 1}...` };
 };
+
+export default getCompactSelectedView;
