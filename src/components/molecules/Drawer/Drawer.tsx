@@ -87,10 +87,12 @@ interface IDrawerProps {
      * An array of action button objects to display in the drawer's footer.
      * The rendered buttons are automatically wrapped in a `ButtonGroup` component to ensure proper spacing and alignment.
      * Each object conforms to the `IButtonProps` interface, allowing full customization of each button.
+     * The footer is outside the drawer's content, so an action submits a form placed in the content only through
+     * `type: 'submit'` and the form's `id` in `form`. Enter in a field of that form then clicks the action too.
      * @example
      * actions={[
      * { children: 'Cancel', appearance: 'secondary', onClick: handleCancel },
-     * { children: 'Submit', appearance: 'primary', onClick: handleSubmit }
+     * { children: 'Submit', appearance: 'primary', type: 'submit', form: 'user-form' }
      * ]}
      */
     actions?: IButtonProps[];
