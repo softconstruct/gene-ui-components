@@ -48,7 +48,7 @@ describe("SegmentedControl ", () => {
         const wrapper = setup.setProps({
             label
         });
-        expect(wrapper.find(Label).find(".label__text").text()).toBe(label);
+        expect(wrapper.find(Label).find(".label__text").hostNodes().text()).toBe(label);
     });
 
     it("renders infoText prop correctly", () => {

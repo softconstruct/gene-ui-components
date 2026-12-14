@@ -191,6 +191,28 @@ describe("Table Component", () => {
         expect(actionButtons.length).toBe(INITIAL_PAGE_SIZE * rowActions.length);
     });
 
+    it("shows the row action title in a tooltip on hover", async () => {
+        const rowActions = [{ Icon: TestIcon, title: "Edit", onClick: jest.fn(() => undefined) }];
+
+        await act(async () => {
+            setup.setProps({ rowActions });
+        });
+        setup.update();
+
+        expect(setup.find(".tooltip").exists()).toBeFalsy();
+
+        await act(async () => {
+            setup
+                .find(".tableRow__actionsWrapper button")
+                .first()
+                .getDOMNode()
+                .dispatchEvent(new MouseEvent("mouseenter"));
+        });
+        setup.update();
+
+        expect(setup.find(".tooltip__text").text()).toBe("Edit");
+    });
+
     it("calls row action onClick with current row data", async () => {
         const onEdit = jest.fn((row: MockDataType, event: MouseEvent) => ({ row, event }));
         const rowActions = [{ Icon: TestIcon, title: "Edit", onClick: onEdit }];
@@ -1912,7 +1934,10 @@ describe("Table Component - Column types", () => {
     };
 
     const cellTexts = (wrapper: TypedTableWrapper) =>
-        wrapper.find(".tableBodyCell__text").map((cellText) => cellText.text());
+        wrapper
+            .find(".tableBodyCell__text")
+            .hostNodes()
+            .map((cellText) => cellText.text());
 
     it("renders a text column as text and edits it with a text field", async () => {
         const columns: DataTableColumn<MockDataType>[] = [
@@ -2213,6 +2238,30 @@ describe("Table Component - Copyable cells", () => {
         expect(copyControls(setup).length).toBe(0);
 
         setup.unmount();
+    });
+
+    it("shows the copy tooltip on hover and the copied tooltip after a click", async () => {
+        const { clipboard } = navigator;
+        const writeText = jest.fn(() => Promise.resolve());
+        Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+
+        const setup = await mountTable([{ accessorKey: "Id", header: "Id", copyable: true }]);
+
+        await act(async () => {
+            copyControls(setup).first().getDOMNode().dispatchEvent(new MouseEvent("mouseenter"));
+        });
+        setup.update();
+        expect(setup.find(".tooltip__text").text()).toBe("Copy");
+
+        await act(async () => {
+            copyControls(setup).first().simulate("click");
+        });
+        setup.update();
+        expect(writeText).toHaveBeenCalledWith(String(copyData[0].Id));
+        expect(setup.find(".tooltip__text").text()).toBe("Copied!");
+
+        setup.unmount();
+        Object.defineProperty(navigator, "clipboard", { value: clipboard, configurable: true });
     });
 });
 

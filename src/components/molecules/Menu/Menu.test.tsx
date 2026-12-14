@@ -60,7 +60,7 @@ describe("Menu ", () => {
     });
 
     it("should render the item title as truncatable text", () => {
-        expect(setup.find(".menu__item .ellipsis-text").text()).toBe("test");
+        expect(setup.find(".menu__item .ellipsis-text").hostNodes().text()).toBe("test");
     });
 
     it("should not wrap ComponentRender content as text", () => {
@@ -94,7 +94,7 @@ describe("Menu ", () => {
         const link = wrapper.find("a.menu__item");
         expect(link.find(".menu__cell").find(Receipt).exists()).toBeTruthy();
         expect(link.find(ChevronRight).exists()).toBeTruthy();
-        expect(link.find(".menu__cell .ellipsis-text").text()).toBe("Link");
+        expect(link.find(".menu__cell .ellipsis-text").hostNodes().text()).toBe("Link");
         wrapper.unmount();
     });
 
