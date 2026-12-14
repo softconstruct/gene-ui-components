@@ -66,6 +66,22 @@ type Story = StoryObj<ITextFieldWithAddonProps>;
 
 export const Default: Story = {};
 
+const WithIconsStory = (renderProps: ITextFieldWithAddonProps) => {
+    const [protocol, setProtocol] = useState<string | null>("https");
+
+    return (
+        <TextFieldWithAddon
+            {...renderProps}
+            addonConfig={{
+                position: "before",
+                options: protocolOptions,
+                value: protocol,
+                onChange: (option) => setProtocol(option?.value ?? null)
+            }}
+        />
+    );
+};
+
 export const WithIcons: Story = {
     args: {
         label: "Website",
@@ -73,26 +89,7 @@ export const WithIcons: Story = {
         defaultValue: "example.com",
         IconBefore: Globe,
         IconAfter: Info,
-        clearable: true,
-        addonConfig: { position: "before", options: protocolOptions, defaultValue: "https" }
-    }
-};
-
-const ControlledAddonStory = (renderProps: ITextFieldWithAddonProps) => {
-    const [currency, setCurrency] = useState<string | null>("eur");
-
-    return (
-        <TextFieldWithAddon
-            {...renderProps}
-            addonConfig={{
-                options: currencyOptions,
-                value: currency,
-                onChange: (option) => setCurrency(option?.value ?? null)
-            }}
-        />
-    );
-};
-
-export const ControlledAddon: Story = {
-    render: (renderProps) => <ControlledAddonStory {...renderProps} />
+        clearable: true
+    },
+    render: (renderProps) => <WithIconsStory {...renderProps} />
 };

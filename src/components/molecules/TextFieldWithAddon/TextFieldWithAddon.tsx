@@ -186,6 +186,7 @@ const TextFieldWithAddon: FC<ITextFieldWithAddonProps> = ({
 
     const isControlled = value !== undefined;
     const [internalValue, setInternalValue] = useState(() => normalizeInputValue(defaultValue));
+    const [controlElement, setControlElement] = useState<HTMLDivElement | null>(null);
     const inputValue = isControlled ? normalizeInputValue(value) : internalValue;
 
     const isClearVisible = clearable && inputValue.length > 0 && !disabled && !readOnly;
@@ -203,6 +204,7 @@ const TextFieldWithAddon: FC<ITextFieldWithAddonProps> = ({
             defaultValue={addonConfig.defaultValue}
             placeholder={addonConfig.placeholder}
             onChange={addonConfig.onChange}
+            anchorElement={controlElement}
             disabled={disabled}
             readOnly={readOnly}
         />
@@ -244,7 +246,12 @@ const TextFieldWithAddon: FC<ITextFieldWithAddonProps> = ({
                     size={labelSizeMap[size]}
                 />
             )}
-            <div className="textFieldWithAddon__control">
+            <div
+                ref={setControlElement}
+                className={classNames("textFieldWithAddon__control", {
+                    textFieldWithAddon__control_withAddon: hasAddon
+                })}
+            >
                 {addonPosition === "before" && addon}
                 <div
                     className={classNames("textFieldWithAddon__field", {
