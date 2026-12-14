@@ -113,11 +113,11 @@ interface ITextAreaProps {
      */
     copiedTooltipText?: string;
     /**
-     * Direction in which the user can resize the field by dragging the handle in its corner.<br>
-     * Possible values: `none | horizontal | vertical | all`
+     * Whether the user can resize the field by dragging the handle in its corner.<br>
+     * Possible values: `none | all`
      * @default "all"
      */
-    resize?: "none" | "horizontal" | "vertical" | "all";
+    resize?: "none" | "all";
     /**
      * Callback triggered when the value changes.
      * event - React change event with textarea details
@@ -236,11 +236,10 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
             const deltaX = (event.clientX - start.x) * (start.isRtl ? -1 : 1);
             const deltaY = event.clientY - start.y;
 
-            setDimensions((prev) => ({
-                ...prev,
-                ...(resize !== "vertical" && { width: Math.max(start.width + deltaX, 0) }),
-                ...(resize !== "horizontal" && { height: Math.max(start.height + deltaY, 0) })
-            }));
+            setDimensions({
+                width: Math.max(start.width + deltaX, 0),
+                height: Math.max(start.height + deltaY, 0)
+            });
         };
 
         const handleResizeEnd = () => {
@@ -310,7 +309,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
                     )}
                     {resize !== "none" && (
                         <span
-                            className={`textArea__resizeHandle textArea__resizeHandle_direction_${resize}`}
+                            className="textArea__resizeHandle"
                             aria-hidden="true"
                             onPointerDown={handleResizeStart}
                             onPointerMove={handleResizeMove}

@@ -8,6 +8,7 @@
     gap: var(--guit-ref-spacing-3xsmall);
     align-items: flex-start;
     width: 100%;
+    max-width: 100%;
 
     &__wrapper {
         $this: &;
@@ -230,27 +231,11 @@
         mask-repeat: no-repeat;
         touch-action: none;
         user-select: none;
+        cursor: nwse-resize;
 
         [dir="rtl"] & {
             transform: scaleX(-1);
-        }
-
-        &_direction {
-            &_vertical {
-                cursor: ns-resize;
-            }
-
-            &_horizontal {
-                cursor: ew-resize;
-            }
-
-            &_all {
-                cursor: nwse-resize;
-
-                [dir="rtl"] & {
-                    cursor: nesw-resize;
-                }
-            }
+            cursor: nesw-resize;
         }
     }
 
