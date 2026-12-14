@@ -1,15 +1,18 @@
-import React, { FC, KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
+import React, { FC, KeyboardEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import classNames from "classnames";
 
 import { Magnifier } from "@geneui/icons";
 
 // Components
 import Loader from "@components/atoms/Loader";
-import { IPopoverProps, Popover, PopoverBody } from "@components/atoms/Popover";
+import { IPopoverProps, IPopoverRef, Popover, PopoverBody } from "@components/atoms/Popover";
 import Scrollbar from "@components/atoms/Scrollbar";
 import Text from "@components/atoms/Text";
 import Empty from "@components/molecules/Empty";
 import TextField from "@components/molecules/TextField";
+
+// Hooks
+import useWindowSize from "@hooks/useWindowSize";
 
 // Styles
 import "./PartnersPopover.scss";
@@ -84,7 +87,10 @@ const PartnersPopover: FC<IPartnersPopoverProps> = ({
 }) => {
     const [searchValue, setSearchValue] = useState("");
     const [selectedItemTop, setSelectedItemTop] = useState(0);
+    const [maxHeight, setMaxHeight] = useState<number>();
     const listRef = useRef<HTMLDivElement>(null);
+    const popoverRef = useRef<IPopoverRef>(null);
+    const { height: windowHeight } = useWindowSize();
 
     const isRTL = document.dir === "rtl";
 
@@ -97,6 +103,12 @@ const PartnersPopover: FC<IPartnersPopoverProps> = ({
     useEffect(() => {
         if (!open) setSearchValue("");
     }, [open]);
+
+    useLayoutEffect(() => {
+        const trigger = popoverRef.current?.referenceElement.current;
+        if (!open || !trigger || !windowHeight) return;
+        setMaxHeight(windowHeight - trigger.getBoundingClientRect().bottom - 2 * POPOVER_GAP_FROM_TARGET);
+    }, [open, windowHeight]);
 
     const selectedItemRef = useCallback((node: HTMLButtonElement | null) => {
         const firstItem = node?.parentElement?.firstElementChild;
@@ -125,6 +137,7 @@ const PartnersPopover: FC<IPartnersPopoverProps> = ({
 
     return (
         <Popover
+            ref={popoverRef}
             setProps={setProps}
             open={open}
             onClose={onClose}
@@ -134,7 +147,7 @@ const PartnersPopover: FC<IPartnersPopoverProps> = ({
             margin={POPOVER_GAP_FROM_TARGET}
         >
             <PopoverBody withPadding={false} withScrollbar={false}>
-                <div className="partnersPopover">
+                <div className="partnersPopover" style={{ maxHeight }}>
                     <div
                         className={classNames("partnersPopover__header", {
                             partnersPopover__header_loading: loading
