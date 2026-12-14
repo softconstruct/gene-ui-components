@@ -1,4 +1,4 @@
-import React, { FC, KeyboardEvent, useEffect, useRef, useState } from "react";
+import React, { FC, KeyboardEvent, useRef, useState } from "react";
 import classNames from "classnames";
 
 import { CaretDownFilled } from "@geneui/icons";
@@ -53,10 +53,6 @@ interface ITextFieldAddonProps {
      * Called with the selected option.
      */
     onChange?: (option: IDropdownOption | null) => void;
-    /**
-     * Element the menu is positioned against and takes its width from.
-     */
-    anchorElement?: HTMLElement | null;
 }
 
 /**
@@ -71,14 +67,11 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
     placeholder,
     disabled,
     readOnly,
-    onChange,
-    anchorElement
+    onChange
 }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [popoverProps, setPopoverProps] = useState<Record<string, unknown>>({});
     const dropdownPopoverRef = useRef<IDropdownPopoverRef | null>(null);
-    const addonRef = useRef<HTMLDivElement | null>(null);
-    const { ref: setReference, ...triggerProps } = popoverProps;
 
     const { selectedValues, selectedSingleOption, selectOption } = useDropdownSelection({
         variant: "single",
@@ -91,26 +84,6 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
             if (!Array.isArray(selected)) onChange?.(selected);
         }
     });
-
-    useEffect(() => {
-        if (typeof setReference === "function") setReference(anchorElement ?? null);
-    }, [setReference, anchorElement]);
-
-    useEffect(() => {
-        if (!isOpen || !anchorElement) return undefined;
-
-        const closeOnFieldInteraction = (event: Event) => {
-            if (event.target instanceof Node && !addonRef.current?.contains(event.target)) setIsOpen(false);
-        };
-
-        anchorElement.addEventListener("mousedown", closeOnFieldInteraction);
-        anchorElement.addEventListener("focusin", closeOnFieldInteraction);
-
-        return () => {
-            anchorElement.removeEventListener("mousedown", closeOnFieldInteraction);
-            anchorElement.removeEventListener("focusin", closeOnFieldInteraction);
-        };
-    }, [isOpen, anchorElement]);
 
     const selectedLabel = selectedSingleOption?.label ?? "";
     const isInteractive = !disabled && !readOnly;
@@ -143,8 +116,7 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
     return (
         <>
             <div
-                {...triggerProps}
-                ref={addonRef}
+                {...popoverProps}
                 className={classNames(
                     "textFieldAddon",
                     `textFieldAddon_size_${size}`,
@@ -179,7 +151,7 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
                 open={isOpen}
                 setProps={setPopoverProps}
                 onClose={() => setIsOpen(false)}
-                fitReference
+                position={position === "after" ? "bottom-right" : "bottom-left"}
                 disableMobileSpreadsheet
                 size={size}
                 options={options}

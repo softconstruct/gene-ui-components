@@ -139,10 +139,6 @@
         display: flex;
         width: 100%;
 
-        &_withAddon {
-            min-width: calc(var(--guit-sem-dimension-width-5xlarge) + var(--guit-sem-dimension-width-4xlarge));
-        }
-
         #{ $this }__field_addon_before,
         #{ $this }__field_addon_after {
             position: relative;
