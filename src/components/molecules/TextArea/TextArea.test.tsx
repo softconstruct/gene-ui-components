@@ -300,6 +300,10 @@ describe("TextArea ", () => {
         ).toBeTruthy();
     });
 
+    it("should draw the resize handle from the asset", () => {
+        expect(setup.find(".textArea__resizeHandle").prop("style")?.maskImage).toEqual('url("SvgrURL")');
+    });
+
     it("should not render the resize handle when resize is none", () => {
         const wrapper = setup.setProps({ resize: "none" });
 

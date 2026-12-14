@@ -222,8 +222,12 @@
         position: absolute;
         bottom: 0;
         inset-inline-end: 0;
-        display: flex;
+        width: var(--guit-sem-dimension-width-3xsmall);
+        height: var(--guit-sem-dimension-height-3xsmall);
+        background-color: currentcolor;
         color: var(--guit-sem-color-foreground-neutral-1);
+        mask-size: contain;
+        mask-repeat: no-repeat;
         touch-action: none;
         user-select: none;
 
