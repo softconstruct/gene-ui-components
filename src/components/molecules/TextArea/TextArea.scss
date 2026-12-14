@@ -7,14 +7,13 @@
     flex-direction: column;
     gap: var(--guit-ref-spacing-3xsmall);
     align-items: flex-start;
-    min-width: 28rem;
+    width: 100%;
 
     &__wrapper {
         $this: &;
 
         position: relative;
         width: 100%;
-        min-width: 24rem;
         border-width: var(--guit-ref-border-width-thin);
         border-style: var(--guit-ref-border-style-solid);
         border-color: var(--guit-sem-color-border-neutral-2);
@@ -202,6 +201,20 @@
                 top: calc(var(--guit-ref-spacing-xsmall) - var(--guit-ref-border-width-thin));
                 inset-inline-end: calc(var(--guit-ref-spacing-xsmall) - var(--guit-ref-border-width-thin));
             }
+        }
+    }
+
+    @include mixins.media-hover {
+        &__actions {
+            opacity: 0;
+
+            &:has(:focus-visible) {
+                opacity: 1;
+            }
+        }
+
+        &__wrapper:hover &__actions {
+            opacity: 1;
         }
     }
 
