@@ -223,7 +223,6 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
                 setProps={setPopoverProps}
                 onClose={() => setIsOpen(false)}
                 position={position === "after" ? "bottom-right" : "bottom-left"}
-                fitReference
                 disableMobileSpreadsheet
                 size={size}
                 variant={variant}

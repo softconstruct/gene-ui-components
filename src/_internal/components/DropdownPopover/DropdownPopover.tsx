@@ -64,7 +64,7 @@ interface IDropdownPopoverProps {
      */
     position?: IPopoverProps["position"];
     /**
-     * When `true`, the popover width matches the trigger width. Otherwise the popover fits its content.
+     * When `true`, the popover width matches the trigger width. Otherwise, the width follows `size`.
      */
     fitReference?: boolean;
     /**
@@ -337,7 +337,7 @@ const DropdownPopover = forwardRef<IDropdownPopoverRef, IDropdownPopoverProps>(
                 position={position}
                 withArrow={false}
                 fitReference={fitReference}
-                size={fitReference ? undefined : "fitContent"}
+                size={fitReference ? undefined : size}
                 margin={MENU_GAP_FROM_TARGET}
                 disableMobileSpreadsheet={disableMobileSpreadsheet}
             >
