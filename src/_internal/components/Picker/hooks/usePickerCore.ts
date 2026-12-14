@@ -17,7 +17,7 @@ import { ESCAPE_CLOSE_REASON, KEYS } from "../constants";
 // Helpers
 import { toChangeEvent } from "../helpers";
 // Types
-import { PickerPosition } from "../types";
+import { PickerChangeEvent, PickerPosition } from "../types";
 // Hooks
 import useTypedChange from "./useTypedChange";
 
@@ -109,7 +109,7 @@ export interface IUsePickerCoreOptions<F extends string> {
     /**
      * Reports a change of `field` with the values of all fields.
      */
-    onChange?: (event: ChangeEvent<HTMLInputElement>, values: Record<F, string>, field: F) => void;
+    onChange?: (event: PickerChangeEvent, values: Record<F, string>, field: F) => void;
     /**
      * Reports a press of the clear button.
      */
@@ -171,7 +171,7 @@ const usePickerCore = <F extends string>({
         referenceElement: { current: null }
     });
 
-    const typedChange = useTypedChange<{ event: ChangeEvent<HTMLInputElement>; values: Record<F, string>; field: F }>(
+    const typedChange = useTypedChange<{ event: PickerChangeEvent; values: Record<F, string>; field: F }>(
         ({ event, values, field }) => onChange?.(event, values, field)
     );
     const isInteractive = !disabled && !readOnly;

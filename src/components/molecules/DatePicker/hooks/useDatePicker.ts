@@ -27,6 +27,7 @@ import {
     CalendarDate,
     CalendarPresetState,
     DateBounds,
+    DatePickerChangeEvent,
     DatePickerFormat,
     DatePickerPreset,
     DatePickerRangeFields,
@@ -165,7 +166,7 @@ interface IUseSingleDatePickerOptions extends IDatePickerHookOptions {
     value?: string | null;
     defaultValue?: string | null;
     presets?: DatePickerPreset[];
-    onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+    onChange?: (event: DatePickerChangeEvent) => void;
     onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
     onBlur?: (date: string, event: FocusEvent<HTMLElement>) => void;
     onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
@@ -248,11 +249,7 @@ interface IUseRangeDatePickerOptions extends IDatePickerHookOptions {
     value?: { start: string | null; end: string | null };
     defaultValue?: { start: string | null; end: string | null };
     presets?: DatePickerRangePreset[];
-    onChange?: (
-        event: ChangeEvent<HTMLInputElement>,
-        value: DatePickerRangeValue,
-        field: DatePickerRangeFields
-    ) => void;
+    onChange?: (event: DatePickerChangeEvent, value: DatePickerRangeValue, field: DatePickerRangeFields) => void;
     onFocus?: (event: FocusEvent<HTMLInputElement>, field: DatePickerRangeFields) => void;
     onBlur?: (value: DatePickerRangeValue, event: FocusEvent<HTMLElement>, field: DatePickerRangeFields) => void;
     onKeyDown?: (event: KeyboardEvent<HTMLInputElement>, field: DatePickerRangeFields) => void;

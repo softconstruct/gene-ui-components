@@ -26,7 +26,7 @@ import {
     resolveLocalization
 } from "./helpers";
 // Components
-import TimePicker, { IRangeTimePickerProps, ISingleTimePickerProps } from "./index";
+import TimePicker, { IRangeTimePickerProps, ISingleTimePickerProps, TimePickerChangeEvent } from "./index";
 
 jest.useFakeTimers();
 
@@ -73,7 +73,7 @@ const columnButtons = (setup: ReactWrapper, columnIndex: number) =>
  * does.
  */
 const changedValues = (onChange: jest.Mock): string[] =>
-    onChange.mock.calls.map(([event]: [ChangeEvent<HTMLInputElement>]) => event.target.value);
+    onChange.mock.calls.map(([event]: [TimePickerChangeEvent]) => event.target.value);
 
 const lastChangedValue = (onChange: jest.Mock): string | undefined => changedValues(onChange).slice(-1)[0];
 
@@ -785,7 +785,7 @@ describe("TimePicker", () => {
         it("reports onBlur after the committed value", () => {
             const calls: string[] = [];
             setup.setProps({
-                onChange: (event: ChangeEvent<HTMLInputElement>) => calls.push(`change:${event.target.value}`),
+                onChange: (event: TimePickerChangeEvent) => calls.push(`change:${event.target.value}`),
                 onBlur: (time: string) => calls.push(`blur:${time}`)
             });
 
@@ -992,7 +992,7 @@ describe("TimePicker", () => {
 
             typeInto(picker, "09:30:00");
 
-            const [event] = onChange.mock.calls[0] as [ChangeEvent<HTMLInputElement>];
+            const [event] = onChange.mock.calls[0] as [TimePickerChangeEvent];
 
             expect(event.target.value).toBe("09:30:00");
 
@@ -1006,7 +1006,7 @@ describe("TimePicker", () => {
             openPopover(picker);
             columnButtons(picker, 0).at(5).simulate("click");
 
-            const [pick] = onChange.mock.calls[0] as [ChangeEvent<HTMLInputElement>];
+            const [pick] = onChange.mock.calls[0] as [TimePickerChangeEvent];
 
             expect(pick.type).toBe("click");
             expect(pick.target).toMatchObject({ name: "time", value: "05:00:00" });
@@ -1016,14 +1016,14 @@ describe("TimePicker", () => {
             typeWithoutPause(picker, "09:30");
             picker.find("input.pickerMaskedInput").simulate("blur", { relatedTarget: null });
 
-            const [commit] = onChange.mock.calls[2] as [ChangeEvent<HTMLInputElement>];
+            const [commit] = onChange.mock.calls[2] as [TimePickerChangeEvent];
 
             expect(commit.type).toBe("blur");
             expect(commit.target).toMatchObject({ name: "time", value: "09:30:00" });
 
             picker.find(".pickerShell__append button").first().simulate("click");
 
-            const [clear] = onChange.mock.calls[3] as [ChangeEvent<HTMLInputElement>];
+            const [clear] = onChange.mock.calls[3] as [TimePickerChangeEvent];
 
             expect(clear.type).toBe("click");
             expect(clear.target).toMatchObject({ name: "time", value: "" });
@@ -1606,7 +1606,7 @@ describe("Time range picker", () => {
         openPopover(range, 1);
         columnButtons(range, 0).at(10).simulate("click");
 
-        const [event, value, field] = onChange.mock.calls[0] as [ChangeEvent<HTMLInputElement>, unknown, string];
+        const [event, value, field] = onChange.mock.calls[0] as [TimePickerChangeEvent, unknown, string];
 
         expect(event.target).toMatchObject({ name: "shift-end", value: "10:00:00" });
         expect(value).toEqual({ start: "", end: "10:00:00" });

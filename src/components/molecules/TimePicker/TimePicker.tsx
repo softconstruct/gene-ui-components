@@ -1,4 +1,4 @@
-import React, { ChangeEvent, FocusEvent, forwardRef, KeyboardEvent, useMemo } from "react";
+import React, { FocusEvent, forwardRef, KeyboardEvent, useMemo } from "react";
 import classNames from "classnames";
 import { nanoid } from "nanoid/non-secure";
 
@@ -26,6 +26,7 @@ import { useRangeTimePicker, useSingleTimePicker } from "./hooks/useTimePicker";
 // Types
 import {
     ITimePickerLocalization,
+    TimePickerChangeEvent,
     TimePickerFormat,
     TimePickerRangeFields,
     TimePickerRangeValue,
@@ -159,10 +160,11 @@ interface ISingleTimePickerProps extends ITimePickerBaseProps {
      * `onBlur` reports the final value once the user is done.
      * @param event `event.target.value` is the time string (an empty string when the value was
      * cleared) and `event.target.name` the `name` of the input. Typing reports the input's own
-     * change event; a pick, a clear and the blur commit have none, so the click, key or blur event
-     * that caused them is reported, with the input as its `target`.
+     * change event; a pick, a clear and the blur commit have none, so a copy of the click, key or blur
+     * event that caused them is reported (`event.type` tells which). Its `target` is then not the
+     * `<input>` element: it only has the `name`, the `id` and the `value`, so rely on nothing else.
      */
-    onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+    onChange?: (event: TimePickerChangeEvent) => void;
 }
 
 interface IRangeTimePickerProps extends Omit<ITimePickerBaseProps, "onFocus" | "onBlur" | "onKeyDown"> {
@@ -199,11 +201,7 @@ interface IRangeTimePickerProps extends Omit<ITimePickerBaseProps, "onFocus" | "
      * @param value both values as `{ start, end }` time strings, an empty string for an empty field
      * @param field the field that changed; `start` when both fields were cleared
      */
-    onChange?: (
-        event: ChangeEvent<HTMLInputElement>,
-        value: TimePickerRangeValue,
-        field: TimePickerRangeFields
-    ) => void;
+    onChange?: (event: TimePickerChangeEvent, value: TimePickerRangeValue, field: TimePickerRangeFields) => void;
     /**
      * Callback function which triggers when one of the inputs is getting focused.
      * @param event

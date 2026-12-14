@@ -1,4 +1,4 @@
-import React, { ChangeEvent, FocusEvent, forwardRef, KeyboardEvent, useContext, useMemo } from "react";
+import React, { FocusEvent, forwardRef, KeyboardEvent, useContext, useMemo } from "react";
 import classNames from "classnames";
 import { nanoid } from "nanoid/non-secure";
 
@@ -19,6 +19,7 @@ import { createDateMaskTrack, getDateMask, resolveDateFormat, resolveLocalizatio
 import { useRangeDatePicker, useSingleDatePicker } from "./hooks/useDatePicker";
 // Types
 import {
+    DatePickerChangeEvent,
     DatePickerFormat,
     DatePickerPreset,
     DatePickerRangeFields,
@@ -191,9 +192,10 @@ interface ISingleDatePickerProps extends IDatePickerBaseProps {
      * that had to be corrected. `onBlur` reports the final value once the user is done.
      * @param event `event.target.value` is the ISO date (an empty string when the value was cleared)
      * and `event.target.name` the `name` of the input. The reported event is a copy of the event that
-     * caused the change (the typing, the click, the key or the blur), with the input as its `target`.
+     * caused the change (the typing, the click, the key or the blur, as `event.type` tells). Its
+     * `target` is not the `<input>` element: it only has the `name`, the `id` and the `value`.
      */
-    onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+    onChange?: (event: DatePickerChangeEvent) => void;
 }
 
 interface IRangeDatePickerProps extends Omit<IDatePickerBaseProps, "onFocus" | "onBlur" | "onKeyDown"> {
@@ -235,15 +237,12 @@ interface IRangeDatePickerProps extends Omit<IDatePickerBaseProps, "onFocus" | "
      * the edited field and clears the other one; the next day completes the range, the earlier day as
      * its start. A typed date is limited by the other field.
      * @param event `event.target.value` is the ISO date of the changed field and `event.target.name`
-     * the `name` of its input (`<name>-start` / `<name>-end`)
+     * the `name` of its input (`<name>-start` / `<name>-end`); see the single picker's `onChange` for
+     * what the event and its `target` are
      * @param value both values as `{ start, end }` ISO dates, an empty string for an empty field
      * @param field the edited field; `start` when both fields were cleared
      */
-    onChange?: (
-        event: ChangeEvent<HTMLInputElement>,
-        value: DatePickerRangeValue,
-        field: DatePickerRangeFields
-    ) => void;
+    onChange?: (event: DatePickerChangeEvent, value: DatePickerRangeValue, field: DatePickerRangeFields) => void;
     /**
      * Callback function which triggers when one of the inputs is getting focused.
      * @param event

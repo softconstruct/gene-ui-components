@@ -1,8 +1,10 @@
-import { ChangeEvent, SyntheticEvent } from "react";
+import { SyntheticEvent } from "react";
 import { Track } from "@react-input/mask";
 
 // Constants
 import { MASK_PLACEHOLDER } from "./constants";
+// Types
+import { PickerChangeEvent, PickerChangeTarget } from "./types";
 
 /**
  * @description
@@ -35,7 +37,7 @@ export const createMaskTrack =
  * Merges the consumer localization over the defaults, ignoring empty entries so a partially
  * provided object cannot blank out a label (including the accessible ones).
  */
-export const resolveLocalization = <T extends Record<string, string | undefined>>(
+export const resolveLocalization = <T extends { [K in keyof T]?: string }>(
     defaults: Required<T>,
     localization?: T
 ): Required<T> => {
@@ -57,17 +59,16 @@ export const resolveLocalization = <T extends Record<string, string | undefined>
 /**
  * @description
  * The event reported for a change without an input event of its own (pick, clear, blur commit):
- * a copy of the triggering event with the input as `target` and the value as `target.value`.
+ * a copy of the triggering event with the name, the id and the value of the input as its `target`.
  */
 export const toChangeEvent = (
     event: SyntheticEvent,
     input: HTMLInputElement | null,
     value: string
-): ChangeEvent<HTMLInputElement> => {
-    const target = { name: input?.name ?? "", id: input?.id ?? "", value };
+): PickerChangeEvent => {
+    const target: PickerChangeTarget = { name: input?.name ?? "", id: input?.id ?? "", value };
+    // Created from the prototype of the event, so the copy keeps its methods, like `preventDefault`.
+    const copy: SyntheticEvent = Object.create(Object.getPrototypeOf(event));
 
-    return Object.assign(Object.create(Object.getPrototypeOf(event)), event, {
-        target,
-        currentTarget: target
-    }) as ChangeEvent<HTMLInputElement>;
+    return Object.assign(copy, event, { target, currentTarget: target });
 };

@@ -1,5 +1,7 @@
 export { IRangeDatePickerProps, ISingleDatePickerProps, RangeDatePicker, default } from "./DatePicker";
 export {
+    DatePickerChangeEvent,
+    DatePickerChangeTarget,
     DatePickerFormat,
     DatePickerPreset,
     DatePickerPresetDay,

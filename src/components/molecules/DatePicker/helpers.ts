@@ -8,16 +8,28 @@ import {
 // Constants
 import {
     CALENDAR_PAGE_MONTHS,
+    DAYS_IN_LEAP_FEBRUARY,
+    DAYS_IN_MONTHS,
     DAYS_IN_WEEK,
     DEFAULT_FORMAT,
     DEFAULT_LOCALE,
     DEFAULT_LOCALIZATION,
+    FEBRUARY,
+    FIRST_DAY_OF_MONTH,
+    FIRST_MONTH,
     FIRST_SUPPORTED_DATE,
     LAST_SUPPORTED_DATE,
+    LEAP_CENTURY_INTERVAL,
+    LEAP_YEAR_INTERVAL,
     MONTH_AND_YEAR_VIEW_COLUMNS,
+    MONTH_NAME_REFERENCE_YEAR,
     MONTHS_IN_YEAR,
+    REFERENCE_SUNDAY,
+    UNIX_EPOCH,
     WEEK_START_DAY,
+    WEEKDAY_NAMES_START_DAY,
     WEEKS_IN_MONTH_VIEW,
+    YEARS_IN_CENTURY,
     YEARS_PER_PAGE
 } from "./constants";
 // Types
@@ -37,7 +49,10 @@ import {
 
 type FormatToken = "DD" | "MM" | "YYYY";
 
-const pad = (value: number, length = 2): string => String(value).padStart(length, "0");
+/**
+ * A part of a date as its format token writes it: with leading zeros, as long as the token.
+ */
+const padPart = (value: number, token: FormatToken): string => String(value).padStart(token.length, "0");
 
 const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);
 
@@ -46,13 +61,30 @@ const clamp = (value: number, min: number, max: number): number => Math.min(Math
  */
 const modulo = (value: number, divisor: number): number => ((value % divisor) + divisor) % divisor;
 
-const isLeapYear = (year: number): boolean => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+const isMultipleOf = (value: number, divisor: number): boolean => value % divisor === 0;
 
-const getDaysInMonth = (year: number, month: number): number => {
-    if (month === 2) return isLeapYear(year) ? 29 : 28;
+/**
+ * The place of a month in a list that is counted from `0`, like the months of `Date` and the month
+ * names: `0` for January.
+ */
+const toMonthIndex = (month: number): number => month - FIRST_MONTH;
 
-    return [4, 6, 9, 11].includes(month) ? 30 : 31;
+const fromMonthIndex = (monthIndex: number): number => monthIndex + FIRST_MONTH;
+
+/**
+ * The months from the start of the year `0` to the month, so the months of different years are
+ * compared, added and subtracted as plain numbers.
+ */
+const toMonthCount = (year: number, month: number): number => year * MONTHS_IN_YEAR + toMonthIndex(month);
+
+const isLeapYear = (year: number): boolean => {
+    if (isMultipleOf(year, YEARS_IN_CENTURY)) return isMultipleOf(year, LEAP_CENTURY_INTERVAL);
+
+    return isMultipleOf(year, LEAP_YEAR_INTERVAL);
 };
+
+const getDaysInMonth = (year: number, month: number): number =>
+    month === FEBRUARY && isLeapYear(year) ? DAYS_IN_LEAP_FEBRUARY : DAYS_IN_MONTHS[toMonthIndex(month)];
 
 export const compareDates = (a: CalendarDate, b: CalendarDate): number =>
     a.year - b.year || a.month - b.month || a.day - b.day;
@@ -72,32 +104,34 @@ export const toRange = (a: CalendarDate, b: CalendarDate): CalendarRange =>
  */
 export const normalizeDate = ({ year, month, day }: CalendarDate): CalendarDate => {
     const safeYear = clamp(year, FIRST_SUPPORTED_DATE.year, LAST_SUPPORTED_DATE.year);
-    const safeMonth = clamp(month, 1, MONTHS_IN_YEAR);
+    const safeMonth = clamp(month, FIRST_MONTH, MONTHS_IN_YEAR);
+    const safeDay = clamp(day, FIRST_DAY_OF_MONTH, getDaysInMonth(safeYear, safeMonth));
 
-    return { year: safeYear, month: safeMonth, day: clamp(day, 1, getDaysInMonth(safeYear, safeMonth)) };
+    return { year: safeYear, month: safeMonth, day: safeDay };
 };
 
 /**
  * The day as a UTC midnight, so neither the time zone nor daylight saving time can shift it.
  */
 const toUTCDate = ({ year, month, day }: CalendarDate): Date => {
-    const date = new Date(0);
+    // Setting the date keeps the time of day, so the date stays on the midnight the epoch is.
+    const date = new Date(UNIX_EPOCH);
 
-    date.setUTCFullYear(year, month - 1, day);
+    date.setUTCFullYear(year, toMonthIndex(month), day);
 
     return date;
 };
 
 const fromUTCDate = (date: Date): CalendarDate => ({
     year: date.getUTCFullYear(),
-    month: date.getUTCMonth() + 1,
+    month: fromMonthIndex(date.getUTCMonth()),
     day: date.getUTCDate()
 });
 
 export const getToday = (): CalendarDate => {
     const now = new Date();
 
-    return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+    return { year: now.getFullYear(), month: fromMonthIndex(now.getMonth()), day: now.getDate() };
 };
 
 const addDays = (date: CalendarDate, days: number): CalendarDate =>
@@ -107,9 +141,9 @@ const addDays = (date: CalendarDate, days: number): CalendarDate =>
  * Keeps the day of the month where the target month has it, otherwise takes its last day.
  */
 export const addMonths = ({ year, month, day }: CalendarDate, months: number): CalendarDate => {
-    const monthIndex = year * MONTHS_IN_YEAR + month - 1 + months;
-    const nextYear = Math.floor(monthIndex / MONTHS_IN_YEAR);
-    const nextMonth = monthIndex - nextYear * MONTHS_IN_YEAR + 1;
+    const monthCount = toMonthCount(year, month) + months;
+    const nextYear = Math.floor(monthCount / MONTHS_IN_YEAR);
+    const nextMonth = fromMonthIndex(modulo(monthCount, MONTHS_IN_YEAR));
 
     return { year: nextYear, month: nextMonth, day: Math.min(day, getDaysInMonth(nextYear, nextMonth)) };
 };
@@ -118,7 +152,7 @@ export const addMonths = ({ year, month, day }: CalendarDate, months: number): C
  * The number of months from the month of `from` to the month of `to`, negative when `to` is earlier.
  */
 export const getMonthDistance = (from: CalendarDate, to: CalendarDate): number =>
-    (to.year - from.year) * MONTHS_IN_YEAR + to.month - from.month;
+    toMonthCount(to.year, to.month) - toMonthCount(from.year, from.month);
 
 /**
  * Weekday in `Date.getDay()` numbering: `0` is Sunday.
@@ -128,12 +162,14 @@ const getWeekday = (date: CalendarDate): number => toUTCDate(date).getUTCDay();
 const getWeekStart = (date: CalendarDate): CalendarDate =>
     addDays(date, -modulo(getWeekday(date) - WEEK_START_DAY, DAYS_IN_WEEK));
 
+const getWeekEnd = (date: CalendarDate): CalendarDate => addDays(getWeekStart(date), DAYS_IN_WEEK - 1);
+
 /**
  * The days shown for a month: six weeks from the week start day, with the days of the neighbouring
  * months around it.
  */
 export const getMonthWeeks = (year: number, month: number): CalendarDate[][] => {
-    const start = getWeekStart({ year, month, day: 1 });
+    const start = getWeekStart({ year, month, day: FIRST_DAY_OF_MONTH });
 
     return Array.from({ length: WEEKS_IN_MONTH_VIEW }, (_, week) =>
         Array.from({ length: DAYS_IN_WEEK }, (__, weekday) => addDays(start, week * DAYS_IN_WEEK + weekday))
@@ -150,9 +186,12 @@ export const getYearPageStart = (year: number): number => year - modulo(year, YE
  * after it.
  */
 export const getYearPageYears = (year: number): number[] => {
-    const start = getYearPageStart(year);
+    const decadeStart = getYearPageStart(year);
+    const decade = Array.from({ length: YEARS_PER_PAGE }, (_, index) => decadeStart + index);
+    const yearBefore = decadeStart - 1;
+    const yearAfter = decadeStart + YEARS_PER_PAGE;
 
-    return Array.from({ length: YEARS_PER_PAGE + 2 }, (_, index) => start - 1 + index);
+    return [yearBefore, ...decade, yearAfter];
 };
 
 export const isSupportedDate = (date: CalendarDate): boolean =>
@@ -176,9 +215,11 @@ export const createBounds = (min: (CalendarDate | null)[] = [], max: (CalendarDa
 export const isDateOutOfBounds = (date: CalendarDate, { min, max }: DateBounds): boolean =>
     compareDates(date, min) < 0 || compareDates(date, max) > 0;
 
-export const isMonthOutOfBounds = (year: number, month: number, { min, max }: DateBounds): boolean =>
-    year * MONTHS_IN_YEAR + month < min.year * MONTHS_IN_YEAR + min.month ||
-    year * MONTHS_IN_YEAR + month > max.year * MONTHS_IN_YEAR + max.month;
+export const isMonthOutOfBounds = (year: number, month: number, { min, max }: DateBounds): boolean => {
+    const monthCount = toMonthCount(year, month);
+
+    return monthCount < toMonthCount(min.year, min.month) || monthCount > toMonthCount(max.year, max.month);
+};
 
 export const isYearOutOfBounds = (year: number, { min, max }: DateBounds): boolean =>
     year < min.year || year > max.year;
@@ -210,8 +251,9 @@ export const isCalendarPageOutOfBounds = (view: CalendarView, date: CalendarDate
     if (view === "months") return isYearOutOfBounds(date.year, bounds);
 
     const pageStart = getYearPageStart(date.year);
+    const nextPageStart = pageStart + YEARS_PER_PAGE;
 
-    return pageStart + YEARS_PER_PAGE - 1 < bounds.min.year || pageStart > bounds.max.year;
+    return nextPageStart <= bounds.min.year || pageStart > bounds.max.year;
 };
 
 /**
@@ -228,10 +270,13 @@ export const isSameCalendarPage = (view: CalendarView, a: CalendarDate, b: Calen
  * bounds, less the ones the panels before and after it need, as the panels never meet.
  */
 export const getPanelPageBounds = ({ min, max }: DateBounds, index: number, count: number): DateBounds => {
-    const lastMonth = addMonths({ ...max, day: 1 }, index - count + 1);
+    const panelsBefore = index;
+    const panelsAfter = count - index - 1;
+    const firstMonth = addMonths({ ...min, day: FIRST_DAY_OF_MONTH }, panelsBefore);
+    const lastMonth = addMonths({ ...max, day: FIRST_DAY_OF_MONTH }, -panelsAfter);
 
     return {
-        min: addMonths({ ...min, day: 1 }, index),
+        min: firstMonth,
         max: { ...lastMonth, day: getDaysInMonth(lastMonth.year, lastMonth.month) }
     };
 };
@@ -294,7 +339,7 @@ export const getCalendarKeyTarget = (
             case KEYS.HOME:
                 return getWeekStart(date);
             case KEYS.END:
-                return addDays(getWeekStart(date), DAYS_IN_WEEK - 1);
+                return getWeekEnd(date);
             case KEYS.PAGE_DOWN:
                 return addMonths(date, shiftKey ? MONTHS_IN_YEAR : 1);
             case KEYS.PAGE_UP:
@@ -304,27 +349,31 @@ export const getCalendarKeyTarget = (
         }
     }
 
-    const cell = view === "months" ? 1 : MONTHS_IN_YEAR;
-    const row = cell * MONTH_AND_YEAR_VIEW_COLUMNS;
-    const first = view === "months" ? 1 - date.month : (getYearPageStart(date.year) - date.year) * MONTHS_IN_YEAR;
+    // The month and year views are moved through in months: a cell is a month or a year of them.
+    const monthsPerCell = view === "months" ? 1 : MONTHS_IN_YEAR;
+    const monthsPerRow = monthsPerCell * MONTH_AND_YEAR_VIEW_COLUMNS;
+    const monthsPerPage = CALENDAR_PAGE_MONTHS[view];
+    const monthsToFirstCell =
+        view === "months" ? FIRST_MONTH - date.month : (getYearPageStart(date.year) - date.year) * MONTHS_IN_YEAR;
+    const monthsToLastCell = monthsToFirstCell + monthsPerPage - monthsPerCell;
 
     switch (key) {
         case forward:
-            return addMonths(date, cell);
+            return addMonths(date, monthsPerCell);
         case backward:
-            return addMonths(date, -cell);
+            return addMonths(date, -monthsPerCell);
         case KEYS.ARROW_DOWN:
-            return addMonths(date, row);
+            return addMonths(date, monthsPerRow);
         case KEYS.ARROW_UP:
-            return addMonths(date, -row);
+            return addMonths(date, -monthsPerRow);
         case KEYS.HOME:
-            return addMonths(date, first);
+            return addMonths(date, monthsToFirstCell);
         case KEYS.END:
-            return addMonths(date, first + CALENDAR_PAGE_MONTHS[view] - cell);
+            return addMonths(date, monthsToLastCell);
         case KEYS.PAGE_DOWN:
-            return addMonths(date, CALENDAR_PAGE_MONTHS[view]);
+            return addMonths(date, monthsPerPage);
         case KEYS.PAGE_UP:
-            return addMonths(date, -CALENDAR_PAGE_MONTHS[view]);
+            return addMonths(date, -monthsPerPage);
         default:
             return null;
     }
@@ -332,16 +381,18 @@ export const getCalendarKeyTarget = (
 
 const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-export const toISO = ({ year, month, day }: CalendarDate): string => `${pad(year, 4)}-${pad(month)}-${pad(day)}`;
+const toISOMonth = ({ year, month }: CalendarDate): string => `${padPart(year, "YYYY")}-${padPart(month, "MM")}`;
+
+export const toISO = (date: CalendarDate): string => `${toISOMonth(date)}-${padPart(date.day, "DD")}`;
 
 /**
  * Identifies the cell of `view` that shows `date`: an ISO day, a `YYYY-MM` month or a `YYYY` year.
  */
 export const getCalendarCellKey = (view: CalendarView, date: CalendarDate): string => {
     if (view === "days") return toISO(date);
-    if (view === "months") return `${pad(date.year, 4)}-${pad(date.month)}`;
+    if (view === "months") return toISOMonth(date);
 
-    return pad(date.year, 4);
+    return padPart(date.year, "YYYY");
 };
 
 /**
@@ -477,7 +528,11 @@ export const createDateMaskTrack = (format: DatePickerFormat) =>
     );
 
 export const formatDate = ({ year, month, day }: CalendarDate, format: DatePickerFormat): string => {
-    const parts: Record<FormatToken, string> = { DD: pad(day), MM: pad(month), YYYY: pad(year, 4) };
+    const parts: Record<FormatToken, string> = {
+        DD: padPart(day, "DD"),
+        MM: padPart(month, "MM"),
+        YYYY: padPart(year, "YYYY")
+    };
 
     return getFormatSegments(format)
         .map((segment) => (isToken(segment) ? parts[segment] : segment))
@@ -494,15 +549,12 @@ export const parseDate = (text: string | null, format: DatePickerFormat): Calend
 
     if (!match) return null;
 
-    const parts: Record<FormatToken, number> = { DD: 1, MM: 1, YYYY: 1 };
+    // The pattern captures the parts in the order the format writes them.
+    const [, ...capturedParts] = match;
+    const tokens = getFormatSegments(format).filter(isToken);
+    const readPart = (token: FormatToken): number => Number(capturedParts[tokens.indexOf(token)]);
 
-    getFormatSegments(format)
-        .filter(isToken)
-        .forEach((segment, index) => {
-            parts[segment] = Number(match[index + 1]);
-        });
-
-    return normalizeDate({ year: parts.YYYY, month: parts.MM, day: parts.DD });
+    return normalizeDate({ year: readPart("YYYY"), month: readPart("MM"), day: readPart("DD") });
 };
 
 /**
@@ -560,7 +612,7 @@ export const formatDay = (date: CalendarDate, locale: string): string =>
     formatPartInLocale(date, locale, { day: "numeric" }, "day");
 
 export const formatYear = (year: number, locale: string): string =>
-    formatPartInLocale({ year, month: 1, day: 1 }, locale, { year: "numeric" }, "year");
+    formatPartInLocale({ year, month: FIRST_MONTH, day: FIRST_DAY_OF_MONTH }, locale, { year: "numeric" }, "year");
 
 /**
  * The name an application gave for a month or a weekday: from the list of the wanted length, or
@@ -573,7 +625,7 @@ const getGivenName = (index: number, names?: string[], otherNames?: string[]): s
  * The place of a weekday (`0` is Sunday) in the weekday names an application gives, which start
  * from Monday.
  */
-const getWeekdayNameIndex = (weekday: number): number => modulo(weekday - 1, DAYS_IN_WEEK);
+const getWeekdayNameIndex = (weekday: number): number => modulo(weekday - WEEKDAY_NAMES_START_DAY, DAYS_IN_WEEK);
 
 /**
  * The name of a month in the locale, or the one given in `names`: for a language the browser has
@@ -586,16 +638,16 @@ export const formatMonth = (
     names: DatePickerNames = {}
 ): string =>
     (style === "short"
-        ? getGivenName(month - 1, names.monthNamesShort, names.monthNames)
-        : getGivenName(month - 1, names.monthNames, names.monthNamesShort)) ??
-    formatInLocale({ year: 2000, month, day: 1 }, locale, { month: style });
+        ? getGivenName(toMonthIndex(month), names.monthNamesShort, names.monthNames)
+        : getGivenName(toMonthIndex(month), names.monthNames, names.monthNamesShort)) ??
+    formatInLocale({ year: MONTH_NAME_REFERENCE_YEAR, month, day: FIRST_DAY_OF_MONTH }, locale, { month: style });
 
 export const formatMonthYear = (year: number, month: number, locale: string, names: DatePickerNames = {}): string => {
-    const monthName = getGivenName(month - 1, names.monthNames, names.monthNamesShort);
+    const monthName = getGivenName(toMonthIndex(month), names.monthNames, names.monthNamesShort);
 
     return monthName
         ? `${monthName} ${formatYear(year, locale)}`
-        : formatInLocale({ year, month, day: 1 }, locale, { year: "numeric", month: "long" });
+        : formatInLocale({ year, month, day: FIRST_DAY_OF_MONTH }, locale, { year: "numeric", month: "long" });
 };
 
 /**
@@ -608,7 +660,7 @@ export const formatFullDate = (date: CalendarDate, locale: string, names: DatePi
         names.weekdayNames,
         names.weekdayNamesShort
     );
-    const monthName = getGivenName(date.month - 1, names.monthNames, names.monthNamesShort);
+    const monthName = getGivenName(toMonthIndex(date.month), names.monthNames, names.monthNamesShort);
 
     if (!weekdayName && !monthName) {
         return formatInLocale(date, locale, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
@@ -627,8 +679,7 @@ export const getWeekdayNames = (locale: string, names: DatePickerNames = {}): { 
     Array.from({ length: DAYS_IN_WEEK }, (_, index) => {
         const weekday = modulo(WEEK_START_DAY + index, DAYS_IN_WEEK);
         const nameIndex = getWeekdayNameIndex(weekday);
-        // 1 January 2023 is a Sunday, so day `1 + n` has the weekday `n`.
-        const date = { year: 2023, month: 1, day: 1 + weekday };
+        const date = addDays(REFERENCE_SUNDAY, weekday);
 
         return {
             short:

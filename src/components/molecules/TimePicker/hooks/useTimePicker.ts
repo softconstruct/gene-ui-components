@@ -12,7 +12,7 @@ import { MERIDIEMS, TIME_PART_DEFAULT_12H_HOUR, TIME_PART_DEFAULT_TEXT_VALUE } f
 // Helpers
 import { composeTime, getNearestAvailableTime, parseTime, parseTypedTimeParts, withTimePart } from "../helpers";
 // Types
-import { TimeParts, TimePickerRangeFields, TimePickerRangeValue } from "../types";
+import { TimeParts, TimePickerChangeEvent, TimePickerRangeFields, TimePickerRangeValue } from "../types";
 
 type Bounds = { minParts?: TimeParts | null; maxParts?: TimeParts | null };
 
@@ -166,7 +166,7 @@ export interface IUseSingleTimePickerOptions {
     disabled?: boolean;
     readOnly?: boolean;
     is12Hour?: boolean;
-    onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+    onChange?: (event: TimePickerChangeEvent) => void;
     onClear?: () => void;
     onOpenChange?: (open: boolean) => void;
     onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
@@ -225,11 +225,7 @@ export interface IUseRangeTimePickerOptions {
     disabled?: boolean;
     readOnly?: boolean;
     is12Hour?: boolean;
-    onChange?: (
-        event: ChangeEvent<HTMLInputElement>,
-        value: TimePickerRangeValue,
-        field: TimePickerRangeFields
-    ) => void;
+    onChange?: (event: TimePickerChangeEvent, value: TimePickerRangeValue, field: TimePickerRangeFields) => void;
     onClear?: () => void;
     onOpenChange?: (open: boolean) => void;
     onFocus?: (event: FocusEvent<HTMLInputElement>, field: TimePickerRangeFields) => void;

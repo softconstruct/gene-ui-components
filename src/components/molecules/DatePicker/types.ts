@@ -1,3 +1,5 @@
+import { SyntheticEvent } from "react";
+
 export type DatePickerSizes = "small" | "medium" | "large";
 
 export type DatePickerStatus = "rest" | "warning" | "error";
@@ -18,6 +20,26 @@ export type DatePickerFormat = string;
 export type DatePickerRangeValue = {
     start: string;
     end: string;
+};
+
+/**
+ * The input a change is reported for: its `name`, its `id` and the new value as an ISO date, an
+ * empty string when the value was cleared. It is not the `<input>` element: only these fields exist.
+ */
+export type DatePickerChangeTarget = {
+    name: string;
+    id: string;
+    value: string;
+};
+
+/**
+ * The event `onChange` reports. It is the event that caused the change (the typing, the click, the
+ * key or the blur, which `type` tells apart) with the input the change belongs to as its `target`
+ * and `currentTarget`, so it is not a change event of the `<input>` element.
+ */
+export type DatePickerChangeEvent = Omit<SyntheticEvent, "target" | "currentTarget"> & {
+    target: DatePickerChangeTarget;
+    currentTarget: DatePickerChangeTarget;
 };
 
 /**
@@ -111,7 +133,7 @@ export type DateBounds = {
     max: CalendarDate;
 };
 
-export type IDatePickerLocalization = {
+export interface IDatePickerLocalization {
     /**
      * Accessible label of the clear button.
      */
@@ -182,7 +204,7 @@ export type IDatePickerLocalization = {
      * Names of the seven weekdays, from Monday, as the day view shows them above its columns.
      */
     weekdayNamesShort?: string[];
-};
+}
 
 /**
  * The month and weekday names an application gives in place of the ones `locale` brings.

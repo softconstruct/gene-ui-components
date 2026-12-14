@@ -17,6 +17,44 @@ const MONTHS_IN_YEAR = 12;
 const DAYS_IN_WEEK = 7;
 
 /**
+ * Months and days of the month are numbered from `1`, unlike the months of `Date` and the places in
+ * a list of names, which are counted from `0`.
+ */
+const FIRST_MONTH = 1;
+const FIRST_DAY_OF_MONTH = 1;
+
+const FEBRUARY = 2;
+
+/**
+ * Days of every month of a common year, from January. A leap year gives February one more.
+ */
+const DAYS_IN_MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const DAYS_IN_LEAP_FEBRUARY = 29;
+
+/**
+ * The Gregorian leap year rule: every fourth year is a leap year, except the years that end a
+ * century, of which only every fourth one is.
+ */
+const LEAP_YEAR_INTERVAL = 4;
+const YEARS_IN_CENTURY = 100;
+const LEAP_CENTURY_INTERVAL = 400;
+
+/**
+ * The timestamp of the Unix epoch, which is a UTC midnight.
+ */
+const UNIX_EPOCH = 0;
+
+/**
+ * The names of the months are the same in every year, so one year stands in for all of them.
+ */
+const MONTH_NAME_REFERENCE_YEAR = 2000;
+
+/**
+ * A Sunday, the weekday `0` of `Date.getDay()`: the day `n` days after it has the weekday `n`.
+ */
+const REFERENCE_SUNDAY: CalendarDate = { year: 2023, month: 1, day: 1 };
+
+/**
  * Every month is shown as six weeks, so the calendar keeps its height from month to month.
  */
 const WEEKS_IN_MONTH_VIEW = 6;
@@ -25,6 +63,12 @@ const WEEKS_IN_MONTH_VIEW = 6;
  * The first column of the calendar, in `Date.getDay()` numbering: Monday, as in ISO 8601.
  */
 const WEEK_START_DAY = 1;
+
+/**
+ * The weekday the `weekdayNames` and `weekdayNamesShort` of an application start from, in
+ * `Date.getDay()` numbering: Monday.
+ */
+const WEEKDAY_NAMES_START_DAY = 1;
 
 /**
  * Columns of the month and year views; both show twelve cells.
@@ -75,16 +119,28 @@ const DEFAULT_LOCALIZATION: Required<Omit<IDatePickerLocalization, keyof DatePic
 export {
     CALENDAR_PAGE_MONTHS,
     DATE_MASK_REPLACEMENT,
+    DAYS_IN_LEAP_FEBRUARY,
+    DAYS_IN_MONTHS,
     DAYS_IN_WEEK,
     DEFAULT_FORMAT,
     DEFAULT_LOCALE,
     DEFAULT_LOCALIZATION,
+    FEBRUARY,
+    FIRST_DAY_OF_MONTH,
+    FIRST_MONTH,
     FIRST_SUPPORTED_DATE,
     LAST_SUPPORTED_DATE,
+    LEAP_CENTURY_INTERVAL,
+    LEAP_YEAR_INTERVAL,
     MONTH_AND_YEAR_VIEW_COLUMNS,
+    MONTH_NAME_REFERENCE_YEAR,
     MONTHS_IN_YEAR,
     RANGE_CALENDAR_PANELS,
+    REFERENCE_SUNDAY,
+    UNIX_EPOCH,
     WEEK_START_DAY,
+    WEEKDAY_NAMES_START_DAY,
     WEEKS_IN_MONTH_VIEW,
+    YEARS_IN_CENTURY,
     YEARS_PER_PAGE
 };

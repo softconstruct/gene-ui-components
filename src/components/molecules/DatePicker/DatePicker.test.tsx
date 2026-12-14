@@ -47,7 +47,14 @@ import {
 // Components
 import DatePicker, { IRangeDatePickerProps, ISingleDatePickerProps } from "./index";
 // Types
-import { CalendarDate, DatePickerFormat, DatePickerNames, DatePickerPreset, DatePickerRangePreset } from "./types";
+import {
+    CalendarDate,
+    DatePickerChangeEvent,
+    DatePickerFormat,
+    DatePickerNames,
+    DatePickerPreset,
+    DatePickerRangePreset
+} from "./types";
 
 jest.useFakeTimers();
 // Monday, 9 November 2026
@@ -221,7 +228,7 @@ const armenianNames: Required<DatePickerNames> = {
  * The ISO dates reported through `onChange`, read from `event.target.value` the way a consumer does.
  */
 const changedValues = (onChange: jest.Mock): string[] =>
-    onChange.mock.calls.map(([event]: [ChangeEvent<HTMLInputElement>]) => event.target.value);
+    onChange.mock.calls.map(([event]: [DatePickerChangeEvent]) => event.target.value);
 
 const initialInnerWidth = window.innerWidth;
 
@@ -1204,7 +1211,7 @@ describe("DatePicker", () => {
 
         it("reports a typed date at once on Enter, before the key reaches `onKeyDown` or a form", () => {
             const calls: string[] = [];
-            const onChange = jest.fn((event: ChangeEvent<HTMLInputElement>) => calls.push(event.target.value));
+            const onChange = jest.fn((event: DatePickerChangeEvent) => calls.push(event.target.value));
             const onKeyDown = jest.fn(() => calls.push("keydown"));
 
             setup.setProps({ onChange, onKeyDown });

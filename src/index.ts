@@ -111,6 +111,8 @@ export {
     ISingleTimePickerProps,
     IRangeTimePickerProps,
     ITimePickerLocalization,
+    TimePickerChangeEvent,
+    TimePickerChangeTarget,
     TimePickerRangeFields,
     TimePickerRangeValue
 } from "./components/molecules/TimePicker";
@@ -119,6 +121,8 @@ export {
     ISingleDatePickerProps,
     IRangeDatePickerProps,
     IDatePickerLocalization,
+    DatePickerChangeEvent,
+    DatePickerChangeTarget,
     DatePickerFormat,
     DatePickerSizes,
     DatePickerStatus,
