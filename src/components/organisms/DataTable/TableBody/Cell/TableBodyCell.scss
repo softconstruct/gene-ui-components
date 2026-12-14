@@ -1,3 +1,5 @@
+@use "../../../../../assets/styles/mixins";
+
 .tableBodyCell {
     position: relative;
     height: 4.4rem;
@@ -59,6 +61,20 @@
     &__copy {
         flex: 0 0 auto;
         margin-inline-start: auto;
+    }
+
+    @include mixins.media-hover {
+        &__copy {
+            opacity: 0;
+
+            &:focus-visible {
+                opacity: 1;
+            }
+        }
+
+        &:hover &__copy {
+            opacity: 1;
+        }
     }
 
     &__editControl {

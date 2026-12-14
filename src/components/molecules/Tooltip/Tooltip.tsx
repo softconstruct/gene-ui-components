@@ -5,11 +5,14 @@ import React, {
     Fragment,
     isValidElement,
     JSX,
-    RefObject,
+    ReactElement,
+    ReactNode,
+    Ref,
     useContext,
-    useEffect,
+    useLayoutEffect,
     useRef,
-    useState
+    useState,
+    version as reactVersion
 } from "react";
 import { flip, offset, shift } from "@floating-ui/core";
 import {
@@ -19,19 +22,18 @@ import {
     platform,
     useFloating,
     useHover,
-    useInteractions
+    useInteractions,
+    useMergeRefs
 } from "@floating-ui/react";
-import { ReferenceType } from "@floating-ui/react-dom";
 import { Placement } from "@floating-ui/utils";
-import { isForwardRef } from "react-is";
 
 // Components
 import { IconProps } from "@geneui/icons";
 
+import { GeneUIDesignSystemContext } from "../../providers/GeneUIProvider";
+
 // Styles
 import "./Tooltip.scss";
-
-import { GeneUIDesignSystemContext } from "../../providers/GeneUIProvider";
 
 const positions: Placement[] = [
     "top",
@@ -80,7 +82,8 @@ interface ITooltipProps {
         top?: number;
     };
     /**
-     * Any valid React node.
+     * The element the tooltip is anchored to: the first child, Fragments included.<br>
+     * The tooltip is positioned against the root DOM element the child renders.
      */
     children: JSX.Element | JSX.Element[];
     /**
@@ -107,8 +110,6 @@ interface ITooltipProps {
     Icon?: FC<IconProps>;
 }
 
-type JSXWithRef = JSX.Element & { ref: RefObject<HTMLElement> };
-
 const arrowPositions = {
     "top-start": "left",
     "top-end": "right",
@@ -123,50 +124,70 @@ const staticSides = {
     left: "right"
 };
 
-const FindAndSetRef = <T extends object>(
-    children: JSX.Element | JSX.Element[],
-    childProps: T,
-    componentRef: (node: ReferenceType | null) => void,
-    checked: boolean,
-    Tooltip: FC<ITooltipProps>
-): JSX.Element[] => {
-    let isChecked = checked;
+type ElementWithRef = ReactElement<{ children?: ReactNode; ref?: Ref<Element> }> & { ref?: Ref<Element> };
 
-    return Children.map(children, (node, i) => {
-        const el = node as JSXWithRef;
-        let newProps = {
-            ...childProps
-        };
-        if (!isValidElement(el)) return null;
+const FORWARD_REF_TYPE = Symbol.for("react.forward_ref");
+const MEMO_TYPE = Symbol.for("react.memo");
 
-        if (el.type === Tooltip) {
-            return null;
-        }
+/** React 19 passes `ref` as a regular prop and warns when `element.ref` is read. */
+const isRefAProp = parseInt(reactVersion, 10) >= 19;
 
-        if (typeof el?.type === "string") {
-            if (!el.ref && i === 0 && !isChecked) {
-                isChecked = true;
-                newProps = { ...newProps, ref: componentRef };
-            }
-            return cloneElement(el, newProps);
-        }
-        if (typeof el?.type === "function") {
-            if (!el.ref) {
-                newProps = { ...newProps, ref: componentRef };
-            }
-            return FindAndSetRef(cloneElement(el.type(el.props), newProps), newProps, componentRef, isChecked, Tooltip);
-        }
+/**
+ * Whether an element of this type attaches a `ref` to its DOM node: a DOM element or a `forwardRef` component (also
+ * wrapped in `memo`). Other components get the tooltip through a hidden anchor, see `Tooltip`.
+ * Reads `$$typeof` of the type, not of the element: element symbols differ between React versions, type symbols don't.
+ */
+const canHoldRef = (type: unknown): boolean => {
+    if (typeof type === "string") return true;
 
-        if (el?.type === Fragment && el.props.children) {
-            return FindAndSetRef(el.props.children, newProps, componentRef, isChecked, Tooltip);
-        }
+    if (typeof type === "object" && type !== null) {
+        const { $$typeof, type: innerType } = type as { $$typeof?: symbol; type?: unknown };
+        if ($$typeof === FORWARD_REF_TYPE) return true;
+        if ($$typeof === MEMO_TYPE) return canHoldRef(innerType);
+    }
 
-        if (isForwardRef(el)) {
-            return FindAndSetRef(el.type.render(el.props, el.ref), newProps, componentRef, isChecked, Tooltip);
-        }
-        return el && cloneElement(el, newProps);
-    }) as JSX.Element[];
+    return false;
 };
+
+const getElementRef = (element: ElementWithRef) => (isRefAProp ? element.props.ref : element.ref);
+
+/**
+ * Returns the element the tooltip is anchored to: the first valid child, looking inside Fragments.
+ * Nested `Tooltip`s are skipped: they handle their own reference.
+ */
+const findReferenceElement = (children: ReactNode, tooltipType: FC<ITooltipProps>): ElementWithRef | null => {
+    let found: ElementWithRef | null = null;
+
+    Children.forEach(children, (child) => {
+        if (found || !isValidElement(child) || child.type === tooltipType) return;
+
+        const element = child as ElementWithRef;
+        found = element.type === Fragment ? findReferenceElement(element.props.children, tooltipType) : element;
+    });
+
+    return found;
+};
+
+/** Returns `children` with `referenceElement` replaced by `cloneReference(referenceElement)`, keeping Fragments. */
+const replaceReferenceElement = (
+    children: ReactNode,
+    referenceElement: ElementWithRef,
+    cloneReference: (element: ElementWithRef) => JSX.Element
+): ReactNode =>
+    Children.map(children, (child) => {
+        if (child === referenceElement) return cloneReference(referenceElement);
+
+        if (isValidElement(child) && child.type === Fragment) {
+            const fragment = child as ElementWithRef;
+            return cloneElement(
+                fragment,
+                undefined,
+                replaceReferenceElement(fragment.props.children, referenceElement, cloneReference)
+            );
+        }
+
+        return child;
+    });
 
 /**
 A tooltip is a small, elevated surface that appears to provide contextual information when a user hovers over or focuses on a UI element.
@@ -223,27 +244,47 @@ const Tooltip: FC<ITooltipProps> = ({
 
     const { getReferenceProps, getFloatingProps } = useInteractions([hover]);
 
-    const component = FindAndSetRef(children, getReferenceProps(), refs.setReference, false, Tooltip);
-    useEffect(() => {
-        if (component.length) {
-            for (let i = 0; i < component.length; i++) {
-                const node = component[i] as JSXWithRef;
+    const referenceElement = findReferenceElement(children, Tooltip);
+    const isReferenceRefable = !!referenceElement && canHoldRef(referenceElement.type);
+    const referenceRef = useMergeRefs([
+        isReferenceRefable && referenceElement ? getElementRef(referenceElement) : undefined,
+        refs.setReference
+    ]);
 
-                if (typeof node.ref === "function" && node.ref === refs.setReference) {
-                    break;
-                }
+    // A component that doesn't forward its ref (a plain function or class component) can't give us its DOM node.
+    // A hidden span is rendered right before it instead, and its next sibling, the component's root, is the reference.
+    const anchorRef = useRef<HTMLSpanElement | null>(null);
+    const usesAnchor = !!referenceElement && !isReferenceRefable;
 
-                if (node?.ref?.current) {
-                    refs.setReference(node.ref.current as ReferenceType);
-                    break;
-                }
-            }
+    useLayoutEffect(() => {
+        if (!usesAnchor) return;
+
+        const anchoredElement = anchorRef.current?.nextElementSibling ?? null;
+        if (anchoredElement !== refs.domReference.current) {
+            refs.setReference(anchoredElement);
         }
-    }, [component]);
+    });
 
-    if (!component.length) {
+    if (!referenceElement) {
         return children;
     }
+
+    const component = replaceReferenceElement(children, referenceElement, (element) => {
+        const reference = cloneElement(element, {
+            ...getReferenceProps(element.props),
+            ...(isReferenceRefable && { ref: referenceRef })
+        });
+
+        return usesAnchor ? (
+            <>
+                <span hidden ref={anchorRef} />
+                {reference}
+            </>
+        ) : (
+            reference
+        );
+    });
+
     const [currentDirection] = placement.split("-") as [keyof typeof staticSides];
 
     const staticSide = staticSides[currentDirection];

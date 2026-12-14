@@ -230,6 +230,8 @@ describe("TreeMap", () => {
     });
 
     it("should lay sub-channels out inside the channel frame", () => {
+        mountTreeMap();
+
         const { geneUISubChannels } = (
             Highcharts as unknown as {
                 seriesTypes: {

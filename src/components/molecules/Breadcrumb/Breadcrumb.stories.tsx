@@ -50,19 +50,19 @@ const BreadcrumbVariations: FC<IBreadcrumbProps> = (props) => {
                                 <Breadcrumb
                                     {...props}
                                     items={[
-                                        { title: "Nav Item 1", path: "javascript:void(0)" },
+                                        { title: "Nav Item 1", path: "#/nav-item-1" },
                                         {
                                             title: "Nav Item 2",
-                                            path: "javascript:void(0)",
+                                            path: "#/nav-item-2",
                                             Icon: Receipt
                                         },
-                                        { title: "Nav Item 3", path: "javascript:void(0)" },
-                                        { title: "Nav Item 4", path: "javascript:void(0)" },
-                                        { title: "Nav Item 5", path: "javascript:void(0)" },
-                                        { title: "Nav Item 6", path: "javascript:void(0)" },
-                                        { title: "Nav Item 7", path: "javascript:void(0)" },
-                                        { title: "Nav Item 8", path: "javascript:void(0)" },
-                                        { title: "Nav Item 9", path: "javascript:void(0)" }
+                                        { title: "Nav Item 3", path: "#/nav-item-3" },
+                                        { title: "Nav Item 4", path: "#/nav-item-4" },
+                                        { title: "Nav Item 5", path: "#/nav-item-5" },
+                                        { title: "Nav Item 6", path: "#/nav-item-6" },
+                                        { title: "Nav Item 7", path: "#/nav-item-7" },
+                                        { title: "Nav Item 8", path: "#/nav-item-8" },
+                                        { title: "Nav Item 9", path: "#/nav-item-9" }
                                     ]}
                                 />
                             </Section>
@@ -70,16 +70,33 @@ const BreadcrumbVariations: FC<IBreadcrumbProps> = (props) => {
                     </Row>
                     <Row>
                         <Col size={12}>
-                            <Section title="Col 12 with 2 item">
+                            <Section title="Col 12 with an item without page">
                                 <Breadcrumb
                                     {...props}
                                     items={[
-                                        { title: "Nav Item 1", path: "javascript:void(0)" },
-                                        {
-                                            title: "Nav Item 2",
-                                            path: "javascript:void(0)",
-                                            Icon: Receipt
-                                        }
+                                        { title: "Home", path: "#/" },
+                                        { title: "Reports" },
+                                        { title: "Login", path: "#/reports/login", Icon: Receipt }
+                                    ]}
+                                />
+                            </Section>
+                        </Col>
+                    </Row>
+                    <Row>
+                        <Col size={12}>
+                            <Section title="Col 12 with 9 item and an item without page in the menu">
+                                <Breadcrumb
+                                    {...props}
+                                    items={[
+                                        { title: "Nav Item 1", path: "#/nav-item-1" },
+                                        { title: "Nav Item 2", path: "#/nav-item-2", Icon: Receipt },
+                                        { title: "Nav Item 3", path: "#/nav-item-3" },
+                                        { title: "Nav Item 4", path: "#/nav-item-4" },
+                                        { title: "Reports" },
+                                        { title: "Nav Item 6", path: "#/nav-item-6" },
+                                        { title: "Nav Item 7", path: "#/nav-item-7" },
+                                        { title: "Nav Item 8", path: "#/nav-item-8" },
+                                        { title: "Nav Item 9", path: "#/nav-item-9" }
                                     ]}
                                 />
                             </Section>
@@ -92,19 +109,19 @@ const BreadcrumbVariations: FC<IBreadcrumbProps> = (props) => {
                                     iconOnly
                                     {...props}
                                     items={[
-                                        { title: "Nav Item 1", path: "javascript:void(0)" },
+                                        { title: "Nav Item 1", path: "#/nav-item-1" },
                                         {
                                             title: "Nav Item 2",
-                                            path: "javascript:void(0)",
+                                            path: "#/nav-item-2",
                                             Icon: Receipt
                                         },
-                                        { title: "Nav Item 3", path: "javascript:void(0)" },
-                                        { title: "Nav Item 4", path: "javascript:void(0)" },
-                                        { title: "Nav Item 5", path: "javascript:void(0)" },
-                                        { title: "Nav Item 6", path: "javascript:void(0)" },
-                                        { title: "Nav Item 7", path: "javascript:void(0)" },
-                                        { title: "Nav Item 8", path: "javascript:void(0)" },
-                                        { title: "Nav Item 9", path: "javascript:void(0)" }
+                                        { title: "Nav Item 3", path: "#/nav-item-3" },
+                                        { title: "Nav Item 4", path: "#/nav-item-4" },
+                                        { title: "Nav Item 5", path: "#/nav-item-5" },
+                                        { title: "Nav Item 6", path: "#/nav-item-6" },
+                                        { title: "Nav Item 7", path: "#/nav-item-7" },
+                                        { title: "Nav Item 8", path: "#/nav-item-8" },
+                                        { title: "Nav Item 9", path: "#/nav-item-9" }
                                     ]}
                                 />
                             </Section>
@@ -127,15 +144,15 @@ export const Default: Story = {
     render: (props) => <BreadcrumbVariations {...props} />,
     args: {
         items: [
-            { title: "Nav Item 1", path: "javascript:void(0)" },
+            { title: "Nav Item 1", path: "#/nav-item-1" },
             {
                 title: "Nav Item 2",
-                path: "javascript:void(0)",
+                path: "#/nav-item-2",
                 Icon: Receipt
             },
-            { title: "Nav Item 3", path: "javascript:void(0)" },
-            { title: "Nav Item 4", path: "javascript:void(0)" },
-            { title: "Nav Item 5", path: "javascript:void(0)" }
+            { title: "Nav Item 3", path: "#/nav-item-3" },
+            { title: "Nav Item 4", path: "#/nav-item-4" },
+            { title: "Nav Item 5", path: "#/nav-item-5" }
         ]
     }
 };
@@ -143,20 +160,21 @@ export const Default: Story = {
 export const WithRender: Story = {
     args: {
         items: [
-            { title: "Home", path: "javascript:void(0)" },
+            { title: "Home", path: "#/home" },
             {
                 title: "Products",
-                path: "javascript:void(0)",
+                path: "#/products",
                 Icon: Receipt
             },
-            { title: "Current Page 1", path: "javascript:void(0)" },
-            { title: "Current Page 2", path: "javascript:void(0)" },
-            { title: "Current Page 3", path: "javascript:void(0)", Icon: Receipt },
-            { title: "Current Page 4", path: "javascript:void(0)" },
-            { title: "Current Page 5", path: "javascript:void(0)" }
+            { title: "Reports" },
+            { title: "Current Page 1", path: "#/current-page-1" },
+            { title: "Current Page 2", path: "#/current-page-2" },
+            { title: "Current Page 3", path: "#/current-page-3", Icon: Receipt },
+            { title: "Current Page 4", path: "#/current-page-4" },
+            { title: "Current Page 5", path: "#/current-page-5" }
         ],
-        // eslint-disable-next-line jsx-a11y/anchor-has-content
-        render: (linkData) => <a aria-label={linkData.title} href={linkData.path} />
+        // Stands in for a router link, e.g. `({ path, title }) => <Link to={path}>{title}</Link>`
+        render: ({ path, title }) => <a href={path}>{title}</a>
     },
     render: (props) => <Breadcrumb {...props} />
 };

@@ -4,15 +4,17 @@ import classNames from "classnames";
 
 import { ChevronLeft, ChevronRight, X } from "@geneui/icons";
 
+import Button from "@components/atoms/Button";
+import Divider from "@components/atoms/Divider";
+import Text from "@components/atoms/Text";
 import Controllers from "@components/molecules/ImagePreview/Controllers/Controllers";
 import Magnifier from "@components/molecules/ImagePreview/Magnifier/Magnifier";
 import { GeneUIDesignSystemContext } from "@components/providers/GeneUIProvider";
 
+import { downloadImage, formatFileSize, IMAGE_PREVIEW_ROTATION_STEP } from "./ImagePreview.helpers";
+
 // Styles
 import "./ImagePreview.scss";
-
-import { Button, Divider, Text } from "../../../index";
-import { downloadImage, formatFileSize, IMAGE_PREVIEW_ROTATION_STEP } from "./ImagePreview.helpers";
 
 interface IImagePreviewImageMeta {
     size: number;

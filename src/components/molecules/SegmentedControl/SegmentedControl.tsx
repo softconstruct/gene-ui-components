@@ -1,12 +1,14 @@
 import React, { createContext, FC, FunctionComponentElement, KeyboardEvent, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 
+// Component
+import HelperText from "@components/atoms/HelperText";
+import Label from "@components/atoms/Label";
+
+import { ISegmentedControlButtonProps } from "./SegmentedControlButton";
+
 // Styles
 import "./SegmentedControl.scss";
-
-// Component
-import { HelperText, Label } from "../../../index";
-import { ISegmentedControlButtonProps } from "./SegmentedControlButton";
 
 type SizeType = "large" | "medium" | "small";
 

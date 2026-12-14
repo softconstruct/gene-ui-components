@@ -7,11 +7,11 @@ import { CheckMark, IconProps } from "@geneui/icons";
 import Info from "@components/atoms/Info";
 import Checkbox from "@components/molecules/Checkbox";
 
-// Styles
-import "./DropdownItem.scss";
-
 // Types
 import { DropdownSize, DropdownVariant } from "../types";
+
+// Styles
+import "./DropdownItem.scss";
 
 export interface IDropdownItemProps {
     className?: string;

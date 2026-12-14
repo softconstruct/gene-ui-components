@@ -3,10 +3,13 @@ import classNames from "classnames";
 
 import { Download, RotateLeft, RotateRight } from "@geneui/icons";
 
+import Button from "@components/atoms/Button";
+import Label from "@components/atoms/Label";
+import ButtonGroup from "@components/molecules/ButtonGroup";
+import Switch from "@components/molecules/Switch";
+
 // Styles
 import "./Controllers.scss";
-
-import { Button, ButtonGroup, Label, Switch } from "../../../../index";
 
 interface IControllersProps {
     /**

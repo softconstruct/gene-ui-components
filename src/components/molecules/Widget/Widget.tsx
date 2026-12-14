@@ -3,15 +3,15 @@ import classNames from "classnames";
 
 import { ArrowBounceDown, ArrowBounceUp, ArrowRight, IconProps } from "@geneui/icons";
 
+import Button from "@components/atoms/Button";
+import Label from "@components/atoms/Label";
+import Text from "@components/atoms/Text";
 import {
-    Button,
-    GeneUIDesignSystemContext,
     ISegmentedControlButtonProps,
-    Label,
     SegmentedControl,
-    SegmentedControlButton,
-    Text
-} from "../../../index";
+    SegmentedControlButton
+} from "@components/molecules/SegmentedControl";
+import { GeneUIDesignSystemContext } from "@components/providers/GeneUIProvider";
 
 // Styles
 import "./Widget.scss";

@@ -41,7 +41,11 @@
     }
 
     &__select {
-        max-width: 11.6rem;
+        width: var(--guit-sem-dimension-width-5xlarge);
+
+        &_withSuffix {
+            width: 11.6rem;
+        }
     }
 
     &__nav {

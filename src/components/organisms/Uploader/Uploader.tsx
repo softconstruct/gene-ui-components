@@ -3,12 +3,16 @@ import classNames from "classnames";
 
 import { Upload } from "@geneui/icons";
 
-// Styles
-import "./Uploader.scss";
+import Button from "@components/atoms/Button";
+import Label from "@components/atoms/Label";
+import Text from "@components/atoms/Text";
+import { FileUploadItem, FileUploadList, IFileUploadItemProps } from "@components/molecules/FileUploadList";
 
-import { Button, FileUploadItem, FileUploadList, IFileUploadItemProps, Label, Text } from "../../../index";
 import { DEFAULT_UPLOAD_FAILED_MSG, DEFAULT_UPLOADING_TEXT } from "./Uploader.constants";
 import { completeUploadItem, createFileItem, processLocalFile, toErrorItem, toUploadingItem } from "./Uploader.helpers";
+
+// Styles
+import "./Uploader.scss";
 
 type FileUploadAction = NonNullable<IFileUploadItemProps["actions"]>[number];
 

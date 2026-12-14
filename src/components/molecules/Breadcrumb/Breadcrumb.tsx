@@ -1,29 +1,34 @@
-import React, { createContext, FC, ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, FC, MouseEvent, ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 
 import { IconProps, LineSlash, ThreeDotsHorizontal } from "@geneui/icons";
 
 // Components
 import Button from "@components/atoms/Button";
-import BreadcrumbItem, { IBreadcrumbItemProps } from "@components/molecules/Breadcrumb/BreadcrumbItem";
+import BreadcrumbItem, {
+    createBreadcrumbLink,
+    IBreadcrumbItemProps
+} from "@components/molecules/Breadcrumb/BreadcrumbItem";
 import { IMenuItemProps, Menu, MenuItem } from "@components/molecules/Menu";
 import Tooltip from "@components/molecules/Tooltip";
 
 // Hooks
 import useContainerSize from "@hooks/useContainerSize";
 
-// Styles
-import "./Breadcrumb.scss";
-
 import { BREADCRUMB_SEPARATOR_SIZE } from "./Breadcrumb.constants";
 import { calculateVisibilityConfig, getBreadcrumbPathKey, VisibilityConfig } from "./Breadcrumb.helpers";
 
-type IBreadcrumbRender = (linkData: {
-    path?: string;
-    title?: string;
+// Styles
+import "./Breadcrumb.scss";
+
+export type IBreadcrumbRender = (linkData: {
+    path: string;
+    title: string;
     isActive?: boolean;
     Icon?: FC<IconProps>;
 }) => ReactNode;
+
+export type IBreadcrumbClickHandler = (item: IBreadcrumbItemProps, event?: MouseEvent<HTMLElement>) => void;
 
 interface IBreadcrumbProps {
     /**
@@ -32,21 +37,20 @@ interface IBreadcrumbProps {
      */
     className?: string;
     /**
-     * Custom render function for breadcrumb links.<br />
+     * Custom render function for breadcrumb links, e.g. to use the router's link component.<br />
+     * Called only for items that have a `path` (and not for the current page). Return the link element:
+     * the breadcrumb sets its content and adds its classes; the element's own `onClick` is kept.<br />
      *
      * Example:<br />
-     * ```tsx```
-     * ```render={({ path, title, isActive }) => (```
-     *   ``` <a href={path} aria-current={isActive ? "page" : undefined}>
-     *     {title}
-     *   </a>
-     * )}```
+     * ```render={({ path }) => <Link to={path} />}```
      */
     render?: IBreadcrumbRender;
     /**
-     * Called when a breadcrumb item is clicked.
+     * Called when a breadcrumb link (an item with `path`) is clicked.<br />
+     * `event` is the click event of the link; call `event.preventDefault()` to handle the navigation yourself.
+     * It is `undefined` for items picked from the overflow menu without `render`.
      */
-    onClick?: (item: IBreadcrumbItemProps) => void;
+    onClick?: IBreadcrumbClickHandler;
     /**
      * An array of breadcrumb items to display, in order from root to current page.
      * Each object conforms to the `IBreadcrumbItemProps` interface.
@@ -54,6 +58,7 @@ interface IBreadcrumbProps {
      * @example
      * items={[
      *   { title: 'Home', path: '/' },
+     *   { title: 'Reports' }, // no page: plain text, not clickable
      *   { title: 'Products', path: '/products', Icon: Receipt },
      *   { title: 'Current Page' }
      * ]}
@@ -70,7 +75,7 @@ interface IBreadcrumbContextProps {
     iconOnly?: boolean;
     isLastItem?: boolean;
     render?: IBreadcrumbRender;
-    onClick?: (item: IBreadcrumbItemProps) => void;
+    onClick?: IBreadcrumbClickHandler;
 }
 
 export const BreadcrumbContext = createContext<IBreadcrumbContextProps>({} as IBreadcrumbContextProps);
@@ -80,7 +85,7 @@ interface BreadcrumbItemWrapperProps {
     iconOnly: boolean;
     isLastItem: boolean;
     render?: IBreadcrumbRender;
-    onClick?: (item: IBreadcrumbItemProps) => void;
+    onClick?: IBreadcrumbClickHandler;
 }
 
 const BreadcrumbItemWrapper: FC<BreadcrumbItemWrapperProps> = ({ props, iconOnly, isLastItem, render, onClick }) => {
@@ -156,30 +161,12 @@ const Breadcrumb: FC<IBreadcrumbProps> = ({ className, items = [], iconOnly = fa
         };
     }, [items, itemsCount, shouldShowEllipsis, firstCount, lastCount]);
 
-    const menuItemRender = useMemo(() => {
-        if (!render) return undefined;
+    const menuSelectHandler = ({ id }: IMenuItemProps) => {
+        // Items with `render` call `onClick` from their own link element (with the event).
+        if (render || typeof id !== "number") return;
 
-        return ({ id, title }: { id: number | string; title?: string }) => {
-            if (typeof id !== "number") return render({ title, isActive: false });
-
-            const item = menuItems[id];
-            if (!item) return render({ title, isActive: false });
-
-            return render({
-                path: item.path,
-                title: item.title,
-                isActive: false,
-                Icon: item.Icon
-            });
-        };
-    }, [render, menuItems]);
-
-    const menuSelectHandler = (menuItem: IMenuItemProps) => {
-        const selectedItem =
-            typeof menuItem.id === "number"
-                ? menuItems[menuItem.id]
-                : menuItems.find(({ path, title }) => (path || title) === menuItem.id);
-        if (selectedItem && onClick) {
+        const selectedItem = menuItems[id];
+        if (selectedItem?.path && onClick) {
             onClick(selectedItem);
         }
     };
@@ -246,11 +233,21 @@ const Breadcrumb: FC<IBreadcrumbProps> = ({ className, items = [], iconOnly = fa
                             position="bottom-right"
                         >
                             {menuItems.map((item, index) => {
-                                const itemId = (item.path || item.title) as string;
-                                const key = `${itemId}-${index}`;
+                                const { path, title, Icon } = item;
+                                const key = `${path || title}-${index}`;
+                                const itemRender =
+                                    render && path
+                                        ? () => createBreadcrumbLink({ ...item, path }, render, onClick)
+                                        : undefined;
                                 return (
-                                    <MenuItem key={key} id={index} IconBefore={item.Icon} render={menuItemRender}>
-                                        {item.title}
+                                    <MenuItem
+                                        key={key}
+                                        id={index}
+                                        IconBefore={Icon}
+                                        disabled={!path}
+                                        render={itemRender}
+                                    >
+                                        {title}
                                     </MenuItem>
                                 );
                             })}

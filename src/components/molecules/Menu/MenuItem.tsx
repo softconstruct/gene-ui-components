@@ -12,7 +12,6 @@ import React, {
     useState
 } from "react";
 import classNames from "classnames";
-import { isValidElementType } from "react-is";
 
 import { IconProps } from "@geneui/icons";
 
@@ -22,7 +21,7 @@ import { IPopoverRef, Popover, PopoverBody } from "@components/atoms/Popover";
 import Scrollbar from "@components/atoms/Scrollbar";
 import Text from "@components/atoms/Text";
 import Empty from "@components/molecules/Empty";
-import MenuItemButton from "@components/molecules/Menu/MenuItemButton";
+import MenuItemButton, { MenuItemContent } from "@components/molecules/Menu/MenuItemButton";
 import Tooltip from "@components/molecules/Tooltip";
 
 // Hooks
@@ -190,7 +189,7 @@ const MenuItem: FC<IMenuItemProps> = (props) => {
         }
     };
 
-    const CustomElement = isValidElementType(ComponentRender) && (
+    const CustomElement = !!ComponentRender && (
         <MenuItemButton
             type="custom"
             onItemClickHandler={onItemClickHandler}
@@ -270,7 +269,19 @@ const MenuItem: FC<IMenuItemProps> = (props) => {
                     disabled
                 };
 
-                return cloneElement(renderedElement, propsToApply, itemLabel);
+                return cloneElement(
+                    renderedElement,
+                    propsToApply,
+                    <MenuItemContent
+                        type="simple"
+                        IconBefore={IconBefore}
+                        IconAfter={IconAfter}
+                        selected={selected}
+                        danger={danger}
+                    >
+                        {itemLabel}
+                    </MenuItemContent>
+                );
             }
         }
 

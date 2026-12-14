@@ -38,6 +38,11 @@ export default meta;
 type Story = StoryObj<IPaginationProps>;
 
 export const Default: Story = {
+    args: {
+        rowsPerPageOptions: [10, 50, 100],
+        pageSizeSuffixLabel: "Page"
+    },
+
     render: (props) => {
         return <Pagination {...props} showInputPageField />;
     }
@@ -50,6 +55,10 @@ export const WithoutPageSize: Story = {
 };
 
 export const WithoutPageInputField: Story = {
+    args: {
+        rowsPerPageOptions: [50, 100, 500, 1000]
+    },
+
     render: (props) => {
         return <Pagination {...props} showInputPageField={undefined} />;
     }
