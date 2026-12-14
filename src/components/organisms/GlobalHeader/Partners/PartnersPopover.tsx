@@ -97,8 +97,8 @@ const PartnersPopover: FC<IPartnersPopoverProps> = ({
     }, [open]);
 
     const selectedItemRef = useCallback((node: HTMLButtonElement | null) => {
-        const scroller = node?.offsetParent;
-        setSelectedItemTop(node && scroller ? node.offsetTop - (scroller.clientHeight - node.offsetHeight) / 2 : 0);
+        const firstItem = node?.parentElement?.firstElementChild;
+        setSelectedItemTop(node && firstItem instanceof HTMLElement ? node.offsetTop - firstItem.offsetTop : 0);
     }, []);
 
     const searchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
