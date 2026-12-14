@@ -150,6 +150,13 @@ describe("Button ", () => {
         expect(button.prop("aria-disabled")).toBe(true);
     });
 
+    it("should not render aria-busy and aria-disabled when loading is false", () => {
+        const button = setup.setProps({ disabled: true, loading: false }).find("button");
+        expect(button.prop("disabled")).toBe(true);
+        expect(button.prop("aria-busy")).toBeUndefined();
+        expect(button.prop("aria-disabled")).toBeUndefined();
+    });
+
     it("should keep the loading state when disabled is set together with loading", () => {
         const button = setup.setProps({ disabled: true, loading: true }).find("button");
         expect(button.prop("disabled")).toBeFalsy();
