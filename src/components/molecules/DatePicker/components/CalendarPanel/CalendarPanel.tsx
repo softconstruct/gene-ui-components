@@ -36,7 +36,6 @@ import {
     isCalendarCellOutOfBounds,
     isCalendarPageOutOfBounds,
     isDateOutOfBounds,
-    isDocumentRTL,
     isMonthOutOfBounds,
     isSameDate,
     isSupportedDate,
@@ -74,6 +73,10 @@ interface ICalendarPanelProps {
      * The current day, marked in the grid.
      */
     today: CalendarDate;
+    /**
+     * Whether the calendar is laid out right to left, which the arrow keys and the header chevrons follow.
+     */
+    isRTL: boolean;
     /**
      * Whether the panel shows days, months or years.
      */
@@ -155,6 +158,7 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
     locale,
     texts,
     today,
+    isRTL,
     view,
     date,
     selection,
@@ -174,7 +178,6 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
     const { start, end } = selection;
     const activeDate = activeField === PICKER_RANGE_FIELDS.END ? end : start;
     const isRange = !!activeField;
-    const isRTL = isDocumentRTL();
 
     const panelRef = useRef<HTMLDivElement | null>(null);
     const hasFocusRef = useRef(false);
@@ -193,7 +196,12 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
     const focusKey = getCalendarCellKey(view, date);
 
     const weekdays = useMemo(
-        () => getWeekdayNames(locale, texts).map((name) => ({ text: name.short, label: name.long })),
+        () =>
+            getWeekdayNames(locale, texts).map((name, column) => ({
+                key: String(column),
+                text: name.short,
+                label: name.long
+            })),
         [locale, texts]
     );
 

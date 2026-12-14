@@ -7,7 +7,7 @@ import { act } from "react-dom/test-utils";
 import { IPopoverProps } from "@components/atoms/Popover";
 import GeneUIProvider from "@components/providers/GeneUIProvider";
 
-import { INPUT_CHANGE_DEBOUNCE_MS } from "@internal/components/Picker";
+import { INPUT_CHANGE_DEBOUNCE_MS, isElementRTL } from "@internal/components/Picker";
 
 // Helpers
 import {
@@ -132,6 +132,30 @@ const typeInto = (setup: ReactWrapper, value: string, index = 0) => {
 };
 
 const inputs = (setup: ReactWrapper) => setup.find("input.pickerMaskedInput");
+
+const formInputs = (setup: ReactWrapper) => setup.find('input[type="hidden"]');
+
+/**
+ * Lays every element out in `direction`, as a `dir` on an element around the provider would, which
+ * jsdom does not compute. Returns the function that restores the computed styles.
+ */
+const mockDirection = (direction: string) => {
+    const getStyle = window.getComputedStyle;
+    const spy = jest.spyOn(window, "getComputedStyle").mockImplementation(
+        (element, pseudoElement) =>
+            new Proxy(getStyle(element, pseudoElement), {
+                get: (style, property) => {
+                    if (property === "direction") return direction;
+
+                    const value = Reflect.get(style, property);
+
+                    return typeof value === "function" ? value.bind(style) : value;
+                }
+            })
+    );
+
+    return () => spy.mockRestore();
+};
 
 const openPopover = (setup: ReactWrapper, index = 0) => {
     inputs(setup).at(index).simulate("click");
@@ -719,6 +743,41 @@ describe("DatePicker helpers", () => {
             });
         });
     });
+
+    describe("isElementRTL", () => {
+        afterEach(() => {
+            document.dir = "";
+        });
+
+        it("reads the direction the element is laid out in, whatever the one of the document", () => {
+            const element = document.createElement("div");
+            let restoreDirection = mockDirection("rtl");
+
+            expect(isElementRTL(element)).toBe(true);
+            restoreDirection();
+
+            document.dir = "rtl";
+            restoreDirection = mockDirection("ltr");
+
+            expect(isElementRTL(element)).toBe(false);
+            restoreDirection();
+        });
+
+        it("reads the direction of the document without an element, or for one that computes none", () => {
+            const restoreDirection = mockDirection("");
+
+            expect(isElementRTL()).toBe(false);
+            expect(isElementRTL(document.createElement("div"))).toBe(false);
+
+            document.dir = "rtl";
+
+            expect(isElementRTL()).toBe(true);
+            expect(isElementRTL(null)).toBe(true);
+            expect(isElementRTL(document.createElement("div"))).toBe(true);
+
+            restoreDirection();
+        });
+    });
 });
 
 describe("DatePicker", () => {
@@ -1065,6 +1124,34 @@ describe("DatePicker", () => {
             expect(tabStop(setup).prop("aria-label")).toBe("Tuesday, December 15, 2026");
         });
 
+        it("follows the layout with the arrow keys when an element around it is laid out right to left", () => {
+            const restoreDirection = mockDirection("rtl");
+            const picker = mountSingle();
+
+            openPopover(picker);
+            pressInGrid(picker, "ArrowLeft");
+            expect(tabStop(picker).prop("aria-label")).toBe("Tuesday, November 10, 2026");
+
+            pressInGrid(picker, "ArrowRight");
+            expect(tabStop(picker).prop("aria-label")).toBe("Monday, November 9, 2026");
+
+            picker.unmount();
+            restoreDirection();
+        });
+
+        it("keeps apart the weekday columns that are given the same name", () => {
+            const consoleError = jest.spyOn(console, "error").mockImplementation(() => undefined);
+            const weekdayNamesShort = ["M", "T", "W", "T", "F", "S", "S"];
+
+            setup.setProps({ localization: { weekdayNamesShort } });
+            openPopover(setup);
+
+            expect(setup.find('[role="columnheader"]').map((header) => header.text())).toEqual(weekdayNamesShort);
+            expect(consoleError).not.toHaveBeenCalled();
+
+            consoleError.mockRestore();
+        });
+
         it("switches to the month view and back with a picked month", () => {
             openPopover(setup);
             click(setup, "November, choose month");
@@ -1331,6 +1418,21 @@ describe("DatePicker", () => {
             picker.unmount();
         });
 
+        it.each([{ value: "" }, { defaultValue: "" }])(
+            "does not report an emptied field that was empty with %p, an empty string",
+            (props) => {
+                const onChange = jest.fn();
+                const picker = mountSingle({ ...props, onChange });
+
+                typeInto(picker, "1");
+                typeInto(picker, "");
+                blurInput(picker);
+                expect(onChange).not.toHaveBeenCalled();
+
+                picker.unmount();
+            }
+        );
+
         it("does not report a typed date that is corrected to the one the field holds", () => {
             const onChange = jest.fn();
             const onBlur = jest.fn();
@@ -1463,6 +1565,83 @@ describe("DatePicker", () => {
             expect(onClear).toHaveBeenCalledTimes(1);
             expect(changedValues(onChange)).toEqual([""]);
             expect(inputs(picker).prop("value")).toBe("");
+
+            picker.unmount();
+        });
+
+        it("clears text that is not a date yet without reporting a change", () => {
+            const onChange = jest.fn();
+            const onClear = jest.fn();
+            const picker = mountSingle({ clearable: true, onChange, onClear });
+
+            typeInto(picker, "15/0");
+            button(picker, "Clear date selection").simulate("click");
+            picker.update();
+
+            expect(onClear).toHaveBeenCalledTimes(1);
+            expect(onChange).not.toHaveBeenCalled();
+            expect(inputs(picker).prop("value")).toBe("");
+
+            picker.unmount();
+        });
+
+        it("reports the clear of a date whose text was being retyped", () => {
+            const onChange = jest.fn();
+            const picker = mountSingle({ defaultValue: "2026-03-15", clearable: true, onChange });
+
+            typeInto(picker, "15/0");
+            button(picker, "Clear date selection").simulate("click");
+            picker.update();
+
+            expect(changedValues(onChange)).toEqual([""]);
+
+            picker.unmount();
+        });
+    });
+
+    describe("form value", () => {
+        it("submits the ISO date under the name in every format, and reports the name with a change", () => {
+            const onChange = jest.fn();
+            const picker = mountSingle({
+                name: "from",
+                format: "YYYY年MM月DD日",
+                defaultValue: "2026-03-09",
+                onChange
+            });
+
+            expect(inputs(picker).prop("value")).toBe("2026年03月09日");
+            expect(inputs(picker).prop("name")).toBeUndefined();
+            expect(formInputs(picker).props()).toMatchObject({ name: "from", value: "2026-03-09" });
+
+            typeInto(picker, "2026年03月15");
+            expect(formInputs(picker).prop("value")).toBe("2026-03-15");
+            expect(onChange.mock.calls[0][0].target).toMatchObject({ name: "from", value: "2026-03-15" });
+
+            picker.unmount();
+        });
+
+        it("keeps submitting the last date while the typed text is not one, and nothing once it is emptied", () => {
+            const picker = mountSingle({ name: "from", defaultValue: "2026-03-09" });
+
+            typeInto(picker, "15/0");
+            expect(formInputs(picker).prop("value")).toBe("2026-03-09");
+
+            typeInto(picker, "");
+            expect(formInputs(picker).prop("value")).toBe("");
+
+            picker.unmount();
+        });
+
+        it("submits nothing for a value that is not a date, without a name, or when disabled", () => {
+            const picker = mountSingle({ name: "from", value: "tomorrow" });
+
+            expect(formInputs(picker).prop("value")).toBe("");
+
+            picker.setProps({ value: "2026-03-09", disabled: true });
+            expect(formInputs(picker).props()).toMatchObject({ value: "2026-03-09", disabled: true });
+
+            picker.setProps({ name: undefined });
+            expect(formInputs(picker).exists()).toBeFalsy();
 
             picker.unmount();
         });
@@ -1906,13 +2085,35 @@ describe("Date range picker", () => {
         expect(setup.exists()).toBeTruthy();
     });
 
-    it("gives both inputs an accessible name, a unique id and a name", () => {
+    it("gives both inputs an accessible name and a unique id", () => {
         setup.setProps({ name: "stay", id: "stay" });
 
         expect(inputs(setup).at(0).prop("aria-label")).toBe("Start date");
         expect(inputs(setup).at(1).prop("aria-label")).toBe("End date");
         expect(inputs(setup).at(0).prop("id")).toBe("stay-start");
-        expect(inputs(setup).at(1).prop("name")).toBe("stay-end");
+        expect(inputs(setup).at(1).prop("id")).toBe("stay-end");
+    });
+
+    it("submits both ISO dates under the names of the fields, and reports the name of the changed one", () => {
+        const onChange = jest.fn();
+        const range = mountRange({
+            name: "stay",
+            format: "YYYY.MM.DD",
+            defaultValue: { start: "2026-03-05", end: "2026-03-12" },
+            onChange
+        });
+
+        expect(inputs(range).map((input) => input.prop("name"))).toEqual([undefined, undefined]);
+        expect(formInputs(range).map((input) => [input.prop("name"), input.prop("value")])).toEqual([
+            ["stay-start", "2026-03-05"],
+            ["stay-end", "2026-03-12"]
+        ]);
+
+        typeInto(range, "2026.03.10", 1);
+        expect(formInputs(range).at(1).prop("value")).toBe("2026-03-10");
+        expect(onChange.mock.calls[0][0].target).toMatchObject({ name: "stay-end", value: "2026-03-10" });
+
+        range.unmount();
     });
 
     it("handles range values correctly", () => {

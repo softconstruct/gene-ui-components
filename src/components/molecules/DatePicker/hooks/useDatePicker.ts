@@ -1,6 +1,7 @@
 import { ChangeEvent, FocusEvent, KeyboardEvent, SyntheticEvent, useEffect, useMemo, useRef } from "react";
 
 import {
+    getRangeFieldName,
     PICKER_RANGE_FIELDS,
     PickerLeaveResult,
     usePickerCore,
@@ -55,11 +56,16 @@ const getTypedDateValue = (text: string, format: DatePickerFormat, bounds: DateB
  * the text, never stored, so the calendar cannot drift from the input.
  */
 const useDateField = (format: DatePickerFormat, value?: string | null, defaultValue?: string | null) => {
-    const { committedValue, draftValue, isEditing, setValue, setDraftValue, setIsEditing } = usePickerFieldState(
-        value,
-        defaultValue
-    );
+    const {
+        committedValue: givenValue,
+        draftValue,
+        isEditing,
+        setValue,
+        setDraftValue,
+        setIsEditing
+    } = usePickerFieldState(value, defaultValue);
 
+    const committedValue = givenValue || null;
     const committedDate = useMemo(() => fromISO(committedValue), [committedValue]);
     const draftDate = useMemo(() => parseDate(draftValue, format), [draftValue, format]);
 
@@ -84,6 +90,7 @@ const useDateField = (format: DatePickerFormat, value?: string | null, defaultVa
     return {
         text: draftValue ?? (committedDate ? formatDate(committedDate, format) : ""),
         value: draftValue !== null ? getDraftValue(draftValue) : committedValue,
+        formValue: (draftValue !== null ? getDraftValue(draftValue) : committedDate && committedValue) ?? "",
         committedValue,
         committedDate,
         isEditing,
@@ -151,6 +158,7 @@ const useLimits = (min?: string | null, max?: string | null) =>
     useMemo(() => ({ min: fromISO(min), max: fromISO(max) }), [min, max]);
 
 interface IDatePickerHookOptions {
+    name?: string;
     format: DatePickerFormat;
     min?: string | null;
     max?: string | null;
@@ -174,6 +182,7 @@ interface IUseSingleDatePickerOptions extends IDatePickerHookOptions {
 
 /** State and interaction of the single picker, as the props of its input, popover and calendar. */
 export const useSingleDatePicker = ({
+    name,
     value,
     defaultValue,
     format,
@@ -196,6 +205,7 @@ export const useSingleDatePicker = ({
         fields: { single: field },
         inputRefs: { single: inputRef },
         initialField: "single",
+        names: { single: name },
         getTypedValue: (_name, text) => getTypedChange(field, text, format, bounds),
         resolveLeave: (_name, isEditing) => resolveDateLeave(field, isEditing, format, bounds),
         onChange: (event) => onChange?.(event),
@@ -231,7 +241,13 @@ export const useSingleDatePicker = ({
     };
 
     return {
-        inputProps: { ...core.inputProps, ...core.getFieldHandlers("single"), inputRef, value: field.text },
+        inputProps: {
+            ...core.inputProps,
+            ...core.getFieldHandlers("single"),
+            inputRef,
+            value: field.text,
+            formValue: field.formValue
+        },
         popoverProps: { ...popoverProps, position: core.getPopoverPosition("start") },
         calendarProps: {
             selection: { start: field.date, end: null },
@@ -262,6 +278,7 @@ interface IUseRangeDatePickerOptions extends IDatePickerHookOptions {
  * stays bounded by the other field.
  */
 export const useRangeDatePicker = ({
+    name,
     value,
     defaultValue,
     format,
@@ -295,6 +312,10 @@ export const useRangeDatePicker = ({
         fields,
         inputRefs,
         initialField: PICKER_RANGE_FIELDS.START,
+        names: {
+            start: getRangeFieldName(name, PICKER_RANGE_FIELDS.START),
+            end: getRangeFieldName(name, PICKER_RANGE_FIELDS.END)
+        },
         getTypedValue: (field, text) => getTypedChange(fields[field], text, format, getTypedBounds(field)),
         resolveLeave: (field, isEditing) => resolveDateLeave(fields[field], isEditing, format, getTypedBounds(field))
     });
@@ -357,6 +378,7 @@ export const useRangeDatePicker = ({
             ...core.inputProps,
             inputRefs,
             value: { start: fields.start.text, end: fields.end.text },
+            formValue: { start: fields.start.formValue, end: fields.end.formValue },
             onClick: (field: DatePickerRangeFields) => getFieldHandlers(field).onClick(),
             onFocus: (event: FocusEvent<HTMLInputElement>, field: DatePickerRangeFields) =>
                 getFieldHandlers(field).onFocus(event),

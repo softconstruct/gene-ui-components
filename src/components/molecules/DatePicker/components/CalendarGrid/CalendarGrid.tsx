@@ -48,6 +48,10 @@ export type CalendarGridCell = {
 
 type CalendarGridColumnHeader = {
     /**
+     * Identifies the column; the texts can repeat, like the narrow names of Tuesday and Thursday.
+     */
+    key: string;
+    /**
      * The visible text of the header, like a narrow weekday name.
      */
     text: string;
@@ -157,7 +161,7 @@ const CalendarGrid: FC<ICalendarGridProps> = ({
                 <div role="row" className="datePicker__row">
                     {columnHeaders.map((header) => (
                         <div
-                            key={header.label}
+                            key={header.key}
                             role="columnheader"
                             aria-label={header.label}
                             className="datePicker__weekday"

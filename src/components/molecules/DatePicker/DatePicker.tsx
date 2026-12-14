@@ -58,7 +58,9 @@ interface IDatePickerBaseProps {
      */
     id?: string;
     /**
-     * `HTML` `name` attribute for the `input` element.
+     * The name the value is submitted under with a form, and `event.target.name` in `onChange`. The
+     * value is submitted as an ISO date (`YYYY-MM-DD`) in every `format`, by a hidden input, so the
+     * visible input has no `name`. A range submits its dates as `<name>-start` and `<name>-end`.
      */
     name?: string;
     /**
@@ -191,7 +193,7 @@ interface ISingleDatePickerProps extends IDatePickerBaseProps {
      * when the text is emptied, and when the field is left, or `Enter` is pressed, with a typed date
      * that had to be corrected. `onBlur` reports the final value once the user is done.
      * @param event `event.target.value` is the ISO date (an empty string when the value was cleared)
-     * and `event.target.name` the `name` of the input. The reported event is a copy of the event that
+     * and `event.target.name` the `name` of the picker. The reported event is a copy of the event that
      * caused the change (the typing, the click, the key or the blur, as `event.type` tells). Its
      * `target` is not the `<input>` element: it only has the `name`, the `id` and the `value`.
      */
@@ -237,7 +239,7 @@ interface IRangeDatePickerProps extends Omit<IDatePickerBaseProps, "onFocus" | "
      * the edited field and clears the other one; the next day completes the range, the earlier day as
      * its start. A typed date is limited by the other field.
      * @param event `event.target.value` is the ISO date of the changed field and `event.target.name`
-     * the `name` of its input (`<name>-start` / `<name>-end`); see the single picker's `onChange` for
+     * the name of that field (`<name>-start` / `<name>-end`); see the single picker's `onChange` for
      * what the event and its `target` are
      * @param value both values as `{ start, end }` ISO dates, an empty string for an empty field
      * @param field the edited field; `start` when both fields were cleared
@@ -325,6 +327,7 @@ const SingleDatePicker = forwardRef<HTMLDivElement, ISingleDatePickerProps>(
         const setup = usePickerSetup({ id, format, localization, disabled, readOnly });
         const { inputProps, popoverProps, calendarProps } = useSingleDatePicker({
             ...pickerOptions,
+            name,
             format: setup.format,
             clearable,
             disabled,
@@ -405,6 +408,7 @@ const RangeDatePicker = forwardRef<HTMLDivElement, IRangeDatePickerProps>(
         const setup = usePickerSetup({ id, format, localization, disabled, readOnly });
         const { inputProps, popoverProps, calendarProps } = useRangeDatePicker({
             ...pickerOptions,
+            name,
             format: setup.format,
             clearable,
             disabled,

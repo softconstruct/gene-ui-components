@@ -23,8 +23,9 @@ export type DatePickerRangeValue = {
 };
 
 /**
- * The input a change is reported for: its `name`, its `id` and the new value as an ISO date, an
- * empty string when the value was cleared. It is not the `<input>` element: only these fields exist.
+ * The field a change is reported for: the `name` its value is submitted under, the `id` of its
+ * input and the new value as an ISO date, an empty string when the value was cleared. It is not the
+ * `<input>` element: only these fields exist.
  */
 export type DatePickerChangeTarget = {
     name: string;

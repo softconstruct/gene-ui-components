@@ -15,7 +15,7 @@ import { IPopoverProps, IPopoverRef } from "@components/atoms/Popover";
 // Constants
 import { ESCAPE_CLOSE_REASON, KEYS } from "../constants";
 // Helpers
-import { toChangeEvent } from "../helpers";
+import { isElementRTL, toChangeEvent } from "../helpers";
 // Types
 import { PickerChangeEvent, PickerPosition } from "../types";
 // Hooks
@@ -77,6 +77,11 @@ export interface IUsePickerCoreOptions<F extends string> {
      * The field that is edited first, and the one a clear is reported for.
      */
     initialField: F;
+    /**
+     * The names the changes of the fields are reported with, for a picker whose inputs carry no
+     * `name` because hidden inputs submit its values. Without one the `name` of the input is reported.
+     */
+    names?: Partial<Record<F, string>>;
     /**
      * Whether the clear button clears the value.
      */
@@ -142,6 +147,7 @@ const usePickerCore = <F extends string>({
     fields,
     inputRefs,
     initialField,
+    names,
     clearable,
     disabled,
     readOnly,
@@ -185,6 +191,9 @@ const usePickerCore = <F extends string>({
             ])
         ) as Record<F, string>;
 
+    const toFieldChangeEvent = (event: SyntheticEvent, field: F, value: string): PickerChangeEvent =>
+        toChangeEvent(event, inputRefs[field].current, value, names?.[field]);
+
     // The Popover's reference props without their ARIA attributes; the `ref` becomes the shell's ref.
     const { ref: anchorRef, ...anchorRest } = Object.fromEntries(
         Object.entries(anchorProps).filter(([key]) => !key.startsWith("aria-"))
@@ -192,7 +201,7 @@ const usePickerCore = <F extends string>({
 
     // `atoms/Popover` ignores RTL, so the side follows the edited field here.
     const getPopoverPosition = (alignment: "start" | "end"): PickerPosition => {
-        const isRTL = typeof document !== "undefined" && document.dir === "rtl";
+        const isRTL = isElementRTL(inputRefs[initialField].current);
 
         return (alignment === "start") !== isRTL ? "bottom-left" : "bottom-right";
     };
@@ -265,7 +274,7 @@ const usePickerCore = <F extends string>({
 
         if (commit) {
             current.setValue(value);
-            onChange?.(toChangeEvent(event, inputRefs[field].current, finalValue), getValues(field, finalValue), field);
+            onChange?.(toFieldChangeEvent(event, field, finalValue), getValues(field, finalValue), field);
         }
 
         return finalValue;
@@ -327,7 +336,7 @@ const usePickerCore = <F extends string>({
 
                 current.setValue(typedValue);
                 typedChange.report({
-                    event: getTypedValue ? toChangeEvent(event, inputRefs[field].current, typedValue ?? "") : event,
+                    event: getTypedValue ? toFieldChangeEvent(event, field, typedValue ?? "") : event,
                     values: getValues(field, typedValue ?? ""),
                     field
                 });
@@ -394,7 +403,7 @@ const usePickerCore = <F extends string>({
 
         const reported = changes.reduce((result, [name, value]) => ({ ...result, [name]: value ?? "" }), getValues());
 
-        onChange?.(toChangeEvent(event, inputRefs[field].current, reported[field]), reported, field);
+        onChange?.(toFieldChangeEvent(event, field, reported[field]), reported, field);
     };
 
     const commit = (field: F, value: string | null, event: SyntheticEvent) =>
@@ -407,7 +416,7 @@ const usePickerCore = <F extends string>({
         if (!clearable) return;
 
         const allFields = Object.values<IPickerField>(fields);
-        const hadValue = allFields.some((field) => !!field.text);
+        const hadValue = allFields.some((field) => !!field.value);
 
         typedChange.flush();
         allFields.forEach((field) => {
@@ -420,7 +429,7 @@ const usePickerCore = <F extends string>({
         if (hadValue) {
             const values = Object.fromEntries(Object.keys(fields).map((name) => [name, ""])) as Record<F, string>;
 
-            onChange?.(toChangeEvent(event, inputRefs[initialField].current, ""), values, initialField);
+            onChange?.(toFieldChangeEvent(event, initialField, ""), values, initialField);
         }
 
         focusInput(inputRefs[initialField].current);

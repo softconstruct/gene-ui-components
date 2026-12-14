@@ -6,6 +6,8 @@ import { Minus } from "@geneui/icons";
 
 // Constants
 import { PICKER_RANGE_FIELDS } from "../../constants";
+// Helpers
+import { getRangeFieldName } from "../../helpers";
 // Types
 import { PickerRangeFields, PickerSizes, PickerStatus } from "../../types";
 // Components
@@ -60,7 +62,14 @@ interface ISinglePickerInputProps
         Pick<
             IPickerMaskedInputProps,
             "placeholder" | "value" | "id" | "inputRef" | "onClick" | "onChange" | "onFocus" | "onBlur" | "onKeyDown"
-        > {}
+        > {
+    /**
+     * The value a form submits under `name`, for a picker whose input shows it in another form, like
+     * a date in its display format. With it a hidden input submits the value and the visible one has
+     * no `name`; without it the visible input is submitted as it is.
+     */
+    formValue?: string;
+}
 
 interface IRangePickerInputProps extends IPickerInputBaseProps {
     /**
@@ -76,6 +85,15 @@ interface IRangePickerInputProps extends IPickerInputBaseProps {
     value?: {
         start?: string | null;
         end?: string | null;
+    };
+    /**
+     * The values a form submits under the names of the two inputs, for a picker whose inputs show
+     * them in another form, like dates in their display format. With it hidden inputs submit the
+     * values and the visible ones have no `name`; without it the visible inputs are submitted as they are.
+     */
+    formValue?: {
+        start: string;
+        end: string;
     };
     /**
      * IDs used to tie the input fields to the label.
@@ -205,8 +223,16 @@ const getSharedProps = (
     }
 });
 
+/**
+ * The hidden input that submits `value` under `name` with a form, in place of the text of the
+ * visible input. It follows the visible input, which stays the first input of the field. A disabled
+ * picker submits nothing, as a disabled input does.
+ */
+const renderFormInput = (name: string | undefined, value: string | undefined, disabled?: boolean) =>
+    name && value !== undefined ? <input type="hidden" name={name} value={value} disabled={disabled} /> : null;
+
 const SinglePickerInput: FC<ISinglePickerInputProps> = (props) => {
-    const { id, name, value, placeholder, inputRef, onClick, onChange, onFocus, onBlur, onKeyDown } = props;
+    const { id, name, value, formValue, placeholder, inputRef, onClick, onChange, onFocus, onBlur, onKeyDown } = props;
     const { clearable, disabled, readOnly } = props;
     const { shell, input } = getSharedProps(props, `${id}-helper-text`);
 
@@ -215,7 +241,7 @@ const SinglePickerInput: FC<ISinglePickerInputProps> = (props) => {
             <PickerMaskedInput
                 {...input}
                 id={id}
-                name={name}
+                name={formValue === undefined ? name : undefined}
                 value={value}
                 placeholder={placeholder}
                 inputRef={inputRef}
@@ -225,12 +251,14 @@ const SinglePickerInput: FC<ISinglePickerInputProps> = (props) => {
                 onBlur={onBlur}
                 onKeyDown={onKeyDown}
             />
+            {renderFormInput(name, formValue, disabled)}
         </PickerShell>
     );
 };
 
 const RangePickerInput: FC<IRangePickerInputProps> = (props) => {
-    const { ids, labels, inputRefs, name, value, placeholder, onClick, onChange, onFocus, onBlur, onKeyDown } = props;
+    const { ids, labels, inputRefs, name, value, formValue, placeholder } = props;
+    const { onClick, onChange, onFocus, onBlur, onKeyDown } = props;
     const { clearable, disabled, readOnly, onAreaClick } = props;
     const { shell, input } = getSharedProps(props, `${ids.start}-helper-text`);
     const hasValue = !!(value?.start || value?.end);
@@ -253,7 +281,7 @@ const RangePickerInput: FC<IRangePickerInputProps> = (props) => {
                     <PickerMaskedInput
                         {...input}
                         id={ids[field]}
-                        name={name && `${name}-${field}`}
+                        name={formValue ? undefined : getRangeFieldName(name, field)}
                         value={value?.[field]}
                         placeholder={placeholder?.[field]}
                         aria-label={labels[field]}
@@ -264,6 +292,7 @@ const RangePickerInput: FC<IRangePickerInputProps> = (props) => {
                         onBlur={(event) => onBlur?.(event, field)}
                         onKeyDown={(event) => onKeyDown?.(event, field)}
                     />
+                    {renderFormInput(getRangeFieldName(name, field), formValue?.[field], disabled)}
                 </Fragment>
             ))}
         </PickerShell>

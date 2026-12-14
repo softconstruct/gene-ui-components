@@ -306,11 +306,6 @@ export const orderPanelDates = (dates: CalendarDate[], index: number): CalendarD
 };
 
 /**
- * Whether the page is laid out right to left, which the arrow keys and the header chevrons follow.
- */
-export const isDocumentRTL = (): boolean => typeof document !== "undefined" && document.dir === "rtl";
-
-/**
  * The day a key moves the calendar focus to, or `null` for keys the calendar leaves alone. Days:
  * the arrows move by a day or a week, `Home`/`End` to the edges of the week, `PageUp`/`PageDown` by
  * a month, or by a year with `Shift`. Months and years: the arrows move by a cell or a row,

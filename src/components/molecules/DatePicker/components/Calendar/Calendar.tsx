@@ -4,7 +4,7 @@ import classNames from "classnames";
 // Components
 import { GeneUIDesignSystemContext } from "@components/providers/GeneUIProvider";
 
-import { PICKER_RANGE_FIELDS } from "@internal/components/Picker";
+import { isElementRTL, PICKER_RANGE_FIELDS } from "@internal/components/Picker";
 
 // Constants
 import { RANGE_CALENDAR_PANELS } from "../../constants";
@@ -158,8 +158,9 @@ const Calendar: FC<ICalendarProps> = ({
     onPresetSelect,
     onTabOut
 }) => {
-    const { breakpoint } = useContext(GeneUIDesignSystemContext);
+    const { breakpoint, geneUIProviderRef } = useContext(GeneUIDesignSystemContext);
     const isMobile = !!breakpoint?.isMobileBreakpoint;
+    const isRTL = useMemo(() => isElementRTL(geneUIProviderRef.current), []);
     const calendarSize = isMobile ? "large" : size;
     const isRange = !!activeField;
     const stateCount = isRange ? RANGE_CALENDAR_PANELS : 1;
@@ -282,6 +283,7 @@ const Calendar: FC<ICalendarProps> = ({
             label={texts.presets}
             size={calendarSize}
             orientation={isMobile ? "horizontal" : "vertical"}
+            isRTL={isRTL}
             presets={presets}
             onSelect={onPresetSelect}
             onTabOutBackward={isPresetStopFirst ? onTabOut : undefined}
@@ -304,6 +306,7 @@ const Calendar: FC<ICalendarProps> = ({
                         locale={locale}
                         texts={texts}
                         today={today}
+                        isRTL={isRTL}
                         view={panel.view}
                         date={pageDates[index]}
                         selection={selection}

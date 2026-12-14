@@ -4,7 +4,7 @@ import { Track } from "@react-input/mask";
 // Constants
 import { MASK_PLACEHOLDER } from "./constants";
 // Types
-import { PickerChangeEvent, PickerChangeTarget } from "./types";
+import { PickerChangeEvent, PickerChangeTarget, PickerRangeFields } from "./types";
 
 /**
  * @description
@@ -34,6 +34,28 @@ export const createMaskTrack =
 
 /**
  * @description
+ * The `name` of one input of a range picker: the `name` of the picker with the field after it, like
+ * `stay-start`. `undefined` for a picker without a `name`.
+ */
+export const getRangeFieldName = (name: string | undefined, field: PickerRangeFields): string | undefined =>
+    name ? `${name}-${field}` : undefined;
+
+/**
+ * @description
+ * Whether `element` is laid out right to left. The direction is the computed one, so a `dir` set on
+ * any ancestor counts, not only the one of the document. Without an element, and for one that
+ * computes no direction (it is not in the document), the direction of the document is used.
+ */
+export const isElementRTL = (element?: Element | null): boolean => {
+    if (typeof document === "undefined") return false;
+
+    const direction = element ? getComputedStyle(element).direction : "";
+
+    return (direction || document.dir) === "rtl";
+};
+
+/**
+ * @description
  * Merges the consumer localization over the defaults, ignoring empty entries so a partially
  * provided object cannot blank out a label (including the accessible ones).
  */
@@ -60,13 +82,16 @@ export const resolveLocalization = <T extends { [K in keyof T]?: string }>(
  * @description
  * The event reported for a change without an input event of its own (pick, clear, blur commit):
  * a copy of the triggering event with the name, the id and the value of the input as its `target`.
+ * @param name the name to report in place of the one of the input, for an input that carries none
+ * because its value is submitted by a hidden one
  */
 export const toChangeEvent = (
     event: SyntheticEvent,
     input: HTMLInputElement | null,
-    value: string
+    value: string,
+    name: string = input?.name ?? ""
 ): PickerChangeEvent => {
-    const target: PickerChangeTarget = { name: input?.name ?? "", id: input?.id ?? "", value };
+    const target: PickerChangeTarget = { name, id: input?.id ?? "", value };
     // Created from the prototype of the event, so the copy keeps its methods, like `preventDefault`.
     const copy: SyntheticEvent = Object.create(Object.getPrototypeOf(event));
 

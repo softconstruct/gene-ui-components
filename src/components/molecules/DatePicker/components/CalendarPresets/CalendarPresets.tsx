@@ -6,8 +6,6 @@ import Scrollbar from "@components/atoms/Scrollbar";
 
 import { KEYS, PickerButton } from "@internal/components/Picker";
 
-// Helpers
-import { isDocumentRTL } from "../../helpers";
 // Hooks
 import useElementRefs from "../../hooks/useElementRefs";
 // Types
@@ -26,6 +24,10 @@ interface ICalendarPresetsProps {
      * A column beside the calendar, or a row under it on phones.
      */
     orientation: "vertical" | "horizontal";
+    /**
+     * Whether the calendar is laid out right to left, which the arrow keys of a row of presets follow.
+     */
+    isRTL: boolean;
     /**
      * The presets in the order they are listed.
      */
@@ -51,6 +53,7 @@ const CalendarPresets: FC<ICalendarPresetsProps> = ({
     label,
     size,
     orientation,
+    isRTL,
     presets,
     onSelect,
     onTabOutBackward,
@@ -86,7 +89,7 @@ const CalendarPresets: FC<ICalendarPresetsProps> = ({
         const [backward, forward] =
             orientation === "vertical" ? [KEYS.ARROW_UP, KEYS.ARROW_DOWN] : [KEYS.ARROW_LEFT, KEYS.ARROW_RIGHT];
         const [previousKey, nextKey] =
-            isDocumentRTL() && orientation === "horizontal" ? [forward, backward] : [backward, forward];
+            isRTL && orientation === "horizontal" ? [forward, backward] : [backward, forward];
         const index = tabStopKey ? enabledKeys.indexOf(tabStopKey) : -1;
         const targets: Partial<Record<string, string>> = {
             [nextKey]: enabledKeys[Math.min(index + 1, enabledKeys.length - 1)],
