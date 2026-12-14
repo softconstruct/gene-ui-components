@@ -1,11 +1,15 @@
-import React, { ComponentType, FC, useRef, useState } from "react";
+import React, { ComponentType, FC, FormEvent, useRef, useState } from "react";
 import { Meta, StoryObj } from "@storybook/react";
+
+// Components
+import TextField from "@components/molecules/TextField";
 
 // Helpers
 import { args, propCategory } from "../../../../stories/assets/storybook.globals";
 // Components
 import Avatar from "../Avatar";
 import Button from "../Button";
+import Text from "../Text";
 import { IPopoverProps, Popover, PopoverBody, PopoverFooter } from "./index";
 
 const meta: Meta<IPopoverProps> = {
@@ -132,4 +136,72 @@ const WithoutHeaderAndFooterComponent: FC<IPopoverProps> = (props) => {
 
 export const WithoutHeaderAndFooter: Story = {
     render: (props: IPopoverProps) => <WithoutHeaderAndFooterComponent {...props} />
+};
+
+const USER_FORM_ID = "popover-user-form";
+
+const WithFormComponent: FC<IPopoverProps> = (props) => {
+    const [propsForContent, setPropsForContent] = useState({});
+    const [isOpen, setIsOpen] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [savedUser, setSavedUser] = useState("");
+
+    const submitHandler = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        setIsSaving(true);
+        // Stands for the request that saves the user
+        setTimeout(() => {
+            setSavedUser(`${data.get("firstName")} ${data.get("lastName")}`);
+            setIsSaving(false);
+            setIsOpen(false);
+        }, 1000);
+    };
+
+    return (
+        <div style={{ margin: "500px 500px", height: 1000 }}>
+            <Popover {...props} open={isOpen} setProps={setPropsForContent} onClose={() => setIsOpen(false)}>
+                <PopoverBody>
+                    <form
+                        id={USER_FORM_ID}
+                        onSubmit={submitHandler}
+                        style={{ display: "flex", flexDirection: "column", gap: "var(--guit-ref-spacing-large)" }}
+                    >
+                        <TextField label="First name" name="firstName" required autoFocus />
+                        <TextField label="Last name" name="lastName" required />
+                    </form>
+                </PopoverBody>
+                <PopoverFooter
+                    actions={[
+                        {
+                            text: "Cancel",
+                            appearance: "secondary",
+                            disabled: isSaving,
+                            onClick: () => setIsOpen(false)
+                        },
+                        { text: "Save", appearance: "primary", type: "submit", form: USER_FORM_ID, loading: isSaving }
+                    ]}
+                />
+            </Popover>
+            <Button {...propsForContent} onClick={() => setIsOpen((prev) => !prev)}>
+                Create user
+            </Button>
+            {savedUser && (
+                <Text variant="bodyLargeMedium" as="p">
+                    Saved: {savedUser}
+                </Text>
+            )}
+        </div>
+    );
+};
+
+/**
+ * The Save action is in `PopoverFooter`, outside the form in `PopoverBody`, so it reaches the form through
+ * `type: "submit"` and `form`. Enter in either field submits the form, and the required fields are validated first.
+ */
+export const WithForm: Story = {
+    render: (props: IPopoverProps) => <WithFormComponent {...props} />,
+    args: {
+        title: "Create user"
+    }
 };

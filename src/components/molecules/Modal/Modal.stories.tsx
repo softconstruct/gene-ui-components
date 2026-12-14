@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { FC, FormEvent, useEffect, useState } from "react";
 import { Meta, StoryObj } from "@storybook/react";
 
 import { Globe } from "@geneui/icons";
@@ -7,8 +7,10 @@ import { Globe } from "@geneui/icons";
 import Button from "@components/atoms/Button";
 import Divider from "@components/atoms/Divider";
 import Pill from "@components/atoms/Pill";
+import Text from "@components/atoms/Text";
 import Modal, { IModalProps } from "@components/molecules/Modal/Modal";
 import QRCode from "@components/molecules/QRCode";
+import TextField from "@components/molecules/TextField";
 import Timeline from "@components/molecules/Timeline/Timeline";
 import TimelinePoint from "@components/molecules/Timeline/TimelinePoint";
 
@@ -151,5 +153,74 @@ export const withContent: Story = {
     render: (props) => <ModalWithContent {...props} />,
     args: {
         title: "Modal with Content"
+    }
+};
+
+const USER_FORM_ID = "modal-user-form";
+
+const ModalWithForm: FC<IModalProps> = (props) => {
+    const { open } = props;
+    const [isOpen, setIsOpen] = useState(!!open);
+    const [isSaving, setIsSaving] = useState(false);
+    const [savedUser, setSavedUser] = useState("");
+
+    useEffect(() => {
+        setIsOpen(!!open);
+    }, [open]);
+
+    const closeHandler = () => {
+        setIsOpen(false);
+    };
+
+    const submitHandler = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        setIsSaving(true);
+        // Stands for the request that saves the user
+        setTimeout(() => {
+            setSavedUser(`${data.get("firstName")} ${data.get("lastName")}`);
+            setIsSaving(false);
+            setIsOpen(false);
+        }, 1000);
+    };
+
+    return (
+        <div style={{ height: "100vh" }}>
+            <Button onClick={() => setIsOpen(true)}>Open Modal</Button>
+            {savedUser && (
+                <Text variant="bodyLargeMedium" as="p">
+                    Saved: {savedUser}
+                </Text>
+            )}
+            <Modal
+                {...props}
+                open={isOpen}
+                onClose={closeHandler}
+                actions={[
+                    { children: "Cancel", appearance: "secondary", disabled: isSaving, onClick: closeHandler },
+                    { children: "Save", type: "submit", form: USER_FORM_ID, loading: isSaving }
+                ]}
+            >
+                <form
+                    id={USER_FORM_ID}
+                    onSubmit={submitHandler}
+                    style={{ display: "flex", flexDirection: "column", gap: "var(--guit-ref-spacing-large)" }}
+                >
+                    <TextField label="First name" name="firstName" required autoFocus />
+                    <TextField label="Last name" name="lastName" required />
+                </form>
+            </Modal>
+        </div>
+    );
+};
+
+/**
+ * The Save action is outside the form, so it reaches it through `type: "submit"` and `form`.
+ * Enter in either field submits the form, and the required fields are validated first.
+ */
+export const WithForm: Story = {
+    render: (props) => <ModalWithForm {...props} />,
+    args: {
+        title: "Create user"
     }
 };

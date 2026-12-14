@@ -1,4 +1,4 @@
-import React from "react";
+import React, { FormEvent } from "react";
 import { mount, ReactWrapper } from "enzyme";
 
 import { X } from "@geneui/icons";
@@ -470,5 +470,24 @@ describe("Drawer", () => {
             expect(drawer.hasClass("drawer_device_desktop")).toBeFalsy();
             wrapper.unmount();
         });
+    });
+
+    it("should submit a form of the content through a footer action linked by form", () => {
+        // The form attribute is resolved by id in the document, so the drawer must be attached to it
+        const container = document.createElement("div");
+        document.body.appendChild(container);
+        const onSubmit = jest.fn((event: FormEvent) => event.preventDefault());
+        const wrapper = mount(
+            <Drawer open actions={[{ children: "Save", type: "submit", form: "user-form" }]}>
+                <form id="user-form" onSubmit={onSubmit} />
+            </Drawer>,
+            { wrappingComponent: GeneUIProvider, attachTo: container }
+        );
+
+        wrapper.setProps({}).update().find(".drawer__footer button").getDOMNode<HTMLButtonElement>().click();
+        expect(onSubmit).toHaveBeenCalledTimes(1);
+
+        wrapper.detach();
+        container.remove();
     });
 });
