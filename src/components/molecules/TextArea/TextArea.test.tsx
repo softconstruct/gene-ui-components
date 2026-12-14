@@ -109,6 +109,24 @@ describe("TextArea ", () => {
         expect(setup.find(".textArea__info").exists()).toBeFalsy();
     });
 
+    it.each<[string, string | undefined]>([
+        ["an empty", ""],
+        ["no", undefined]
+    ])("should render nothing under the field when characterLimit is 0 with %s helperText", (_, helperText) => {
+        const wrapper = setup.setProps({ characterLimit: 0, helperText });
+
+        expect(wrapper.find(".textArea__info").exists()).toBeFalsy();
+        expect(wrapper.find(".textArea__characterLimit").exists()).toBeFalsy();
+        expect(wrapper.find(".textArea").text()).toEqual("");
+    });
+
+    it("should not render the character counter when characterLimit is 0", () => {
+        const wrapper = setup.setProps({ characterLimit: 0, helperText: "test-helper" });
+
+        expect(wrapper.find(".textArea__characterLimit").exists()).toBeFalsy();
+        expect(wrapper.find(".textArea__info").text()).toEqual("test-helper");
+    });
+
     it.each<ITextAreaProps["status"]>(["rest", "warning", "error"])("should have %s status", (status) => {
         const wrapper = setup.setProps({ status, helperText: "test-helper" });
 

@@ -188,6 +188,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
         const generatedId = useMemo(() => id || `default-id-${nanoid()}`, [id]);
 
         const inputValue = value ?? internalValue;
+        const hasCharacterLimit = !!characterLimit;
         const textSize = textSizeMap[size];
 
         const inputConditionalProps = { autoFocus };
@@ -201,7 +202,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
             onChange?.(event, {
                 characterCount,
                 characterLimit,
-                isLimitExceeded: !!characterLimit && characterCount > characterLimit
+                isLimitExceeded: hasCharacterLimit && characterCount > characterLimit
             });
         };
 
@@ -322,7 +323,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
                         </span>
                     )}
                 </div>
-                {(helperText || characterLimit) && (
+                {(helperText || hasCharacterLimit) && (
                     <div className="textArea__info">
                         {helperText && (
                             <HelperText
@@ -333,7 +334,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
                                 size={textSize}
                             />
                         )}
-                        {characterLimit && (
+                        {hasCharacterLimit && (
                             <Text
                                 as="span"
                                 variant={size === "small" ? "captionLargeMedium" : "bodyMediumMedium"}
