@@ -319,6 +319,7 @@ const Filter: FC<IFilterProps> = ({
         <Drawer
             className={classNames("filter", className)}
             open={open}
+            size="small"
             title={title}
             hasCloseButton
             shouldCloseOnEscapePress={!isSavePopoverOpen}
