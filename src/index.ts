@@ -114,7 +114,11 @@ export {
     TimePickerRangeFields,
     TimePickerRangeValue
 } from "./components/molecules/TimePicker";
-export { default as TextFieldWithAddon, ITextFieldWithAddonProps } from "./components/molecules/TextFieldWithAddon";
+export {
+    default as TextFieldWithAddon,
+    ITextFieldWithAddonProps,
+    ITextFieldAddonConfig
+} from "./components/molecules/TextFieldWithAddon";
 
 // Organisms
 export {

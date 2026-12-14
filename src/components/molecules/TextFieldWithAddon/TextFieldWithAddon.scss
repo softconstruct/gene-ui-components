@@ -10,8 +10,9 @@
 
     &__field {
         display: flex;
+        flex: 1 1 0;
         align-items: center;
-        width: 100%;
+        min-width: 0;
         border-width: var(--guit-ref-border-width-thin);
         border-style: var(--guit-ref-border-style-solid);
         border-color: var(--guit-sem-color-border-neutral-2);
@@ -134,10 +135,42 @@
         }
     }
 
+    &__control {
+        display: flex;
+        width: 100%;
+
+        #{ $this }__field_addon_before,
+        #{ $this }__field_addon_after {
+            position: relative;
+            z-index: 1;
+            min-width: var(--guit-sem-dimension-width-5xlarge);
+        }
+
+        #{ $this }__field_addon_before {
+            margin-inline-start: calc(-1 * var(--guit-ref-border-width-thin));
+            border-start-start-radius: 0;
+            border-end-start-radius: 0;
+        }
+
+        #{ $this }__field_addon_after {
+            margin-inline-end: calc(-1 * var(--guit-ref-border-width-thin));
+            border-start-end-radius: 0;
+            border-end-end-radius: 0;
+        }
+    }
+
     &_readOnly {
         #{ $this }__field {
             border-color: transparent;
             background-color: var(--guit-sem-color-background-neutral-3);
+        }
+
+        #{ $this }__field_addon_before {
+            border-inline-start-color: var(--guit-sem-color-border-neutral-2);
+        }
+
+        #{ $this }__field_addon_after {
+            border-inline-end-color: var(--guit-sem-color-border-neutral-2);
         }
     }
 

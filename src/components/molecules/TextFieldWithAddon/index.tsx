@@ -1,1 +1,1 @@
-export { ITextFieldWithAddonProps, default } from "./TextFieldWithAddon";
+export { ITextFieldAddonConfig, ITextFieldWithAddonProps, default } from "./TextFieldWithAddon";

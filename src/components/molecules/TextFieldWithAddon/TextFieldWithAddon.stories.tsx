@@ -1,11 +1,25 @@
 import { Meta, StoryObj } from "@storybook/react";
 
-import { CurrencyGlobal, Info } from "@geneui/icons";
+import { Globe, Info } from "@geneui/icons";
+
+// Components
+import { IDropdownOption } from "@components/molecules/Dropdown";
 
 // Helpers
 import { args, propCategory } from "../../../../stories/assets/storybook.globals";
 // Components
 import TextFieldWithAddon, { ITextFieldWithAddonProps } from "./index";
+
+const currencyOptions: IDropdownOption[] = [
+    { id: 1, label: "USD", value: "usd" },
+    { id: 2, label: "EUR", value: "eur" },
+    { id: 3, label: "AMD", value: "amd" }
+];
+
+const protocolOptions: IDropdownOption[] = [
+    { id: 1, label: "https://", value: "https" },
+    { id: 2, label: "http://", value: "http" }
+];
 
 const meta: Meta<ITextFieldWithAddonProps> = {
     title: "Molecules/TextFieldWithAddon",
@@ -32,14 +46,16 @@ const meta: Meta<ITextFieldWithAddonProps> = {
         onFocus: args({ control: "false", ...propCategory.action }),
         onBlur: args({ control: "false", ...propCategory.action }),
         onKeyDown: args({ control: "false", ...propCategory.action }),
-        onClear: args({ control: "false", ...propCategory.action })
+        onClear: args({ control: "false", ...propCategory.action }),
+        addonConfig: args({ control: "object", ...propCategory.content })
     },
     args: {
         size: "medium",
         status: "rest",
         label: "Label",
         helperText: "Helper text",
-        placeholder: "Placeholder"
+        placeholder: "Placeholder",
+        addonConfig: { options: currencyOptions, defaultValue: "usd" }
     }
 };
 
@@ -51,9 +67,12 @@ export const Default: Story = {};
 
 export const WithIcons: Story = {
     args: {
-        IconBefore: Info,
-        IconAfter: CurrencyGlobal,
+        label: "Website",
+        placeholder: "example.com",
+        defaultValue: "example.com",
+        IconBefore: Globe,
+        IconAfter: Info,
         clearable: true,
-        defaultValue: "Value"
+        addonConfig: { position: "before", options: protocolOptions, defaultValue: "https" }
     }
 };

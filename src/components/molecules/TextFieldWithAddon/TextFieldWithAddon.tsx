@@ -8,12 +8,40 @@ import { IconProps, X } from "@geneui/icons";
 import Button from "@components/atoms/Button";
 import HelperText from "@components/atoms/HelperText";
 import Label from "@components/atoms/Label";
+import { IDropdownOption } from "@components/molecules/Dropdown";
 
 // Constants
 import { actionButtonSizeMap, helperTextSizeMap, iconSizeMap, labelSizeMap } from "./constants";
+// Components
+import TextFieldAddon from "./TextFieldAddon/TextFieldAddon";
 
 // Styles
 import "./TextFieldWithAddon.scss";
+
+interface ITextFieldAddonConfig {
+    /**
+     * Side of the field the addon is attached to.<br>
+     * Possible values: `before | after`
+     * @default "after"
+     */
+    position?: "before" | "after";
+    /**
+     * Options of the addon dropdown.
+     */
+    options: IDropdownOption[];
+    /**
+     * `value` of the selected option; the addon shows that option's `label` (controlled).
+     */
+    value?: string | null;
+    /**
+     * `value` of the option selected initially; the addon shows that option's `label` (uncontrolled).
+     */
+    defaultValue?: string | null;
+    /**
+     * Text shown in the addon when no option is selected.
+     */
+    placeholder?: string;
+}
 
 interface ITextFieldWithAddonProps {
     /**
@@ -110,6 +138,10 @@ interface ITextFieldWithAddonProps {
      * Icon rendered inside the field, after the input.
      */
     IconAfter?: FC<IconProps>;
+    /**
+     * Dropdown addon joined to the start or end of the field.
+     */
+    addonConfig?: ITextFieldAddonConfig;
 }
 
 const normalizeInputValue = (input?: string | number | null) => {
@@ -142,7 +174,8 @@ const TextFieldWithAddon: FC<ITextFieldWithAddonProps> = ({
     clearable,
     onClear,
     IconBefore,
-    IconAfter
+    IconAfter,
+    addonConfig
 }) => {
     const inputRef = useRef<HTMLInputElement | null>(null);
     const inputId = useMemo(() => id || `default-id-${nanoid()}`, [id]);
@@ -153,6 +186,22 @@ const TextFieldWithAddon: FC<ITextFieldWithAddonProps> = ({
 
     const isClearVisible = clearable && inputValue.length > 0 && !disabled && !readOnly;
     const hasEndContent = isClearVisible || !!IconAfter;
+
+    const addonPosition = addonConfig?.position ?? "after";
+    const hasAddon = !!addonConfig;
+
+    const addon = addonConfig && (
+        <TextFieldAddon
+            position={addonPosition}
+            size={size}
+            options={addonConfig.options}
+            value={addonConfig.value}
+            defaultValue={addonConfig.defaultValue}
+            placeholder={addonConfig.placeholder}
+            disabled={disabled}
+            readOnly={readOnly}
+        />
+    );
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
         if (!isControlled) setInternalValue(event.target.value);
@@ -190,53 +239,58 @@ const TextFieldWithAddon: FC<ITextFieldWithAddonProps> = ({
                     size={labelSizeMap[size]}
                 />
             )}
-            <div
-                className={classNames("textFieldWithAddon__field", {
-                    textFieldWithAddon__field_iconBefore: !!IconBefore,
-                    textFieldWithAddon__field_iconAfter: hasEndContent
-                })}
-            >
-                {IconBefore && (
-                    <span className="textFieldWithAddon__icon">
-                        <IconBefore size={iconSizeMap[size]} />
-                    </span>
-                )}
-                <input
-                    ref={inputRef}
-                    id={inputId}
-                    className="textFieldWithAddon__input"
-                    type="text"
-                    value={inputValue}
-                    placeholder={placeholder}
-                    required={required}
-                    disabled={disabled}
-                    readOnly={readOnly}
-                    onChange={handleChange}
-                    onFocus={onFocus}
-                    onBlur={onBlur}
-                    onKeyDown={onKeyDown}
-                    aria-label={ariaLabel}
-                    aria-required={required}
-                    aria-invalid={status === "error"}
-                />
-                {hasEndContent && (
-                    <span className="textFieldWithAddon__actions">
-                        {isClearVisible && (
-                            <Button
-                                Icon={X}
-                                appearance="secondary"
-                                size={actionButtonSizeMap[size]}
-                                layout="text"
-                                onClick={handleClear}
-                            />
-                        )}
-                        {IconAfter && (
-                            <span className="textFieldWithAddon__icon">
-                                <IconAfter size={iconSizeMap[size]} />
-                            </span>
-                        )}
-                    </span>
-                )}
+            <div className="textFieldWithAddon__control">
+                {addonPosition === "before" && addon}
+                <div
+                    className={classNames("textFieldWithAddon__field", {
+                        textFieldWithAddon__field_iconBefore: !!IconBefore,
+                        textFieldWithAddon__field_iconAfter: hasEndContent,
+                        [`textFieldWithAddon__field_addon_${addonPosition}`]: hasAddon
+                    })}
+                >
+                    {IconBefore && (
+                        <span className="textFieldWithAddon__icon">
+                            <IconBefore size={iconSizeMap[size]} />
+                        </span>
+                    )}
+                    <input
+                        ref={inputRef}
+                        id={inputId}
+                        className="textFieldWithAddon__input"
+                        type="text"
+                        value={inputValue}
+                        placeholder={placeholder}
+                        required={required}
+                        disabled={disabled}
+                        readOnly={readOnly}
+                        onChange={handleChange}
+                        onFocus={onFocus}
+                        onBlur={onBlur}
+                        onKeyDown={onKeyDown}
+                        aria-label={ariaLabel}
+                        aria-required={required}
+                        aria-invalid={status === "error"}
+                    />
+                    {hasEndContent && (
+                        <span className="textFieldWithAddon__actions">
+                            {isClearVisible && (
+                                <Button
+                                    Icon={X}
+                                    appearance="secondary"
+                                    size={actionButtonSizeMap[size]}
+                                    layout="text"
+                                    onClick={handleClear}
+                                />
+                            )}
+                            {IconAfter && (
+                                <span className="textFieldWithAddon__icon">
+                                    <IconAfter size={iconSizeMap[size]} />
+                                </span>
+                            )}
+                        </span>
+                    )}
+                </div>
+                {addonPosition === "after" && addon}
             </div>
             {helperText && (
                 <HelperText
@@ -251,4 +305,4 @@ const TextFieldWithAddon: FC<ITextFieldWithAddonProps> = ({
     );
 };
 
-export { ITextFieldWithAddonProps, TextFieldWithAddon as default };
+export { ITextFieldAddonConfig, ITextFieldWithAddonProps, TextFieldWithAddon as default };
