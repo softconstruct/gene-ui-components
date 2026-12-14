@@ -1,0 +1,244 @@
+import React, { FC, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import classNames from "classnames";
+
+import { CaretDownFilled } from "@geneui/icons";
+
+// Components
+import { IDropdownOption } from "@components/molecules/Dropdown";
+
+import DropdownPopover, { IDropdownPopoverRef, useDropdownSelection } from "@internal/components/DropdownPopover";
+
+// Hooks
+import { useWindowSize } from "@hooks/index";
+
+// Helpers
+import { getCompactSelectedView } from "../../../../helpers";
+// Constants
+import { iconSizeMap } from "../constants";
+
+// Styles
+import "./TextFieldAddon.scss";
+
+interface ITextFieldAddonProps {
+    /**
+     * Side of the field the addon is attached to.<br>
+     * Possible values: `before | after`
+     */
+    position: "before" | "after";
+    /**
+     * Size of the `TextFieldWithAddon` the addon belongs to.<br>
+     * Possible values: `large | medium | small`
+     */
+    size: "large" | "medium" | "small";
+    /**
+     * Options of the addon dropdown.
+     */
+    options: IDropdownOption[];
+    /**
+     * Selection mode of the addon dropdown.<br>
+     * Possible values: `single | multi`
+     * @default "single"
+     */
+    variant?: "single" | "multi";
+    /**
+     * `value` of the selected option; the addon shows that option's `label` (controlled, `single` variant).
+     */
+    value?: string | null;
+    /**
+     * `value` of the option selected initially; the addon shows that option's `label` (uncontrolled, `single` variant).
+     */
+    defaultValue?: string | null;
+    /**
+     * `value`s of the selected options (controlled, `multi` variant).
+     */
+    values?: string[];
+    /**
+     * `value`s of the options selected initially (uncontrolled, `multi` variant).
+     */
+    defaultValues?: string[];
+    /**
+     * Text shown when no option is selected.
+     */
+    placeholder?: string;
+    /**
+     * Label of the select-all checkbox in the menu (`multi` variant).
+     */
+    selectAllLabel?: string;
+    /**
+     * Label of the clear button in the menu (`multi` variant).
+     */
+    clearLabel?: string;
+    /**
+     * Shows the addon as disabled.
+     */
+    disabled?: boolean;
+    /**
+     * Shows the addon as read-only.
+     */
+    readOnly?: boolean;
+    /**
+     * Called with the selected option (`single` variant), the selected options (`multi` variant), or `null`.
+     */
+    onChange?: (value: IDropdownOption | IDropdownOption[] | null) => void;
+}
+
+/**
+ * Dropdown trigger of `TextFieldWithAddon`, joined to the start or end of the field.
+ */
+const TextFieldAddon: FC<ITextFieldAddonProps> = ({
+    position,
+    size,
+    options,
+    variant = "single",
+    value,
+    defaultValue,
+    values,
+    defaultValues,
+    placeholder,
+    selectAllLabel,
+    clearLabel,
+    disabled,
+    readOnly,
+    onChange
+}) => {
+    const [isOpen, setIsOpen] = useState(false);
+    const [popoverProps, setPopoverProps] = useState<Record<string, unknown>>({});
+    const dropdownPopoverRef = useRef<IDropdownPopoverRef | null>(null);
+    const inputRef = useRef<HTMLInputElement | null>(null);
+    const [inputWidth, setInputWidth] = useState(0);
+    const { width: windowWidth } = useWindowSize();
+    const isMulti = variant === "multi";
+
+    const {
+        selectedSingleValue,
+        selectedMultipleValues,
+        selectedValues,
+        selectedSingleOption,
+        selectedMultiOptions,
+        selectAllChecked,
+        selectAllIndeterminate,
+        clearDisabled,
+        selectOption,
+        selectAll,
+        clear
+    } = useDropdownSelection({
+        variant,
+        options,
+        value,
+        defaultValue,
+        values,
+        defaultValues,
+        disabled,
+        readOnly,
+        onChange
+    });
+
+    useEffect(() => {
+        const inputNode = inputRef.current;
+        if (!inputNode) return;
+        setInputWidth(inputNode.clientWidth);
+    }, [windowWidth, selectedSingleValue, selectedMultipleValues, size]);
+
+    const selectedView = useMemo(() => {
+        if (isMulti) {
+            const selectedLabels = selectedMultiOptions.map((option) => option.label);
+            return getCompactSelectedView(selectedLabels, inputWidth, inputRef.current);
+        }
+
+        return { visibleText: selectedSingleOption?.label || "", suffixText: "" };
+    }, [isMulti, selectedMultiOptions, selectedSingleOption, inputWidth]);
+
+    const selectedLabel = [selectedView.visibleText, selectedView.suffixText].filter(Boolean).join(" ");
+    const isInteractive = !disabled && !readOnly;
+
+    const toggleOpen = () => {
+        if (!isInteractive) return;
+        setIsOpen((prev) => !prev);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (!isInteractive) return;
+
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggleOpen();
+        }
+
+        if (event.key === "ArrowDown") {
+            event.preventDefault();
+            dropdownPopoverRef.current?.focusOption(0);
+            if (!isOpen) setIsOpen(true);
+        }
+    };
+
+    const handleOptionSelect = (option: IDropdownOption) => {
+        if (disabled || readOnly || option.disabled) return;
+
+        selectOption(option);
+        if (!isMulti) setIsOpen(false);
+    };
+
+    return (
+        <>
+            <div
+                {...popoverProps}
+                className={classNames(
+                    "textFieldAddon",
+                    `textFieldAddon_size_${size}`,
+                    `textFieldAddon_position_${position}`,
+                    {
+                        textFieldAddon_disabled: disabled,
+                        textFieldAddon_readOnly: readOnly && !disabled
+                    }
+                )}
+                role="button"
+                tabIndex={disabled ? -1 : 0}
+                aria-label={selectedLabel || placeholder}
+                aria-disabled={disabled}
+                onClick={toggleOpen}
+                onKeyDown={handleKeyDown}
+            >
+                <input
+                    ref={inputRef}
+                    className="textFieldAddon__input"
+                    value={selectedView.visibleText}
+                    placeholder={placeholder}
+                    readOnly
+                    disabled={disabled}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                />
+                {selectedView.suffixText && (
+                    <span className="textFieldAddon__suffix" aria-hidden="true">
+                        {selectedView.suffixText}
+                    </span>
+                )}
+                <span className="textFieldAddon__icon">
+                    <CaretDownFilled size={iconSizeMap[size]} />
+                </span>
+            </div>
+            <DropdownPopover
+                ref={dropdownPopoverRef}
+                open={isOpen}
+                setProps={setPopoverProps}
+                onClose={() => setIsOpen(false)}
+                position={position === "after" ? "bottom-right" : "bottom-left"}
+                disableMobileSpreadsheet
+                size={size}
+                variant={variant}
+                options={options}
+                selectedValues={selectedValues}
+                onOptionSelect={handleOptionSelect}
+                selectAllLabel={selectAllLabel}
+                selectAllChecked={selectAllChecked}
+                selectAllIndeterminate={selectAllIndeterminate}
+                onSelectAll={selectAll}
+                clearLabel={clearLabel}
+                clearDisabled={clearDisabled}
+                onClear={clear}
+            />
+        </>
+    );
+};
+
+export { ITextFieldAddonProps, TextFieldAddon as default };

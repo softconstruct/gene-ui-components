@@ -17,9 +17,10 @@ import DropdownPopover, {
 // Hooks
 import { useWindowSize } from "@hooks/index";
 
+// Helpers
+import { getCompactSelectedView } from "../../../helpers";
 // Constants
 import { DEFAULT_CLEAR_LABEL, DEFAULT_SEARCH_PLACEHOLDER, DEFAULT_SELECT_ALL_LABEL } from "./constants";
-import { getCompactSelectedView } from "./helpers";
 // Types
 import { DropdownStatus, DropdownVariant, IDropdownFooterActions, IDropdownOption } from "./types";
 

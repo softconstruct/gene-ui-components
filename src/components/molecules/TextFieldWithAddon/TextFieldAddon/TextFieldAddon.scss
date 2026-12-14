@@ -1,0 +1,129 @@
+@use "../../../../assets/styles/mixins" as mixins;
+
+.textFieldAddon {
+    $this: &;
+
+    position: relative;
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    width: var(--guit-sem-dimension-width-5xlarge);
+    min-width: var(--guit-sem-dimension-width-4xlarge);
+    border-width: var(--guit-ref-border-width-thin);
+    border-style: var(--guit-ref-border-style-solid);
+    border-color: var(--guit-sem-color-border-neutral-2);
+    color: var(--guit-sem-color-foreground-neutral-2);
+    cursor: pointer;
+    user-select: none;
+
+    @include mixins.media-hover {
+        &:hover {
+            background-color: var(--guit-sem-color-background-neutral-1-hover);
+        }
+    }
+
+    &:active {
+        background-color: var(--guit-sem-color-background-neutral-1-pressed);
+    }
+
+    &:focus-visible {
+        z-index: 2;
+    }
+
+    &__input {
+        flex: 1 1 auto;
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        border: none;
+        background-color: transparent;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        outline: none;
+        text-overflow: ellipsis;
+        pointer-events: none;
+
+        &::placeholder {
+            color: var(--guit-sem-color-foreground-neutral-1);
+        }
+    }
+
+    &__suffix {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        color: var(--guit-sem-color-foreground-neutral-1);
+    }
+
+    &__icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+    }
+
+    &_size {
+        &_large,
+        &_medium {
+            gap: var(--guit-ref-spacing-xsmall);
+            font-family: var(--guit-sem-font-body-medium-default-medium-font-family);
+            font-size: var(--guit-sem-font-body-medium-default-medium-font-size);
+            font-weight: var(--guit-sem-font-body-medium-default-medium-font-weight);
+            line-height: var(--guit-sem-font-body-medium-default-medium-line-height);
+        }
+
+        &_large {
+            height: var(--guit-sem-dimension-height-large);
+            padding-inline: var(--guit-ref-spacing-large) var(--guit-ref-spacing-medium);
+            border-radius: var(--guit-ref-radius-2xsmall);
+        }
+
+        &_medium {
+            height: var(--guit-sem-dimension-height-medium);
+            padding-inline: var(--guit-ref-spacing-medium) var(--guit-ref-spacing-xsmall);
+            border-radius: var(--guit-ref-radius-3xsmall);
+        }
+
+        &_small {
+            gap: var(--guit-ref-spacing-2xsmall);
+            height: var(--guit-sem-dimension-height-small);
+            padding-inline: var(--guit-ref-spacing-medium) var(--guit-ref-spacing-xsmall);
+            border-radius: var(--guit-ref-radius-3xsmall);
+            font-family: var(--guit-sem-font-caption-large-medium-font-family);
+            font-size: var(--guit-sem-font-caption-large-medium-font-size);
+            font-weight: var(--guit-sem-font-caption-large-medium-font-weight);
+            line-height: var(--guit-sem-font-caption-large-medium-line-height);
+            letter-spacing: var(--guit-sem-font-caption-large-medium-letter-spacing);
+        }
+    }
+
+    &_position {
+        &_before {
+            border-start-end-radius: 0;
+            border-end-end-radius: 0;
+        }
+
+        &_after {
+            border-start-start-radius: 0;
+            border-end-start-radius: 0;
+        }
+    }
+
+    &_readOnly {
+        border-color: transparent;
+        background-color: var(--guit-sem-color-background-neutral-3);
+        cursor: default;
+        pointer-events: none;
+    }
+
+    &_disabled {
+        border-color: var(--guit-sem-color-border-disabled-1);
+        color: var(--guit-sem-color-foreground-disabled);
+        pointer-events: none;
+
+        #{ $this }__input::placeholder,
+        #{ $this }__suffix {
+            color: var(--guit-sem-color-foreground-disabled);
+        }
+    }
+}
