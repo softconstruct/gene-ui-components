@@ -86,6 +86,8 @@ const PartnersPopover: FC<IPartnersPopoverProps> = ({
     const [selectedItemTop, setSelectedItemTop] = useState(0);
     const listRef = useRef<HTMLDivElement>(null);
 
+    const isRTL = document.dir === "rtl";
+
     const searchTerm = searchValue.trim().toLowerCase();
     const filteredPartners = partners.filter(
         (partner) =>
@@ -126,7 +128,7 @@ const PartnersPopover: FC<IPartnersPopoverProps> = ({
             setProps={setProps}
             open={open}
             onClose={onClose}
-            position="bottom-center"
+            position={`${isRTL ? "bottom-left" : "bottom-right"}`}
             size="medium"
             withArrow={false}
             margin={POPOVER_GAP_FROM_TARGET}
