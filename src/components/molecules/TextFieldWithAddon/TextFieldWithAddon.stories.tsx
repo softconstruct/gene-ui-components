@@ -1,3 +1,4 @@
+import React, { useState } from "react";
 import { Meta, StoryObj } from "@storybook/react";
 
 import { Globe, Info } from "@geneui/icons";
@@ -75,4 +76,23 @@ export const WithIcons: Story = {
         clearable: true,
         addonConfig: { position: "before", options: protocolOptions, defaultValue: "https" }
     }
+};
+
+const ControlledAddonStory = (renderProps: ITextFieldWithAddonProps) => {
+    const [currency, setCurrency] = useState<string | null>("eur");
+
+    return (
+        <TextFieldWithAddon
+            {...renderProps}
+            addonConfig={{
+                options: currencyOptions,
+                value: currency,
+                onChange: (option) => setCurrency(option?.value ?? null)
+            }}
+        />
+    );
+};
+
+export const ControlledAddon: Story = {
+    render: (renderProps) => <ControlledAddonStory {...renderProps} />
 };

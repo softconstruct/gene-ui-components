@@ -41,6 +41,10 @@ interface ITextFieldAddonConfig {
      * Text shown in the addon when no option is selected.
      */
     placeholder?: string;
+    /**
+     * Called with the option selected in the addon.
+     */
+    onChange?: (option: IDropdownOption | null) => void;
 }
 
 interface ITextFieldWithAddonProps {
@@ -198,6 +202,7 @@ const TextFieldWithAddon: FC<ITextFieldWithAddonProps> = ({
             value={addonConfig.value}
             defaultValue={addonConfig.defaultValue}
             placeholder={addonConfig.placeholder}
+            onChange={addonConfig.onChange}
             disabled={disabled}
             readOnly={readOnly}
         />
