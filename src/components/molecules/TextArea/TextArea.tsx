@@ -101,7 +101,7 @@ interface ITextAreaProps {
      */
     characterLimit?: number;
     /**
-     * When `true`, shows a button in the corner of the field that copies the current value to the clipboard.
+     * When `true`, shows a button in the corner of the field that copies the current value to the clipboard. The button is hidden while the field is empty.
      */
     copyable?: boolean;
     /**
@@ -296,7 +296,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
                             />
                         </div>
                     </Scrollbar>
-                    {copyable && (
+                    {copyable && inputValue && (
                         <span className={`textArea__actions textArea__actions_size_${size}`}>
                             <Copy
                                 value={inputValue}

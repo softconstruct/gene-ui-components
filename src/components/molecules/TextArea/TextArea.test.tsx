@@ -265,25 +265,39 @@ describe("TextArea ", () => {
         expect(wrapper.find(".textArea__content").hasClass("textArea__content_copyable")).toBeTruthy();
     });
 
+    it("should render Copy only while the field has a value", () => {
+        const wrapper = setup.setProps({ copyable: true });
+
+        expect(wrapper.find(Copy).exists()).toBeFalsy();
+        expect(wrapper.find(".textArea__actions").exists()).toBeFalsy();
+        expect(wrapper.find(".textArea__content").hasClass("textArea__content_copyable")).toBeTruthy();
+
+        wrapper.find("textarea").simulate("change", { target: { value: "changed" } });
+        expect(wrapper.find(Copy).prop("value")).toEqual("changed");
+
+        wrapper.find("textarea").simulate("change", { target: { value: "" } });
+        expect(wrapper.find(Copy).exists()).toBeFalsy();
+    });
+
     it.each<[ITextAreaProps["size"], string]>([
         ["large", "small"],
         ["medium", "small"],
         ["small", "smallNudge"]
     ])("should pass the matching size to Copy for %s size", (size, expected) => {
-        const wrapper = setup.setProps({ size, copyable: true });
+        const wrapper = setup.setProps({ size, copyable: true, value: "test-value" });
 
         expect(wrapper.find(Copy).prop("size")).toEqual(expected);
         expect(wrapper.find(".textArea__actions").hasClass(`textArea__actions_size_${size}`)).toBeTruthy();
     });
 
     it("should disable Copy when disabled", () => {
-        const wrapper = setup.setProps({ copyable: true, disabled: true });
+        const wrapper = setup.setProps({ copyable: true, disabled: true, value: "test-value" });
 
         expect(wrapper.find(Copy).prop("disabled")).toBeTruthy();
     });
 
     it("should not disable Copy when readOnly", () => {
-        const wrapper = setup.setProps({ copyable: true, readOnly: true });
+        const wrapper = setup.setProps({ copyable: true, readOnly: true, value: "test-value" });
 
         expect(wrapper.find(Copy).prop("disabled")).toBeFalsy();
     });
