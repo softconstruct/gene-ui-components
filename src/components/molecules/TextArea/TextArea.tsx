@@ -268,7 +268,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
                     })}
                     style={{ height: dimensions.height }}
                 >
-                    <Scrollbar>
+                    <Scrollbar className="textArea__scrollbar">
                         <div
                             className={classNames(`textArea__content textArea__content_size_${size}`, {
                                 textArea__content_copyable: copyable
