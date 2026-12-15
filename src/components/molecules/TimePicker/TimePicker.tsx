@@ -1,4 +1,4 @@
-import React, { ChangeEvent, FocusEvent, forwardRef, KeyboardEvent, useMemo } from "react";
+import React, { FocusEvent, forwardRef, KeyboardEvent, useMemo } from "react";
 import classNames from "classnames";
 import { nanoid } from "nanoid/non-secure";
 
@@ -7,26 +7,26 @@ import { Clock } from "@geneui/icons";
 // Components
 import Label from "@components/atoms/Label";
 
-import PickerInput from "./components/PickerInput/PickerInput";
-import PickerPopover from "./components/PickerPopover/PickerPopover";
+import { createMaskTrack, DEFAULT_ID_PREFIX, PickerInput, textSizeMap } from "@internal/components/Picker";
+
+import TimePickerPopover from "./components/TimePickerPopover/TimePickerPopover";
 // Constants
 import {
-    DEFAULT_ID_PREFIX,
     MASK_REPLACEMENT_12H,
     MASK_REPLACEMENT_24H,
     MASK_SLOT_RULES_12H,
     MASK_SLOT_RULES_24H,
-    textSizeMap,
     TIME_PICKER_INPUT_MASK,
     TIME_PICKER_INPUT_MASK_WITH_MERIDIEM
 } from "./constants";
 // Helpers
-import { createMaskTrack, resolveLocalization } from "./helpers";
+import { resolveLocalization } from "./helpers";
 // Hooks
 import { useRangeTimePicker, useSingleTimePicker } from "./hooks/useTimePicker";
 // Types
 import {
     ITimePickerLocalization,
+    TimePickerChangeEvent,
     TimePickerFormat,
     TimePickerRangeFields,
     TimePickerRangeValue,
@@ -99,7 +99,7 @@ interface ITimePickerBaseProps {
      * Clock format of both the input and the popover: `24h` reads and writes `HH:mm:ss`
      * (`18:45:00`), `12h` reads and writes `hh:mm:ss AM|PM` (`06:45:00 PM`) and adds the AM/PM column.
      * A 24-hour time typed in the 12-hour format (`19:30:00`) is converted (`07:30:00 PM`) when the
-     * field is left. An existing value is converted when the format changes.
+     * field is left or `Enter` is pressed. An existing value is converted when the format changes.
      * @default "24h"
      */
     format?: TimePickerFormat;
@@ -156,14 +156,15 @@ interface ISingleTimePickerProps extends ITimePickerBaseProps {
     /**
      * Callback function that is triggered when the time picker value changes: while the user types
      * (the text as typed, which can be incomplete), on a pick from the popover, on clear and when the
-     * field is left with typed text that had to be completed or corrected. `onBlur` reports the
-     * final value once the user is done.
+     * field is left, or `Enter` is pressed, with typed text that had to be completed or corrected.
+     * `onBlur` reports the final value once the user is done.
      * @param event `event.target.value` is the time string (an empty string when the value was
      * cleared) and `event.target.name` the `name` of the input. Typing reports the input's own
-     * change event; a pick, a clear and the blur commit have none, so the click, key or blur event
-     * that caused them is reported, with the input as its `target`.
+     * change event; a pick, a clear and the blur commit have none, so a copy of the click, key or blur
+     * event that caused them is reported (`event.type` tells which). Its `target` is then not the
+     * `<input>` element: it only has the `name`, the `id` and the `value`, so rely on nothing else.
      */
-    onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+    onChange?: (event: TimePickerChangeEvent) => void;
 }
 
 interface IRangeTimePickerProps extends Omit<ITimePickerBaseProps, "onFocus" | "onBlur" | "onKeyDown"> {
@@ -200,11 +201,7 @@ interface IRangeTimePickerProps extends Omit<ITimePickerBaseProps, "onFocus" | "
      * @param value both values as `{ start, end }` time strings, an empty string for an empty field
      * @param field the field that changed; `start` when both fields were cleared
      */
-    onChange?: (
-        event: ChangeEvent<HTMLInputElement>,
-        value: TimePickerRangeValue,
-        field: TimePickerRangeFields
-    ) => void;
+    onChange?: (event: TimePickerChangeEvent, value: TimePickerRangeValue, field: TimePickerRangeFields) => void;
     /**
      * Callback function which triggers when one of the inputs is getting focused.
      * @param event
@@ -231,6 +228,12 @@ interface IRangeTimePickerProps extends Omit<ITimePickerBaseProps, "onFocus" | "
 type PickerSetupOptions = Pick<ITimePickerBaseProps, "id" | "format" | "localization" | "disabled" | "readOnly">;
 
 /**
+ * Every input is sized for the longest value it can hold, so the field keeps the same width in both
+ * formats and never clips the AM/PM suffix.
+ */
+const INPUT_SIZE = TIME_PICKER_INPUT_MASK_WITH_MERIDIEM.length + 1;
+
+/**
  * Derived values shared by both pickers: ids, texts, the mask of the active format, and the
  * read-only state, which `disabled` takes precedence over.
  */
@@ -253,7 +256,8 @@ const usePickerSetup = ({ id, format = "24h", localization, disabled, readOnly }
         mask,
         maskReplacement: is12Hour ? MASK_REPLACEMENT_12H : MASK_REPLACEMENT_24H,
         maskTrack,
-        inputMode: is12Hour ? undefined : ("numeric" as const)
+        inputMode: is12Hour ? undefined : ("numeric" as const),
+        inputSize: INPUT_SIZE
     };
 };
 
@@ -325,8 +329,9 @@ const SingleTimePicker = forwardRef<HTMLDivElement, ISingleTimePickerProps>(
                     maskReplacement={setup.maskReplacement}
                     maskTrack={setup.maskTrack}
                     inputMode={setup.inputMode}
+                    inputSize={setup.inputSize}
                 />
-                <PickerPopover
+                <TimePickerPopover
                     {...popoverProps}
                     id={setup.popoverId}
                     size={size}
@@ -409,8 +414,9 @@ const RangeTimePicker = forwardRef<HTMLDivElement, IRangeTimePickerProps>(
                     maskReplacement={setup.maskReplacement}
                     maskTrack={setup.maskTrack}
                     inputMode={setup.inputMode}
+                    inputSize={setup.inputSize}
                 />
-                <PickerPopover
+                <TimePickerPopover
                     {...popoverProps}
                     id={setup.popoverId}
                     size={size}
