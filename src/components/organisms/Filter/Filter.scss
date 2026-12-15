@@ -1,0 +1,7 @@
+.filter {
+    // Both wrappers exist only for keyboard and form behavior: they must not change the layout of what they hold
+    &__fields,
+    &__saveForm {
+        display: contents;
+    }
+}
