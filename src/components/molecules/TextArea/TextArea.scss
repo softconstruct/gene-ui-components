@@ -231,11 +231,23 @@
         mask-repeat: no-repeat;
         touch-action: none;
         user-select: none;
-        cursor: nwse-resize;
 
         [dir="rtl"] & {
             transform: scaleX(-1);
-            cursor: nesw-resize;
+        }
+
+        &_direction {
+            &_vertical {
+                cursor: ns-resize;
+            }
+
+            &_all {
+                cursor: nwse-resize;
+
+                [dir="rtl"] & {
+                    cursor: nesw-resize;
+                }
+            }
         }
     }
 

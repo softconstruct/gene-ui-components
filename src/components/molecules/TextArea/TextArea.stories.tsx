@@ -38,7 +38,7 @@ const meta: Meta<ITextAreaProps> = {
     args: {
         size: "large",
         status: "rest",
-        resize: "all",
+        resize: "vertical",
         label: "Label",
         placeholder: "Placeholder",
         helperText: "Helper Text",
@@ -105,7 +105,7 @@ export const States: Story = {
     }
 };
 
-const resizeDirections: NonNullable<ITextAreaProps["resize"]>[] = ["none", "all"];
+const resizeDirections: NonNullable<ITextAreaProps["resize"]>[] = ["none", "vertical", "all"];
 
 export const Resize: Story = {
     render: (props) => (

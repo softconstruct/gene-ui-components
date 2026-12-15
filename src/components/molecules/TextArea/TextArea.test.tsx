@@ -288,8 +288,18 @@ describe("TextArea ", () => {
         expect(wrapper.find(Copy).prop("disabled")).toBeFalsy();
     });
 
-    it("should render the resize handle by default", () => {
-        expect(setup.find(".textArea__resizeHandle").exists()).toBeTruthy();
+    it("should have vertical resize by default", () => {
+        expect(
+            setup.find(".textArea__resizeHandle").hasClass("textArea__resizeHandle_direction_vertical")
+        ).toBeTruthy();
+    });
+
+    it.each<ITextAreaProps["resize"]>(["vertical", "all"])("should have %s resize", (resize) => {
+        const wrapper = setup.setProps({ resize });
+
+        expect(
+            wrapper.find(".textArea__resizeHandle").hasClass(`textArea__resizeHandle_direction_${resize}`)
+        ).toBeTruthy();
     });
 
     it("should draw the resize handle from the asset", () => {
@@ -302,14 +312,18 @@ describe("TextArea ", () => {
         expect(wrapper.find(".textArea__resizeHandle").exists()).toBeFalsy();
     });
 
-    it("should resize on handle drag", () => {
-        const handle = () => setup.find(".textArea__resizeHandle");
+    it.each<[ITextAreaProps["resize"], number | undefined, number]>([
+        ["vertical", undefined, 30],
+        ["all", 20, 30]
+    ])("should resize on handle drag when resize is %s", (resize, width, height) => {
+        const wrapper = setup.setProps({ resize });
+        const handle = () => wrapper.find(".textArea__resizeHandle");
 
         handle().simulate("pointerDown", { clientX: 100, clientY: 100, pointerId: 1 });
         handle().simulate("pointerMove", { clientX: 120, clientY: 130, pointerId: 1 });
 
-        expect(setup.find(".textArea").prop("style")?.width).toEqual(20);
-        expect(setup.find(".textArea__wrapper").prop("style")?.height).toEqual(30);
+        expect(wrapper.find(".textArea").prop("style")?.width).toEqual(width);
+        expect(wrapper.find(".textArea__wrapper").prop("style")?.height).toEqual(height);
     });
 
     it("should not resize below zero", () => {

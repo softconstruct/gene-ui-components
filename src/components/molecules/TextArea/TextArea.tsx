@@ -113,11 +113,11 @@ interface ITextAreaProps {
      */
     copiedTooltipText?: string;
     /**
-     * Whether the user can resize the field by dragging the handle in its corner.<br>
-     * Possible values: `none | all`
-     * @default "all"
+     * Direction in which the user can resize the field by dragging the handle in its corner.<br>
+     * Possible values: `none | vertical | all`
+     * @default "vertical"
      */
-    resize?: "none" | "all";
+    resize?: "none" | "vertical" | "all";
     /**
      * Callback triggered when the value changes.
      * event - React change event with textarea details
@@ -177,7 +177,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
             copyable,
             copyTooltipText,
             copiedTooltipText,
-            resize = "all",
+            resize = "vertical",
             onChange,
             onFocus,
             onBlur,
@@ -236,10 +236,11 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
             const deltaX = (event.clientX - start.x) * (start.isRtl ? -1 : 1);
             const deltaY = event.clientY - start.y;
 
-            setDimensions({
-                width: Math.max(start.width + deltaX, 0),
+            setDimensions((prev) => ({
+                ...prev,
+                ...(resize === "all" && { width: Math.max(start.width + deltaX, 0) }),
                 height: Math.max(start.height + deltaY, 0)
-            });
+            }));
         };
 
         const handleResizeEnd = () => {
@@ -309,7 +310,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
                     )}
                     {resize !== "none" && (
                         <span
-                            className="textArea__resizeHandle"
+                            className={`textArea__resizeHandle textArea__resizeHandle_direction_${resize}`}
                             aria-hidden="true"
                             onPointerDown={handleResizeStart}
                             onPointerMove={handleResizeMove}
