@@ -65,8 +65,8 @@ const sampleText = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam
 export const Default: Story = {
     render: (props) => (
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-            <StoryTemplate {...props} />
-            <StoryTemplate {...props} label={undefined} helperText={undefined} characterLimit={undefined} />
+            <TextArea {...props} />
+            <TextArea {...props} label={undefined} helperText={undefined} characterLimit={undefined} />
         </div>
     )
 };
@@ -89,14 +89,12 @@ const states: { label: string; props: ITextAreaProps }[] = [
 
 export const States: Story = {
     render: (props) => (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 280px)", gap: 24, alignItems: "start" }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-                {states.map((state) => (
-                    <TextArea key={state.label} {...props} {...state.props} size="large" label={state.label} />
-                ))}
-            </div>
-            <TextArea {...props} size="medium" label="Medium" />
-            <TextArea {...props} size="small" label="Small" />
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 24 }}>
+            {states.map((state) => (
+                <StoryTemplate key={state.label} {...props} {...state.props} label={state.label} />
+            ))}
+            <StoryTemplate {...props} size="medium" label="Medium" />
+            <StoryTemplate {...props} size="small" label="Small" />
         </div>
     ),
     args: {
