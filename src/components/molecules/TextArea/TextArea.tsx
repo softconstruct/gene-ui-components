@@ -63,9 +63,9 @@ interface ITextAreaProps {
      */
     infoText?: string;
     /**
-     * Controlled value of the `TextArea`.
+     * Controlled value of the `TextArea`. `null` is shown as an empty field.
      */
-    value?: string;
+    value?: string | null;
     /**
      * Default value of the `TextArea`. Only provide this if the text area is an `uncontrolled` component; otherwise, use the `value` property.
      */
@@ -192,7 +192,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
         const resizeStartRef = useRef<IResizeStart | null>(null);
         const generatedId = useMemo(() => id || `default-id-${nanoid()}`, [id]);
 
-        const inputValue = value ?? internalValue;
+        const inputValue = isControlled ? (value ?? "") : internalValue;
         const hasCharacterLimit = !!characterLimit;
         const textSize = textSizeMap[size];
 

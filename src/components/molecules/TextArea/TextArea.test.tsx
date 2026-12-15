@@ -171,6 +171,24 @@ describe("TextArea ", () => {
         expect(wrapper.find("textarea").prop("value")).toEqual("test-value");
     });
 
+    it("should be an empty controlled field when value is null", () => {
+        const onChange = jest.fn();
+        const wrapper = mount(<TextArea value={null} defaultValue="test-default" onChange={onChange} />, {
+            wrappingComponent: GeneUIProvider
+        });
+        expect(wrapper.find("textarea").prop("value")).toEqual("");
+
+        wrapper.find("textarea").simulate("change", { target: { value: "changed" } });
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(wrapper.find("textarea").prop("value")).toEqual("");
+
+        wrapper.setProps({ value: "changed" });
+        expect(wrapper.find("textarea").prop("value")).toEqual("changed");
+
+        wrapper.setProps({ value: null });
+        expect(wrapper.find("textarea").prop("value")).toEqual("");
+    });
+
     it("should render defaultValue prop correctly", () => {
         const wrapper = mount(<TextArea defaultValue="test-default" />, { wrappingComponent: GeneUIProvider });
 
