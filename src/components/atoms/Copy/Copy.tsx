@@ -22,12 +22,12 @@ interface ICopyProps {
      */
     contentRef?: RefObject<HTMLElement>;
     /**
-     * Tooltip text to display when the copy action is available. It will be shown when the user hovers over the copy icon.
+     * Tooltip text to display when the copy action is available. It will be shown when the user hovers over the copy icon. Also used as the `aria-label` of the button.
      * @default "Copy"
      */
     copyTooltipText?: string;
     /**
-     * Tooltip text to display when the copy action has been performed. It will be shown when the user clicks on the copy icon.
+     * Tooltip text to display when the copy action has been performed. It will be shown when the user clicks on the copy icon. Also used as the `aria-label` of the button until the copy icon is back.
      * @default "Copied!"
      */
     copiedTooltipText?: string;
@@ -61,6 +61,8 @@ const Copy: FC<ICopyProps> = ({
 }) => {
     const [isCopied, setIsCopied] = useState(false);
 
+    const tooltipText = isCopied ? copiedTooltipText : copyTooltipText;
+
     const copyContent = (e: MouseEvent<HTMLButtonElement>): void => {
         e.stopPropagation();
 
@@ -84,7 +86,7 @@ const Copy: FC<ICopyProps> = ({
     };
 
     return (
-        <Tooltip text={isCopied ? copiedTooltipText : copyTooltipText} isVisible>
+        <Tooltip text={tooltipText} isVisible>
             <Button
                 className={className}
                 Icon={isCopied ? CheckMark : CopyIcon}
@@ -93,6 +95,7 @@ const Copy: FC<ICopyProps> = ({
                 disabled={disabled}
                 appearance={appearance}
                 layout="text"
+                aria-label={tooltipText}
             />
         </Tooltip>
     );
