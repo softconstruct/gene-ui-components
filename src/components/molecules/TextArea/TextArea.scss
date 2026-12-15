@@ -55,8 +55,12 @@
 
         &_disabled {
             border-color: var(--guit-sem-color-border-disabled-1);
-            pointer-events: none;
             user-select: none;
+
+            #{ $the }__actions,
+            #{ $the }__resizeHandle {
+                pointer-events: none;
+            }
 
             #{ $the }__input {
                 color: var(--guit-sem-color-foreground-disabled);
@@ -218,7 +222,7 @@
             }
         }
 
-        &__wrapper:hover &__actions {
+        &__wrapper:not(&__wrapper_disabled):hover &__actions {
             opacity: 1;
         }
     }
