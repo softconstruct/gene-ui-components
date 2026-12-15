@@ -213,7 +213,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
 
         const handleResizeStart = (event: PointerEvent<HTMLSpanElement>) => {
             const wrapper = wrapperRef.current;
-            if (!wrapper) return;
+            if (!wrapper || event.button !== 0) return;
 
             event.preventDefault();
             event.currentTarget.setPointerCapture?.(event.pointerId);

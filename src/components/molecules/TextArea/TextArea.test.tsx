@@ -333,7 +333,7 @@ describe("TextArea ", () => {
         const wrapper = setup.setProps({ resize });
         const handle = () => wrapper.find(".textArea__resizeHandle");
 
-        handle().simulate("pointerDown", { clientX: 100, clientY: 100, pointerId: 1 });
+        handle().simulate("pointerDown", { button: 0, clientX: 100, clientY: 100, pointerId: 1 });
         handle().simulate("pointerMove", { clientX: 120, clientY: 130, pointerId: 1 });
 
         expect(wrapper.find(".textArea").prop("style")?.width).toEqual(width);
@@ -343,7 +343,7 @@ describe("TextArea ", () => {
     it("should not resize below zero", () => {
         const handle = () => setup.find(".textArea__resizeHandle");
 
-        handle().simulate("pointerDown", { clientX: 100, clientY: 100, pointerId: 1 });
+        handle().simulate("pointerDown", { button: 0, clientX: 100, clientY: 100, pointerId: 1 });
         handle().simulate("pointerMove", { clientX: 100, clientY: 50, pointerId: 1 });
 
         expect(setup.find(".textArea__wrapper").prop("style")?.height).toEqual(0);
@@ -352,12 +352,24 @@ describe("TextArea ", () => {
     it("should stop resizing after the pointer is released", () => {
         const handle = () => setup.find(".textArea__resizeHandle");
 
-        handle().simulate("pointerDown", { clientX: 100, clientY: 100, pointerId: 1 });
+        handle().simulate("pointerDown", { button: 0, clientX: 100, clientY: 100, pointerId: 1 });
         handle().simulate("pointerMove", { clientX: 100, clientY: 130, pointerId: 1 });
         handle().simulate("pointerUp", { pointerId: 1 });
         handle().simulate("pointerMove", { clientX: 100, clientY: 200, pointerId: 1 });
 
         expect(setup.find(".textArea__wrapper").prop("style")?.height).toEqual(30);
+    });
+
+    it.each([
+        ["middle", 1],
+        ["right", 2]
+    ])("should not resize when dragging with the %s button", (_, button) => {
+        const handle = () => setup.find(".textArea__resizeHandle");
+
+        handle().simulate("pointerDown", { button, clientX: 100, clientY: 100, pointerId: 1 });
+        handle().simulate("pointerMove", { clientX: 100, clientY: 130, pointerId: 1 });
+
+        expect(setup.find(".textArea__wrapper").prop("style")?.height).toBeUndefined();
     });
 
     it("should not resize on pointer move without a drag start", () => {
