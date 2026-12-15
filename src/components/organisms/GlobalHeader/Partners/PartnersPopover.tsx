@@ -18,6 +18,20 @@ import useWindowSize from "@hooks/useWindowSize";
 import "./PartnersPopover.scss";
 
 const POPOVER_GAP_FROM_TARGET = 4;
+const SEARCH_CONTROLS = "input:enabled, button:not([role='option'])";
+const FOCUSED_OPTION = "[role='option']:focus";
+const SELECTED_OPTION = "[role='option'][aria-selected='true']";
+const FIRST_OPTION = "[role='option']";
+
+const getTabStops = (trigger: HTMLElement, popover: HTMLElement) => {
+    const searchControls = Array.from(popover.querySelectorAll<HTMLElement>(SEARCH_CONTROLS));
+    const listEntry =
+        popover.querySelector<HTMLElement>(FOCUSED_OPTION) ||
+        popover.querySelector<HTMLElement>(SELECTED_OPTION) ||
+        popover.querySelector<HTMLElement>(FIRST_OPTION);
+
+    return listEntry ? [trigger, ...searchControls, listEntry] : [trigger, ...searchControls];
+};
 
 export type IPartnerItemData = {
     title: string;
@@ -100,15 +114,59 @@ const PartnersPopover: FC<IPartnersPopoverProps> = ({
             partner.title.toLowerCase().includes(searchTerm) || partner.id.toString().toLowerCase().includes(searchTerm)
     );
 
+    const getTrigger = () => {
+        const trigger = popoverRef.current?.referenceElement.current;
+        return trigger instanceof HTMLElement ? trigger : null;
+    };
+
     useEffect(() => {
         if (!open) setSearchValue("");
     }, [open]);
 
     useLayoutEffect(() => {
-        const trigger = popoverRef.current?.referenceElement.current;
+        const trigger = getTrigger();
         if (!open || !trigger || !windowHeight) return;
         setMaxHeight(windowHeight - trigger.getBoundingClientRect().bottom - 2 * POPOVER_GAP_FROM_TARGET);
     }, [open, windowHeight]);
+
+    const popoverKeyDown = (event: globalThis.KeyboardEvent) => {
+        const trigger = getTrigger();
+        const popover = popoverRef.current?.floatingElement.current;
+        if (!trigger || !(popover instanceof HTMLElement)) return;
+
+        const focused = document.activeElement;
+        const isFocusInPopover = popover.contains(focused);
+
+        if (event.key === "Escape" && isFocusInPopover) trigger.focus();
+        if (event.key !== "Tab") return;
+
+        const tabStops = getTabStops(trigger, popover);
+        const currentStop = tabStops.findIndex((tabStop) => tabStop === focused);
+        if (currentStop === -1) return;
+
+        const nextStop = tabStops[currentStop + (event.shiftKey ? -1 : 1)];
+
+        if (nextStop) {
+            event.preventDefault();
+            nextStop.focus();
+            return;
+        }
+
+        if (isFocusInPopover && !event.shiftKey) {
+            trigger.focus();
+            onClose?.(event, "focus-out");
+        }
+    };
+
+    useEffect(() => {
+        if (open) document.addEventListener("keydown", popoverKeyDown, true);
+        return () => document.removeEventListener("keydown", popoverKeyDown, true);
+    }, [open]);
+
+    const selectPartner = (partner: IPartnerItemData) => {
+        onPartnerSelect(partner);
+        getTrigger()?.focus();
+    };
 
     const selectedItemRef = useCallback((node: HTMLButtonElement | null) => {
         const firstItem = node?.parentElement?.firstElementChild;
@@ -194,7 +252,7 @@ const PartnersPopover: FC<IPartnersPopoverProps> = ({
                                         className={classNames("partnersPopover__item", {
                                             partnersPopover__item_selected: partner.selected
                                         })}
-                                        onClick={() => onPartnerSelect(partner)}
+                                        onClick={() => selectPartner(partner)}
                                         onKeyDown={itemKeyDown}
                                         ref={partner.selected ? selectedItemRef : undefined}
                                     >
