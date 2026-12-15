@@ -1,5 +1,10 @@
 @use "../../../assets/styles/mixins";
 
+// The design measures spacings from the outer edge of the field, so the border is taken out of them
+@function inside-border($spacing) {
+    @return calc(#{$spacing} - var(--guit-ref-border-width-thin));
+}
+
 .textArea {
     $the: &;
 
@@ -20,22 +25,66 @@
         border-color: var(--guit-sem-color-border-neutral-2);
 
         &_size {
+            &_large,
+            &_medium {
+                #{ $the }__content {
+                    font-family: var(--guit-sem-font-body-medium-default-medium-font-family);
+                    font-size: var(--guit-sem-font-body-medium-default-medium-font-size);
+                    font-weight: var(--guit-sem-font-body-medium-default-medium-font-weight);
+                    line-height: var(--guit-sem-font-body-medium-default-medium-line-height);
+                }
+            }
+
             &_large {
                 height: var(--guit-sem-dimension-height-6xlarge);
                 min-height: var(--guit-sem-dimension-height-6xlarge);
                 border-radius: var(--guit-ref-radius-2xsmall);
+
+                #{ $the }__content {
+                    padding: inside-border(var(--guit-ref-spacing-medium)) inside-border(var(--guit-ref-spacing-large));
+
+                    &_copyable {
+                        padding-inline-end: inside-border(var(--guit-ref-spacing-8xlarge));
+                    }
+                }
+
+                #{ $the }__actions {
+                    top: inside-border(var(--guit-ref-spacing-medium));
+                    inset-inline-end: inside-border(var(--guit-ref-spacing-medium));
+                }
             }
 
             &_medium {
                 height: var(--guit-sem-dimension-height-5xlarge);
                 min-height: var(--guit-sem-dimension-height-5xlarge);
                 border-radius: var(--guit-ref-radius-3xsmall);
+
+                #{ $the }__content {
+                    padding: inside-border(var(--guit-ref-spacing-xsmall)) inside-border(var(--guit-ref-spacing-medium));
+
+                    &_copyable {
+                        padding-inline-end: inside-border(var(--guit-ref-spacing-6xlarge));
+                    }
+                }
             }
 
             &_small {
                 height: var(--guit-sem-dimension-height-4xlarge);
                 min-height: var(--guit-sem-dimension-height-4xlarge);
                 border-radius: var(--guit-ref-radius-3xsmall);
+
+                #{ $the }__content {
+                    padding: inside-border(var(--guit-ref-spacing-xsmall)) inside-border(var(--guit-ref-spacing-medium));
+                    font-family: var(--guit-sem-font-caption-large-medium-font-family);
+                    font-size: var(--guit-sem-font-caption-large-medium-font-size);
+                    font-weight: var(--guit-sem-font-caption-large-medium-font-weight);
+                    line-height: var(--guit-sem-font-caption-large-medium-line-height);
+                    letter-spacing: var(--guit-sem-font-caption-large-medium-letter-spacing);
+
+                    &_copyable {
+                        padding-inline-end: inside-border(var(--guit-ref-spacing-5xlarge));
+                    }
+                }
             }
         }
 
@@ -57,135 +106,69 @@
             border-color: var(--guit-sem-color-border-disabled-1);
             user-select: none;
 
+            // The wrapper itself stays interactive, so a long text can still be scrolled
             #{ $the }__actions,
             #{ $the }__resizeHandle {
                 pointer-events: none;
             }
 
-            #{ $the }__input {
-                color: var(--guit-sem-color-foreground-disabled);
-
-                &::placeholder {
-                    color: var(--guit-sem-color-foreground-disabled);
-                }
-            }
-
+            #{ $the }__input,
+            #{ $the }__input::placeholder,
             #{ $the }__resizeHandle {
                 color: var(--guit-sem-color-foreground-disabled);
             }
         }
 
-        @include mixins.media-hover {
-            &:not(#{ $this }_readOnly, #{ $this }_disabled):hover {
-                background-color: var(--guit-sem-color-background-neutral-1-hover);
+        &:not(#{ $this }_disabled) {
+            &:focus-within {
+                outline-offset: var(--guit-ref-border-width-thin);
+                outline: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
+                    var(--guit-sem-color-border-focus);
             }
-        }
 
-        &:not(#{ $this }_disabled):focus-within {
-            outline-offset: var(--guit-ref-border-width-thin);
-            outline: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
-                var(--guit-sem-color-border-focus);
+            @include mixins.media-hover {
+                &:not(#{ $this }_readOnly):hover {
+                    background-color: var(--guit-sem-color-background-neutral-1-hover);
+                }
+
+                &:hover #{ $the }__actions {
+                    opacity: 1;
+                }
+            }
         }
     }
 
+    // Keeps the z-index of the scrollbar track inside, so the track does not cover the resize handle
     &__scrollbar {
         isolation: isolate;
     }
 
+    // The hidden copy of the value sets the height, the input is stretched over it
     &__content {
-        $content: &;
-
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
+        position: relative;
         min-height: 100%;
-
-        &::after,
-        #{ $the }__input {
-            grid-area: 1 / 1;
-            white-space: pre-wrap;
-            overflow-wrap: break-word;
-        }
+        white-space: pre-wrap;
+        overflow-wrap: break-word;
 
         &::after {
             content: attr(data-value) " ";
             visibility: hidden;
         }
-
-        &_size {
-            &_large,
-            &_medium {
-                font-family: var(--guit-sem-font-body-medium-default-medium-font-family);
-                font-size: var(--guit-sem-font-body-medium-default-medium-font-size);
-                font-weight: var(--guit-sem-font-body-medium-default-medium-font-weight);
-                line-height: var(--guit-sem-font-body-medium-default-medium-line-height);
-            }
-
-            &_large {
-                &::after,
-                #{ $the }__input {
-                    padding: calc(var(--guit-ref-spacing-medium) - var(--guit-ref-border-width-thin))
-                        calc(var(--guit-ref-spacing-large) - var(--guit-ref-border-width-thin));
-                }
-
-                &#{ $content }_copyable {
-                    &::after,
-                    #{ $the }__input {
-                        padding-inline-end: calc(
-                            var(--guit-sem-dimension-width-xlarge) - var(--guit-ref-border-width-thin)
-                        );
-                    }
-                }
-            }
-
-            &_medium {
-                &::after,
-                #{ $the }__input {
-                    padding: calc(var(--guit-ref-spacing-xsmall) - var(--guit-ref-border-width-thin))
-                        calc(var(--guit-ref-spacing-medium) - var(--guit-ref-border-width-thin));
-                }
-
-                &#{ $content }_copyable {
-                    &::after,
-                    #{ $the }__input {
-                        padding-inline-end: calc(
-                            var(--guit-sem-dimension-width-large) - var(--guit-ref-border-width-thin)
-                        );
-                    }
-                }
-            }
-
-            &_small {
-                font-family: var(--guit-sem-font-caption-large-medium-font-family);
-                font-size: var(--guit-sem-font-caption-large-medium-font-size);
-                font-weight: var(--guit-sem-font-caption-large-medium-font-weight);
-                line-height: var(--guit-sem-font-caption-large-medium-line-height);
-                letter-spacing: var(--guit-sem-font-caption-large-medium-letter-spacing);
-
-                &::after,
-                #{ $the }__input {
-                    padding: calc(var(--guit-ref-spacing-xsmall) - var(--guit-ref-border-width-thin))
-                        calc(var(--guit-ref-spacing-medium) - var(--guit-ref-border-width-thin));
-                }
-
-                &#{ $content }_copyable {
-                    &::after,
-                    #{ $the }__input {
-                        padding-inline-end: calc(
-                            var(--guit-sem-dimension-width-large-nudge) - var(--guit-ref-border-width-thin)
-                        );
-                    }
-                }
-            }
-        }
     }
 
     &__input {
+        position: absolute;
+        inset: 0;
         width: 100%;
+        height: 100%;
+        padding: inherit;
         border: none;
         background-color: transparent;
         color: var(--guit-sem-color-foreground-neutral-2);
         font: inherit;
         letter-spacing: inherit;
+        white-space: inherit;
+        overflow-wrap: inherit;
         resize: none;
         overflow: hidden;
         outline: none;
@@ -197,33 +180,14 @@
 
     &__actions {
         position: absolute;
+        top: inside-border(var(--guit-ref-spacing-xsmall));
+        inset-inline-end: inside-border(var(--guit-ref-spacing-xsmall));
         display: flex;
 
-        &_size {
-            &_large {
-                top: calc(var(--guit-ref-spacing-medium) - var(--guit-ref-border-width-thin));
-                inset-inline-end: calc(var(--guit-ref-spacing-medium) - var(--guit-ref-border-width-thin));
+        @include mixins.media-hover {
+            &:not(:has(:focus-visible)) {
+                opacity: 0;
             }
-
-            &_medium,
-            &_small {
-                top: calc(var(--guit-ref-spacing-xsmall) - var(--guit-ref-border-width-thin));
-                inset-inline-end: calc(var(--guit-ref-spacing-xsmall) - var(--guit-ref-border-width-thin));
-            }
-        }
-    }
-
-    @include mixins.media-hover {
-        &__actions {
-            opacity: 0;
-
-            &:has(:focus-visible) {
-                opacity: 1;
-            }
-        }
-
-        &__wrapper:not(&__wrapper_disabled):hover &__actions {
-            opacity: 1;
         }
     }
 
@@ -240,10 +204,6 @@
         touch-action: none;
         user-select: none;
 
-        [dir="rtl"] & {
-            transform: scaleX(-1);
-        }
-
         &_direction {
             &_vertical {
                 cursor: ns-resize;
@@ -251,10 +211,14 @@
 
             &_all {
                 cursor: nwse-resize;
+            }
+        }
 
-                [dir="rtl"] & {
-                    cursor: nesw-resize;
-                }
+        &_rtl {
+            transform: scaleX(-1);
+
+            &#{ $the }__resizeHandle_direction_all {
+                cursor: nesw-resize;
             }
         }
     }

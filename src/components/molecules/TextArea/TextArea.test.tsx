@@ -69,7 +69,6 @@ describe("TextArea ", () => {
         const wrapper = setup.setProps({ size });
 
         expect(wrapper.find(".textArea__wrapper").hasClass(`textArea__wrapper_size_${size}`)).toBeTruthy();
-        expect(wrapper.find(".textArea__content").hasClass(`textArea__content_size_${size}`)).toBeTruthy();
     });
 
     it("should have medium size by default", () => {
@@ -305,7 +304,6 @@ describe("TextArea ", () => {
         const wrapper = setup.setProps({ size, copyable: true, value: "test-value" });
 
         expect(wrapper.find(Copy).prop("size")).toEqual(expected);
-        expect(wrapper.find(".textArea__actions").hasClass(`textArea__actions_size_${size}`)).toBeTruthy();
     });
 
     it("should disable Copy when disabled", () => {
@@ -356,6 +354,24 @@ describe("TextArea ", () => {
 
         expect(wrapper.find(".textArea").prop("style")?.width).toEqual(width);
         expect(wrapper.find(".textArea__wrapper").prop("style")?.height).toEqual(height);
+    });
+
+    it.each<["ltr" | "rtl", boolean, number]>([
+        ["ltr", false, 120],
+        ["rtl", true, 80]
+    ])("should follow the document direction when it is %s", (dir, isRtl, clientX) => {
+        const originalDir = document.dir;
+        document.dir = dir;
+        const wrapper = setup.setProps({ resize: "all" });
+        const handle = () => wrapper.find(".textArea__resizeHandle");
+
+        expect(handle().hasClass("textArea__resizeHandle_rtl")).toBe(isRtl);
+
+        handle().simulate("pointerDown", { button: 0, clientX: 100, clientY: 100, pointerId: 1 });
+        handle().simulate("pointerMove", { clientX, clientY: 100, pointerId: 1 });
+        expect(wrapper.find(".textArea").prop("style")?.width).toEqual(20);
+
+        document.dir = originalDir;
     });
 
     it("should not resize below zero", () => {

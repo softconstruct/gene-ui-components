@@ -149,7 +149,6 @@ interface IResizeStart {
     y: number;
     width: number;
     height: number;
-    isRtl: boolean;
 }
 
 /**
@@ -185,6 +184,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
         },
         ref
     ) => {
+        const isRTLMode = typeof document !== "undefined" && document.dir === "rtl";
         const isControlled = value !== undefined;
         const [internalValue, setInternalValue] = useState(defaultValue ?? "");
         const [dimensions, setDimensions] = useState<{ width?: number; height?: number }>({});
@@ -224,8 +224,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
                 x: event.clientX,
                 y: event.clientY,
                 width,
-                height,
-                isRtl: getComputedStyle(wrapper).direction === "rtl"
+                height
             };
         };
 
@@ -233,7 +232,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
             const start = resizeStartRef.current;
             if (!start) return;
 
-            const deltaX = (event.clientX - start.x) * (start.isRtl ? -1 : 1);
+            const deltaX = (event.clientX - start.x) * (isRTLMode ? -1 : 1);
             const deltaY = event.clientY - start.y;
 
             setDimensions((prev) => ({
@@ -270,7 +269,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
                 >
                     <Scrollbar className="textArea__scrollbar">
                         <div
-                            className={classNames(`textArea__content textArea__content_size_${size}`, {
+                            className={classNames("textArea__content", {
                                 textArea__content_copyable: copyable
                             })}
                             data-value={inputValue}
@@ -297,7 +296,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
                         </div>
                     </Scrollbar>
                     {copyable && inputValue && (
-                        <span className={`textArea__actions textArea__actions_size_${size}`}>
+                        <span className="textArea__actions">
                             <Copy
                                 value={inputValue}
                                 size={copySizeMap[size]}
@@ -310,7 +309,9 @@ const TextArea = forwardRef<HTMLTextAreaElement, ITextAreaProps>(
                     )}
                     {resize !== "none" && (
                         <span
-                            className={`textArea__resizeHandle textArea__resizeHandle_direction_${resize}`}
+                            className={classNames(`textArea__resizeHandle textArea__resizeHandle_direction_${resize}`, {
+                                textArea__resizeHandle_rtl: isRTLMode
+                            })}
                             aria-hidden="true"
                             onPointerDown={handleResizeStart}
                             onPointerMove={handleResizeMove}
