@@ -116,6 +116,7 @@ export {
     TimePickerRangeFields,
     TimePickerRangeValue
 } from "./components/molecules/TimePicker";
+export { default as TextArea, ITextAreaProps } from "./components/molecules/TextArea";
 export {
     default as DatePicker,
     ISingleDatePickerProps,
