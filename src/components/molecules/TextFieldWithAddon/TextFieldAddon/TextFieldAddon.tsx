@@ -225,7 +225,6 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
                 setProps={setPopoverProps}
                 onClose={() => setIsOpen(false)}
                 position={isMenuAlignedRight ? "bottom-right" : "bottom-left"}
-                disableMobileSpreadsheet
                 size={size}
                 variant={variant}
                 options={options}
