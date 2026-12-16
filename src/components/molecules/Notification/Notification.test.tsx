@@ -162,6 +162,149 @@ describe("Notification ", () => {
         wrapper.unmount();
     });
 
+    it("should render inline by default", () => {
+        const wrapper = mount(<Notification open title="Test Title" />, { wrappingComponent: GeneUIProvider });
+        expect(wrapper.find(".notification").hasClass("notification_variant_toast")).toBeTruthy();
+        expect(wrapper.find(".notification").hasClass("notification_withPortal")).toBeFalsy();
+        expect(wrapper.find("Portal").exists()).toBeFalsy();
+        wrapper.unmount();
+    });
+
+    it.each<[INotificationProps["variant"], boolean]>([
+        ["toast", true],
+        ["toast", false],
+        ["sectionMessage", true],
+        ["sectionMessage", false]
+    ])("should render %s variant correctly when withPortal is %s", (variant, withPortal) => {
+        const wrapper = mount(<Notification {...baseProps} variant={variant} withPortal={withPortal} />, {
+            wrappingComponent: GeneUIProvider
+        });
+        const notification = wrapper.find(".notification");
+        expect(notification).toHaveLength(1);
+        expect(notification.hasClass(`notification_variant_${variant}`)).toBeTruthy();
+        expect(notification.hasClass("notification_withPortal")).toBe(withPortal);
+        expect(wrapper.find("Portal").exists()).toBe(withPortal);
+        wrapper.unmount();
+    });
+
+    it.each([true, false])("should render in the correct DOM node when withPortal is %s", (withPortal) => {
+        const wrapper = mount(
+            <div className="host">
+                <Notification {...baseProps} withPortal={withPortal} />
+            </div>,
+            { wrappingComponent: GeneUIProvider }
+        );
+        const host = wrapper.find(".host").getDOMNode();
+        const notification = wrapper.find(".notification").getDOMNode();
+        expect(host.contains(notification)).toBe(!withPortal);
+        expect(notification.parentElement?.classList.contains("gene-ui-provider")).toBe(withPortal);
+        wrapper.unmount();
+    });
+
+    it("should move between inline and portal when withPortal changes", () => {
+        expect(setup.find("Portal").exists()).toBeFalsy();
+
+        setup.setProps({ withPortal: true });
+        expect(setup.find("Portal").exists()).toBeTruthy();
+        expect(setup.find(".notification").hasClass("notification_withPortal")).toBeTruthy();
+
+        setup.setProps({ withPortal: false });
+        expect(setup.find("Portal").exists()).toBeFalsy();
+        expect(setup.find(".notification").hasClass("notification_withPortal")).toBeFalsy();
+    });
+
+    it("should not render when open is false and withPortal is true", () => {
+        const wrapper = mount(<Notification {...baseProps} open={false} withPortal />, {
+            wrappingComponent: GeneUIProvider
+        });
+        expect(wrapper.find(".notification").exists()).toBeFalsy();
+        expect(wrapper.find("Portal").exists()).toBeFalsy();
+        wrapper.unmount();
+    });
+
+    it("should not render with withPortal outside of GeneUIProvider", () => {
+        const wrapper = mount(<Notification {...baseProps} withPortal />);
+        expect(wrapper.find(".notification").exists()).toBeFalsy();
+        wrapper.unmount();
+    });
+
+    it("should render inline outside of GeneUIProvider", () => {
+        const wrapper = mount(<Notification {...baseProps} />);
+        expect(wrapper.find(".notification")).toHaveLength(1);
+        wrapper.unmount();
+    });
+
+    it("should render content and className correctly with withPortal", () => {
+        const wrapper = mount(<Notification {...baseProps} withPortal className="test-class" />, {
+            wrappingComponent: GeneUIProvider
+        });
+        expect(wrapper.find(".notification").hasClass("test-class")).toBeTruthy();
+        expect(wrapper.find(".notification__title").first().text()).toStrictEqual(baseProps.title);
+        expect(wrapper.find(".notification__description").first().text()).toStrictEqual(baseProps.description);
+        wrapper.unmount();
+    });
+
+    it.each([true, false])("should have alert role when withPortal is %s", (withPortal) => {
+        const wrapper = mount(<Notification {...baseProps} withPortal={withPortal} />, {
+            wrappingComponent: GeneUIProvider
+        });
+        expect(wrapper.find(".notification").prop("role")).toBe("alert");
+        expect(wrapper.find(".notification").prop("aria-live")).toBe("assertive");
+        wrapper.unmount();
+    });
+
+    it("should call onClose and action callbacks with withPortal", () => {
+        const onCloseMock = jest.fn();
+        const onPrimaryActionClickMock = jest.fn();
+        const onSecondaryActionClickMock = jest.fn();
+        const wrapper = mount(
+            <Notification
+                {...baseProps}
+                withPortal
+                primaryActionText="Primary"
+                secondaryActionText="Secondary"
+                onClose={onCloseMock}
+                onPrimaryActionClick={onPrimaryActionClickMock}
+                onSecondaryActionClick={onSecondaryActionClickMock}
+            />,
+            { wrappingComponent: GeneUIProvider }
+        );
+
+        const buttons = wrapper.find(Button);
+        expect(buttons).toHaveLength(3);
+        buttons.forEach((button) => button.simulate("click"));
+
+        expect(onCloseMock).toHaveBeenCalledTimes(1);
+        expect(onPrimaryActionClickMock).toHaveBeenCalledTimes(1);
+        expect(onSecondaryActionClickMock).toHaveBeenCalledTimes(1);
+        wrapper.unmount();
+    });
+
+    it.each<[INotificationProps["status"], boolean]>([
+        ["informative", true],
+        ["success", true],
+        ["warning", true],
+        ["error", true],
+        ["insight", true],
+        ["insight", false]
+    ])("should keep %s status for sectionMessage variant when withPortal is %s", (status, withPortal) => {
+        const wrapper = mount(
+            <Notification {...baseProps} status={status} variant="sectionMessage" withPortal={withPortal} />,
+            { wrappingComponent: GeneUIProvider }
+        );
+        expect(wrapper.find(".notification").hasClass(`notification_status_${status}`)).toBeTruthy();
+        wrapper.unmount();
+    });
+
+    it("should convert 'insight' status to 'informative' for 'toast' variant with withPortal", () => {
+        const wrapper = mount(<Notification {...baseProps} status="insight" variant="toast" withPortal />, {
+            wrappingComponent: GeneUIProvider
+        });
+        expect(wrapper.find(".notification").hasClass("notification_status_informative")).toBeTruthy();
+        expect(wrapper.find(CircleInfo).exists()).toBeTruthy();
+        wrapper.unmount();
+    });
+
     it.each<[INotificationProps["status"], any]>([
         ["informative", CircleInfo],
         ["success", CheckMark],
