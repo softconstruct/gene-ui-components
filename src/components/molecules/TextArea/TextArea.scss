@@ -1,0 +1,248 @@
+@use "../../../assets/styles/mixins";
+
+// The design measures spacings from the outer edge of the field, so the border is taken out of them
+@function inside-border($spacing) {
+    @return calc(#{$spacing} - var(--guit-ref-border-width-thin));
+}
+
+.textArea {
+    $the: &;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--guit-ref-spacing-3xsmall);
+    align-items: flex-start;
+    width: 100%;
+    max-width: 100%;
+
+    &__wrapper {
+        $this: &;
+
+        position: relative;
+        width: 100%;
+        border-width: var(--guit-ref-border-width-thin);
+        border-style: var(--guit-ref-border-style-solid);
+        border-color: var(--guit-sem-color-border-neutral-2);
+
+        &_size {
+            &_large,
+            &_medium {
+                #{ $the }__content {
+                    font-family: var(--guit-sem-font-body-medium-default-medium-font-family);
+                    font-size: var(--guit-sem-font-body-medium-default-medium-font-size);
+                    font-weight: var(--guit-sem-font-body-medium-default-medium-font-weight);
+                    line-height: var(--guit-sem-font-body-medium-default-medium-line-height);
+                }
+            }
+
+            &_large {
+                height: var(--guit-sem-dimension-height-6xlarge);
+                min-height: var(--guit-sem-dimension-height-6xlarge);
+                border-radius: var(--guit-ref-radius-2xsmall);
+
+                #{ $the }__content {
+                    padding: inside-border(var(--guit-ref-spacing-medium)) inside-border(var(--guit-ref-spacing-large));
+
+                    &_copyable {
+                        padding-inline-end: inside-border(var(--guit-ref-spacing-8xlarge));
+                    }
+                }
+
+                #{ $the }__actions {
+                    top: inside-border(var(--guit-ref-spacing-medium));
+                    inset-inline-end: inside-border(var(--guit-ref-spacing-medium));
+                }
+            }
+
+            &_medium {
+                height: var(--guit-sem-dimension-height-5xlarge);
+                min-height: var(--guit-sem-dimension-height-5xlarge);
+                border-radius: var(--guit-ref-radius-3xsmall);
+
+                #{ $the }__content {
+                    padding: inside-border(var(--guit-ref-spacing-xsmall)) inside-border(var(--guit-ref-spacing-medium));
+
+                    &_copyable {
+                        padding-inline-end: inside-border(var(--guit-ref-spacing-6xlarge));
+                    }
+                }
+            }
+
+            &_small {
+                height: var(--guit-sem-dimension-height-4xlarge);
+                min-height: var(--guit-sem-dimension-height-4xlarge);
+                border-radius: var(--guit-ref-radius-3xsmall);
+
+                #{ $the }__content {
+                    padding: inside-border(var(--guit-ref-spacing-xsmall)) inside-border(var(--guit-ref-spacing-medium));
+                    font-family: var(--guit-sem-font-caption-large-medium-font-family);
+                    font-size: var(--guit-sem-font-caption-large-medium-font-size);
+                    font-weight: var(--guit-sem-font-caption-large-medium-font-weight);
+                    line-height: var(--guit-sem-font-caption-large-medium-line-height);
+                    letter-spacing: var(--guit-sem-font-caption-large-medium-letter-spacing);
+
+                    &_copyable {
+                        padding-inline-end: inside-border(var(--guit-ref-spacing-5xlarge));
+                    }
+                }
+            }
+        }
+
+        &_readOnly {
+            border-color: transparent;
+            background-color: var(--guit-sem-color-background-neutral-3);
+
+            #{ $the }__resizeHandle {
+                bottom: var(--guit-ref-border-width-thin);
+                inset-inline-end: var(--guit-ref-border-width-thin);
+            }
+        }
+
+        &_error {
+            border-color: var(--guit-sem-color-border-error);
+        }
+
+        &_disabled {
+            border-color: var(--guit-sem-color-border-disabled-1);
+            user-select: none;
+
+            // The wrapper itself stays interactive, so a long text can still be scrolled
+            #{ $the }__actions,
+            #{ $the }__resizeHandle {
+                pointer-events: none;
+            }
+
+            #{ $the }__input,
+            #{ $the }__input::placeholder,
+            #{ $the }__resizeHandle {
+                color: var(--guit-sem-color-foreground-disabled);
+            }
+        }
+
+        &:not(#{ $this }_disabled) {
+            &:focus-within {
+                outline-offset: var(--guit-ref-border-width-thin);
+                outline: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
+                    var(--guit-sem-color-border-focus);
+            }
+
+            @include mixins.media-hover {
+                &:not(#{ $this }_readOnly):hover {
+                    background-color: var(--guit-sem-color-background-neutral-1-hover);
+                }
+
+                &:hover #{ $the }__actions {
+                    opacity: 1;
+                }
+            }
+        }
+    }
+
+    // Keeps the z-index of the scrollbar track inside, so the track does not cover the resize handle
+    &__scrollbar {
+        isolation: isolate;
+    }
+
+    // The hidden copy of the value sets the height, the input is stretched over it
+    &__content {
+        position: relative;
+        min-height: 100%;
+        white-space: pre-wrap;
+        overflow-wrap: break-word;
+
+        &::after {
+            content: attr(data-value) " ";
+            visibility: hidden;
+        }
+    }
+
+    &__input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        padding: inherit;
+        border: none;
+        background-color: transparent;
+        color: var(--guit-sem-color-foreground-neutral-2);
+        font: inherit;
+        letter-spacing: inherit;
+        white-space: inherit;
+        overflow-wrap: inherit;
+        resize: none;
+        overflow: hidden;
+        outline: none;
+
+        &::placeholder {
+            color: var(--guit-sem-color-foreground-neutral-1);
+        }
+    }
+
+    &__actions {
+        position: absolute;
+        top: inside-border(var(--guit-ref-spacing-xsmall));
+        inset-inline-end: inside-border(var(--guit-ref-spacing-xsmall));
+        display: flex;
+
+        @include mixins.media-hover {
+            &:not(:has(:focus-visible)) {
+                opacity: 0;
+            }
+        }
+    }
+
+    &__resizeHandle {
+        position: absolute;
+        bottom: 0;
+        inset-inline-end: 0;
+        width: var(--guit-sem-dimension-width-3xsmall);
+        height: var(--guit-sem-dimension-height-3xsmall);
+        background-color: currentcolor;
+        color: var(--guit-sem-color-foreground-neutral-1);
+        mask-size: contain;
+        mask-repeat: no-repeat;
+        touch-action: none;
+        user-select: none;
+
+        &_direction {
+            &_vertical {
+                cursor: ns-resize;
+            }
+
+            &_all {
+                cursor: nwse-resize;
+            }
+        }
+
+        &_rtl {
+            transform: scaleX(-1);
+
+            &#{ $the }__resizeHandle_direction_all {
+                cursor: nesw-resize;
+            }
+        }
+    }
+
+    &__info {
+        display: flex;
+        align-items: center;
+        gap: var(--guit-ref-spacing-xsmall);
+        width: 100%;
+    }
+
+    &__helperText {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    &__characterLimit {
+        flex: 0 0 auto;
+        margin-inline-start: auto;
+        white-space: nowrap;
+        color: var(--guit-sem-color-foreground-neutral-2);
+
+        &_disabled {
+            color: var(--guit-sem-color-foreground-disabled);
+        }
+    }
+}

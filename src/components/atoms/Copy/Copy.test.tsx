@@ -1,9 +1,11 @@
 import React from "react";
-import { shallow, ShallowWrapper } from "enzyme";
+import { mount, shallow, ShallowWrapper } from "enzyme";
+import { act } from "react-dom/test-utils";
 
 import { Copy } from "@geneui/icons";
 
 import Button from "@components/atoms/Button";
+import GeneUIProvider from "@components/providers/GeneUIProvider";
 
 import CopyComponent, { ICopyProps } from "./Copy";
 
@@ -38,6 +40,28 @@ describe("Copy Component", () => {
 
     it("renders the correct copyTooltipText", () => {
         expect(wrapper.find("Tooltip").prop("text")).toBe(defaultProps.copyTooltipText);
+    });
+
+    it("should have the tooltip text as aria-label before and after copying", async () => {
+        const writeText = jest.fn().mockResolvedValue(undefined);
+        const { clipboard } = navigator;
+        Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+
+        const copyWrapper = mount(<CopyComponent {...defaultProps} value="test-value" />, {
+            wrappingComponent: GeneUIProvider
+        });
+        expect(copyWrapper.find("button").prop("aria-label")).toBe(defaultProps.copyTooltipText);
+
+        await act(async () => {
+            copyWrapper.find("button").simulate("click");
+        });
+        copyWrapper.update();
+
+        expect(writeText).toHaveBeenCalledWith("test-value");
+        expect(copyWrapper.find("button").prop("aria-label")).toBe(defaultProps.copiedTooltipText);
+
+        copyWrapper.unmount();
+        Object.defineProperty(navigator, "clipboard", { value: clipboard, configurable: true });
     });
 
     it.each<ICopyProps["size"]>(["small", "medium", "large", "smallNudge"])("should have %s size", (size) => {

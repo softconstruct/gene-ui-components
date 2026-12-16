@@ -111,9 +111,29 @@ export {
     ISingleTimePickerProps,
     IRangeTimePickerProps,
     ITimePickerLocalization,
+    TimePickerChangeEvent,
+    TimePickerChangeTarget,
     TimePickerRangeFields,
     TimePickerRangeValue
 } from "./components/molecules/TimePicker";
+export { default as TextArea, ITextAreaProps } from "./components/molecules/TextArea";
+export {
+    default as DatePicker,
+    ISingleDatePickerProps,
+    IRangeDatePickerProps,
+    IDatePickerLocalization,
+    DatePickerChangeEvent,
+    DatePickerChangeTarget,
+    DatePickerFormat,
+    DatePickerSizes,
+    DatePickerStatus,
+    DatePickerRangeFields,
+    DatePickerRangeValue,
+    DatePickerPreset,
+    DatePickerPresetDay,
+    DatePickerRangePreset,
+    DatePickerRangePresetValue
+} from "./components/molecules/DatePicker";
 
 // Organisms
 export {
