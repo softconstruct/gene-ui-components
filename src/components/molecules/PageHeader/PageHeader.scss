@@ -1,4 +1,6 @@
 .pageHeader {
+    $this: &;
+
     display: flex;
     align-items: center;
     width: 100%;
@@ -22,12 +24,15 @@
             flex-direction: column;
             align-items: stretch;
             gap: var(--guit-ref-spacing-large);
-            max-height: 8.8rem;
         }
 
         &_desktop {
             gap: var(--guit-ref-spacing-2xlarge);
             height: var(--guit-sem-dimension-height-xlarge);
+
+            #{ $this }__content {
+                margin-inline-start: auto;
+            }
         }
     }
 
@@ -40,7 +45,7 @@
         flex: 0 0 auto;
         display: flex;
         align-items: center;
-        margin-inline-start: auto;
+        justify-content: flex-end;
         white-space: nowrap;
     }
 }

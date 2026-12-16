@@ -1,15 +1,18 @@
-import React from "react";
+import React, { FC } from "react";
 import { Meta, StoryObj } from "@storybook/react";
 import { args, propCategory } from "stories/assets/storybook.globals";
 
 import { Magnifier } from "@geneui/icons";
 
 // Components
-import Avatar from "@components/atoms/Avatar";
+import Button from "@components/atoms/Button";
 import Text from "@components/atoms/Text";
 import Breadcrumb from "@components/molecules/Breadcrumb";
 import PageHeader, { IPageHeaderProps } from "@components/molecules/PageHeader";
 import TextField from "@components/molecules/TextField";
+
+// Hooks
+import useDeviceInfo from "@hooks/useDeviceInfo";
 
 const meta: Meta<IPageHeaderProps> = {
     title: "Molecules/PageHeader",
@@ -47,9 +50,21 @@ const breadcrumbProps = {
 
 export default meta;
 
+const DefaultTemplate: FC<IPageHeaderProps> = (props) => {
+    const { isMobileDevice } = useDeviceInfo();
+
+    return (
+        <PageHeader {...props}>
+            <Button size={isMobileDevice ? "medium" : "small"} fullWidth={isMobileDevice}>
+                Swap
+            </Button>
+        </PageHeader>
+    );
+};
+
 export const Default: Story = {
+    render: (props) => <DefaultTemplate {...props} />,
     args: {
-        children: <Avatar onClick={() => {}} />,
         breadcrumbProps
     }
 };
