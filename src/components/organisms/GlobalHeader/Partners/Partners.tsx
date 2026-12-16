@@ -1,20 +1,10 @@
-import React, { FC, useEffect, useRef, useState } from "react";
+import React, { FC, useEffect, useState } from "react";
 
 import { CaretDownFilled } from "@geneui/icons";
 
 // Components
 import Button from "@components/atoms/Button";
-import Loader from "@components/atoms/Loader";
-import { IPopoverRef, Popover, PopoverBody } from "@components/atoms/Popover";
-import Scrollbar from "@components/atoms/Scrollbar";
-import Text from "@components/atoms/Text";
-import TextField from "@components/molecules/TextField";
-import PartnerItem, { IPartnerItemProps } from "@components/organisms/GlobalHeader/Partners/PartnerItem";
-
-// Styles
-import "./Partners.scss";
-
-export type IPartnerItemData = Omit<IPartnerItemProps, "onChange">;
+import PartnersPopover, { IPartnerItemData } from "@components/organisms/GlobalHeader/Partners/PartnersPopover";
 
 interface IPartnersProps {
     onPartnerSelect?: (partner: IPartnerItemData) => void;
@@ -38,19 +28,8 @@ const Partners: FC<IPartnersProps> = ({
     idName = "ID"
 }) => {
     const [propsForProductsPopover, setPropsForProductsPopover] = useState<Record<string, unknown>>({});
-    const [mappedPartners, setMappedPartners] = useState<IPartnerItemData[]>([]);
     const [selectedPartner, setSelectedPartner] = useState<IPartnerItemData | null>(null);
-    const [hasScrolled, setHasScrolled] = useState(false);
-    const selectedPartnerRef = useRef<HTMLButtonElement | null>(null);
     const [isProductsOpen, setIsProductsOpen] = useState(false);
-    const popoverRef = useRef<IPopoverRef>({
-        floatingElement: { current: null },
-        referenceElement: { current: null }
-    });
-
-    useEffect(() => {
-        setMappedPartners(partners || []);
-    }, [partners]);
 
     useEffect(() => {
         if (!partners || partners.length === 0) return;
@@ -58,39 +37,13 @@ const Partners: FC<IPartnersProps> = ({
         setSelectedPartner(selected);
     }, [partners]);
 
-    const assignSelectedRef = (el: HTMLButtonElement | null, id: string | number) => {
-        if (selectedPartner?.id === id) {
-            selectedPartnerRef.current = el;
-        }
-    };
-
-    useEffect(() => {
-        const currentRef = selectedPartnerRef.current;
-        if (isProductsOpen && currentRef && !hasScrolled) {
-            currentRef.scrollIntoView();
-        }
-    }, [selectedPartner, isProductsOpen, selectedPartnerRef.current, assignSelectedRef]);
-
     const onProductsToggle = () => {
-        setHasScrolled(false);
-        setMappedPartners(partners || []);
         setIsProductsOpen((prevState) => !prevState);
     };
 
     const onPartnerItemSelect = (partner: IPartnerItemData) => {
         onPartnerSelect?.(partner);
-        onProductsToggle();
-    };
-
-    const searchHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value.toLowerCase();
-        const partnersSnapshot = partners?.length ? partners : [];
-        setHasScrolled(true);
-        setMappedPartners(() => {
-            return partnersSnapshot.filter(
-                (partner) => partner.title.toLowerCase().includes(value) || partner.id.toString().includes(value)
-            );
-        });
+        setIsProductsOpen(false);
     };
 
     return (
@@ -107,59 +60,21 @@ const Partners: FC<IPartnersProps> = ({
             >
                 {selectedPartner?.title || title}
             </Button>
-            <Popover
-                setProps={setPropsForProductsPopover}
-                position="bottom-right"
-                size="medium"
-                withArrow={false}
+            <PartnersPopover
                 open={isProductsOpen}
-                ref={popoverRef}
+                setProps={setPropsForProductsPopover}
                 onClose={() => setIsProductsOpen(false)}
-            >
-                <PopoverBody
-                    withScrollbar={false}
-                    withPadding={false}
-                    className="partners__popoverBody popover_size_small"
-                >
-                    {loading ? (
-                        <Loader className="partners__loader" text={loadingText} textPosition="below" />
-                    ) : (
-                        <div className="partners__popoverContent">
-                            <div className="partners__header">
-                                <TextField onChange={searchHandler} placeholder={searchPlaceholder} />
-                                <div className="partners__title">
-                                    <Text as="span" className="partners__titleName">
-                                        {title}
-                                    </Text>
-                                    <Text as="span" className="partners__titleID">
-                                        {idName}
-                                    </Text>
-                                </div>
-                            </div>
-                            <Scrollbar className="partners__scrollbar">
-                                <div className="partners__content">
-                                    {mappedPartners?.map((partner) => {
-                                        return (
-                                            <PartnerItem
-                                                key={partner.id}
-                                                {...partner}
-                                                onChange={() => {
-                                                    onPartnerItemSelect(partner);
-                                                }}
-                                                ref={(el) => {
-                                                    return assignSelectedRef(el, partner.id);
-                                                }}
-                                            />
-                                        );
-                                    })}
-                                </div>
-                            </Scrollbar>
-                        </div>
-                    )}
-                </PopoverBody>
-            </Popover>
+                partners={partners || []}
+                onPartnerSelect={onPartnerItemSelect}
+                title={title}
+                idName={idName}
+                searchPlaceholder={searchPlaceholder}
+                loading={loading}
+                loadingText={loadingText}
+            />
         </div>
     );
 };
 
+export type { IPartnerItemData };
 export { IPartnersProps, Partners as default };
