@@ -1,24 +1,209 @@
+import React, { useMemo, useState } from "react";
 import { Meta, StoryObj } from "@storybook/react";
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { fn } from "@storybook/test";
 
 // Helpers
 import { args, propCategory } from "../../../../stories/assets/storybook.globals";
+import {
+    advancedSearchItems,
+    advancedSearchOwnerOptions,
+    advancedSearchTypeOptions
+} from "../../../../stories/data/__advancedSearch";
 // Components
-import AdvancedSearch, { IAdvancedSearchProps } from "./index";
+import AdvancedSearch, { AdvancedSearchFilterValues, IAdvancedSearchFilter, IAdvancedSearchProps } from "./index";
+
+const PAGE_SIZE = 9;
+const OWNERS_PAGE_SIZE = 4;
+
+const filters: IAdvancedSearchFilter[] = [
+    { id: "type", title: "Filter by object type", options: advancedSearchTypeOptions },
+    { id: "owner", title: "Filter by user", options: advancedSearchOwnerOptions }
+];
 
 const meta: Meta<IAdvancedSearchProps> = {
     title: "Molecules/AdvancedSearch",
     component: AdvancedSearch,
     argTypes: {
-        className: args({ control: "false", ...propCategory.appearance })
-        // fill AdvancedSearch component argTypes
+        className: args({ control: "false", ...propCategory.appearance }),
+        size: args({
+            control: "select",
+            options: ["xLarge", "medium"],
+            defaultValue: "xLarge",
+            ...propCategory.appearance
+        }),
+        position: args({ control: "select", options: ["bottom-left", "bottom-right"], ...propCategory.appearance }),
+        placeholder: args({ control: "text", ...propCategory.content }),
+        value: args({ control: "text", ...propCategory.content }),
+        defaultValue: args({ control: "text", ...propCategory.content }),
+        recentItems: args({ control: "false", ...propCategory.content }),
+        recentTitle: args({ control: "text", ...propCategory.content }),
+        items: args({ control: "false", ...propCategory.content }),
+        resultTitle: args({ control: "text", ...propCategory.content }),
+        totalCount: args({ control: "number", ...propCategory.content }),
+        loadingText: args({ control: "text", ...propCategory.content }),
+        emptyText: args({ control: "text", ...propCategory.content }),
+        showMoreText: args({ control: "text", ...propCategory.content }),
+        filters: args({ control: "false", ...propCategory.content }),
+        filterValues: args({ control: "object", ...propCategory.content }),
+        defaultFilterValues: args({ control: "object", ...propCategory.content }),
+        filterText: args({ control: "text", ...propCategory.content }),
+        applyText: args({ control: "text", ...propCategory.content }),
+        cancelText: args({ control: "text", ...propCategory.content }),
+        disabled: args({ control: "boolean", ...propCategory.states }),
+        loading: args({ control: "boolean", ...propCategory.states }),
+        open: args({ control: "boolean", ...propCategory.functionality }),
+        hasMore: args({ control: "boolean", ...propCategory.functionality }),
+        debounceTime: args({ control: "number", defaultValue: 300, ...propCategory.functionality }),
+        onChange: args({ control: "false", ...propCategory.action }),
+        onSearch: args({ control: "false", ...propCategory.action }),
+        onOpenChange: args({ control: "false", ...propCategory.action }),
+        onFilterChange: args({ control: "false", ...propCategory.action }),
+        onItemClick: args({ control: "false", ...propCategory.action }),
+        onShowMore: args({ control: "false", ...propCategory.action })
     },
     args: {
-        // fill AdvancedSearch component args
-    }
+        size: "xLarge",
+        placeholder: "Search",
+        recentItems: advancedSearchItems.slice(0, PAGE_SIZE),
+        recentTitle: "Recently Viewed",
+        items: advancedSearchItems.slice(0, PAGE_SIZE),
+        resultTitle: "Results",
+        totalCount: advancedSearchItems.length,
+        filters,
+        loadingText: "Loading info",
+        emptyText: "No data",
+        showMoreText: "Show More",
+        filterText: "Filter",
+        applyText: "Apply",
+        cancelText: "Cancel",
+        hasMore: true,
+        debounceTime: 300,
+        onChange: fn(),
+        onSearch: fn(),
+        onOpenChange: fn(),
+        onFilterChange: fn(),
+        onItemClick: fn(),
+        onShowMore: fn()
+    },
+    decorators: [
+        (Story) => (
+            <div style={{ width: "32rem", minHeight: "56rem" }}>
+                <Story />
+            </div>
+        )
+    ]
 };
 
 export default meta;
 
 type Story = StoryObj<IAdvancedSearchProps>;
 
-export const Default: Story = {};
+const SearchStory = ({ onSearch, onFilterChange, onShowMore, ...renderProps }: IAdvancedSearchProps) => {
+    const [query, setQuery] = useState("");
+    const [filterValues, setFilterValues] = useState<AdvancedSearchFilterValues>({});
+    const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+    const [visibleOwnersCount, setVisibleOwnersCount] = useState(OWNERS_PAGE_SIZE);
+
+    const results = useMemo(() => {
+        const normalizedQuery = query.trim().toLowerCase();
+        const selectedTypes = filterValues.type || [];
+        const selectedOwners = filterValues.owner || [];
+
+        return advancedSearchItems.filter(
+            ({ title, idText, type, owner }) =>
+                (title.toLowerCase().includes(normalizedQuery) || idText?.includes(normalizedQuery)) &&
+                (!selectedTypes.length || selectedTypes.includes(type)) &&
+                (!selectedOwners.length || selectedOwners.includes(owner))
+        );
+    }, [query, filterValues]);
+
+    const storyFilters = useMemo<IAdvancedSearchFilter[]>(
+        () => [
+            filters[0],
+            {
+                ...filters[1],
+                options: advancedSearchOwnerOptions.slice(0, visibleOwnersCount),
+                hasMore: visibleOwnersCount < advancedSearchOwnerOptions.length,
+                onShowMore: () => setVisibleOwnersCount(advancedSearchOwnerOptions.length)
+            }
+        ],
+        [visibleOwnersCount]
+    );
+
+    return (
+        <AdvancedSearch
+            {...renderProps}
+            items={results.slice(0, visibleCount)}
+            totalCount={results.length}
+            hasMore={!!query && visibleCount < results.length}
+            filters={storyFilters}
+            filterValues={filterValues}
+            onSearch={(value) => {
+                setQuery(value);
+                setVisibleCount(PAGE_SIZE);
+                onSearch?.(value);
+            }}
+            onFilterChange={(nextFilterValues) => {
+                setFilterValues(nextFilterValues);
+                setVisibleCount(PAGE_SIZE);
+                onFilterChange?.(nextFilterValues);
+            }}
+            onShowMore={() => {
+                setVisibleCount((prev) => prev + PAGE_SIZE);
+                onShowMore?.();
+            }}
+        />
+    );
+};
+
+export const Default: Story = {
+    render: (renderProps) => <SearchStory {...renderProps} />
+};
+
+export const RecentlyViewed: Story = {
+    args: {
+        open: true,
+        hasMore: false
+    }
+};
+
+export const Results: Story = {
+    args: {
+        open: true,
+        defaultValue: "bonus",
+        defaultFilterValues: { type: ["segment"] }
+    }
+};
+
+export const Medium: Story = {
+    args: {
+        open: true,
+        size: "medium",
+        defaultValue: "bonus",
+        defaultFilterValues: { type: ["segment"] }
+    }
+};
+
+export const Loading: Story = {
+    args: {
+        open: true,
+        defaultValue: "bonus",
+        loading: true
+    }
+};
+
+export const Empty: Story = {
+    args: {
+        open: true,
+        defaultValue: "bonus",
+        items: [],
+        totalCount: 0
+    }
+};
+
+export const Disabled: Story = {
+    args: {
+        disabled: true
+    }
+};

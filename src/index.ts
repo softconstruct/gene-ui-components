@@ -134,7 +134,15 @@ export {
     DatePickerRangePreset,
     DatePickerRangePresetValue
 } from "./components/molecules/DatePicker";
-export { default as AdvancedSearch } from "./components/molecules/AdvancedSearch";
+export {
+    default as AdvancedSearch,
+    AdvancedSearchFilterValues,
+    IAdvancedSearchFilter,
+    IAdvancedSearchFilterOption,
+    IAdvancedSearchItem,
+    IAdvancedSearchItemAction,
+    IAdvancedSearchProps
+} from "./components/molecules/AdvancedSearch";
 
 // Organisms
 export {
