@@ -150,6 +150,8 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
 
     const selectedLabel = [selectedView.visibleText, selectedView.suffixText].filter(Boolean).join(" ");
     const isInteractive = !disabled && !readOnly;
+    const isRtl = typeof document !== "undefined" && document.dir === "rtl";
+    const isMenuAlignedRight = (position === "after") !== isRtl;
 
     const toggleOpen = () => {
         if (!isInteractive) return;
@@ -222,7 +224,7 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
                 open={isOpen}
                 setProps={setPopoverProps}
                 onClose={() => setIsOpen(false)}
-                position={position === "after" ? "bottom-right" : "bottom-left"}
+                position={isMenuAlignedRight ? "bottom-right" : "bottom-left"}
                 disableMobileSpreadsheet
                 size={size}
                 variant={variant}
