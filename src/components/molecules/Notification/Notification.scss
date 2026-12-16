@@ -11,6 +11,12 @@
     border-inline-start: var(--guit-ref-border-width-thicker) var(--guit-ref-border-style-solid);
     overflow: hidden;
 
+    &_withPortal {
+        position: fixed;
+        right: 0;
+        top: 0;
+    }
+
     &_variant {
         &_sectionMessage {
             min-width: 16rem;
@@ -39,9 +45,6 @@
         }
 
         &_toast {
-            position: fixed;
-            right: 0;
-            top: 0;
             min-width: 24rem;
             max-width: 32rem;
             background-color: var(--guit-sem-color-background-neutral-1);
