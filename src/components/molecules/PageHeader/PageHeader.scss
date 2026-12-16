@@ -1,4 +1,6 @@
 .pageHeader {
+    $this: &;
+
     display: flex;
     align-items: center;
     width: 100%;
@@ -7,6 +9,7 @@
     border-bottom: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
         var(--guit-sem-color-border-neutral-2);
     background-color: var(--guit-sem-color-surface-neutral-1);
+    overflow: clip;
 
     &_sticky {
         position: sticky;
@@ -22,12 +25,15 @@
             flex-direction: column;
             align-items: stretch;
             gap: var(--guit-ref-spacing-large);
-            max-height: 8.8rem;
         }
 
         &_desktop {
             gap: var(--guit-ref-spacing-2xlarge);
             height: var(--guit-sem-dimension-height-xlarge);
+
+            #{ $this }__content {
+                margin-inline-start: auto;
+            }
         }
     }
 
@@ -40,7 +46,8 @@
         flex: 0 0 auto;
         display: flex;
         align-items: center;
-        margin-inline-start: auto;
+        justify-content: flex-end;
+        max-height: var(--guit-sem-dimension-height-medium);
         white-space: nowrap;
     }
 }
