@@ -9,6 +9,7 @@
     border-bottom: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
         var(--guit-sem-color-border-neutral-2);
     background-color: var(--guit-sem-color-surface-neutral-1);
+    overflow: clip;
 
     &_sticky {
         position: sticky;
@@ -46,6 +47,7 @@
         display: flex;
         align-items: center;
         justify-content: flex-end;
+        max-height: var(--guit-sem-dimension-height-medium);
         white-space: nowrap;
     }
 }

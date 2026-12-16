@@ -55,9 +55,7 @@ const DefaultTemplate: FC<IPageHeaderProps> = (props) => {
 
     return (
         <PageHeader {...props}>
-            <Button size={isMobileDevice ? "medium" : "small"} fullWidth={isMobileDevice}>
-                Swap
-            </Button>
+            <Button fullWidth={isMobileDevice}>Swap</Button>
         </PageHeader>
     );
 };
