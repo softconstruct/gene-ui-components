@@ -50,6 +50,8 @@ const meta: Meta<IAdvancedSearchProps> = {
         filterText: args({ control: "text", ...propCategory.content }),
         applyText: args({ control: "text", ...propCategory.content }),
         cancelText: args({ control: "text", ...propCategory.content }),
+        "aria-label": args({ control: "text", ...propCategory.others }),
+        backAriaLabel: args({ control: "text", ...propCategory.others }),
         disabled: args({ control: "boolean", ...propCategory.states }),
         loading: args({ control: "boolean", ...propCategory.states }),
         open: args({ control: "boolean", ...propCategory.functionality }),
@@ -77,6 +79,8 @@ const meta: Meta<IAdvancedSearchProps> = {
         filterText: "Filter",
         applyText: "Apply",
         cancelText: "Cancel",
+        "aria-label": "Search",
+        backAriaLabel: "Back to results",
         hasMore: true,
         debounceTime: 300,
         onChange: fn(),
@@ -88,7 +92,7 @@ const meta: Meta<IAdvancedSearchProps> = {
     },
     decorators: [
         (Story) => (
-            <div style={{ width: "32rem", minHeight: "56rem" }}>
+            <div style={{ width: "32rem", minHeight: "64rem" }}>
                 <Story />
             </div>
         )

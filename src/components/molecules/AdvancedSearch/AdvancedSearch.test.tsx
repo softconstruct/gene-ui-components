@@ -90,6 +90,15 @@ describe("AdvancedSearch ", () => {
         expect(wrapper.find("input").prop("placeholder")).toBe(placeholder);
     });
 
+    it("renders the closed and the opened search fields in the same size", () => {
+        setOpenProps(setup);
+
+        expect(getTrigger(setup).hasClass("textField__wrapper_size_large")).toBeTruthy();
+        expect(
+            setup.find(".advancedSearch__field div.textField__wrapper").hasClass("textField__wrapper_size_large")
+        ).toBeTruthy();
+    });
+
     it("opens the panel on trigger click", () => {
         const onOpenChange = jest.fn();
         setup.setProps({ onOpenChange });
@@ -220,6 +229,23 @@ describe("AdvancedSearch ", () => {
         expect(setup.find(Empty).prop("title")).toBe("No data");
     });
 
+    it.each<IAdvancedSearchProps>([{ loading: true }, { items: [] }])(
+        "does not render resultTitle and totalCount with %p",
+        (props) => {
+            setup.unmount();
+            setup = mountComponent({
+                open: true,
+                defaultValue: "bonus",
+                items,
+                resultTitle: "Results",
+                totalCount: 12,
+                ...props
+            });
+
+            expect(setup.find(".advancedSearch__section").exists()).toBeFalsy();
+        }
+    );
+
     it("renders hasMore and showMoreText props correctly", () => {
         const onShowMore = jest.fn();
         setOpenProps(setup, { recentItems, showMoreText: "Show More", onShowMore });
@@ -281,6 +307,142 @@ describe("AdvancedSearch ", () => {
         expect(getSearchInput(setup).prop("value")).toBe("bonus");
     });
 
+    it("switches to the results when value prop is set from outside", () => {
+        setOpenProps(setup, { value: "", recentItems, items });
+
+        expect(setup.find(".advancedSearchItem")).toHaveLength(recentItems.length);
+
+        setup.setProps({ value: "bonus" });
+        setup.update();
+
+        expect(setup.find(".advancedSearchItem")).toHaveLength(items.length);
+    });
+
+    it("keeps the recent items until debounceTime when value prop follows the typed text", () => {
+        jest.useFakeTimers();
+        setOpenProps(setup, { value: "", recentItems, items });
+
+        getSearchInput(setup).simulate("change", { target: { value: "bonus" } });
+        setup.setProps({ value: "bonus" });
+        setup.update();
+
+        expect(setup.find(".advancedSearchItem")).toHaveLength(recentItems.length);
+
+        act(() => {
+            jest.advanceTimersByTime(DEFAULT_DEBOUNCE_TIME);
+        });
+        setup.update();
+
+        expect(setup.find(".advancedSearchItem")).toHaveLength(items.length);
+    });
+
+    it("focuses the search field without scrolling the page when the panel opens", () => {
+        const focus = jest.spyOn(HTMLElement.prototype, "focus");
+
+        getTrigger(setup).simulate("click");
+
+        expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+        expect(focus.mock.instances[focus.mock.instances.length - 1]).toBe(getSearchInput(setup).getDOMNode());
+
+        focus.mockRestore();
+    });
+
+    it("calls onSearch right away when the search text is cleared", () => {
+        jest.useFakeTimers();
+        const onSearch = jest.fn();
+        setup.unmount();
+        setup = mountComponent({ open: true, defaultValue: "bonus", recentItems, items, onSearch });
+
+        setup.find(".advancedSearch__field .textField__actions button").simulate("click");
+
+        expect(onSearch).toHaveBeenCalledTimes(1);
+        expect(onSearch).toHaveBeenCalledWith("");
+        expect(setup.find(".advancedSearchItem")).toHaveLength(recentItems.length);
+
+        act(() => {
+            jest.advanceTimersByTime(DEFAULT_DEBOUNCE_TIME);
+        });
+
+        expect(onSearch).toHaveBeenCalledTimes(1);
+    });
+
+    it("calls the latest onSearch after debounceTime", () => {
+        jest.useFakeTimers();
+        const staleOnSearch = jest.fn();
+        const onSearch = jest.fn();
+        setOpenProps(setup, { onSearch: staleOnSearch });
+
+        getSearchInput(setup).simulate("change", { target: { value: "bonus" } });
+        setup.setProps({ onSearch });
+
+        act(() => {
+            jest.advanceTimersByTime(DEFAULT_DEBOUNCE_TIME);
+        });
+
+        expect(staleOnSearch).not.toHaveBeenCalled();
+        expect(onSearch).toHaveBeenCalledWith("bonus");
+    });
+
+    it("closes the panel when it gets disabled and keeps it closed when enabled again", () => {
+        const onOpenChange = jest.fn();
+        setup.setProps({ recentItems, onOpenChange });
+        getTrigger(setup).simulate("click");
+
+        setup.setProps({ disabled: true });
+        setup.update();
+
+        expect(setup.find(".advancedSearch__panel").exists()).toBeFalsy();
+        expect(onOpenChange).toHaveBeenLastCalledWith(false);
+
+        setup.setProps({ disabled: false });
+        setup.update();
+
+        expect(setup.find(".advancedSearch__panel").exists()).toBeFalsy();
+    });
+
+    it("opens the panel with the character typed on the trigger", () => {
+        const onChange = jest.fn();
+        setup.setProps({ onChange });
+
+        getTrigger(setup).simulate("keydown", { key: "b" });
+
+        expect(onChange).toHaveBeenCalledWith("b");
+        expect(getSearchInput(setup).prop("value")).toBe("b");
+    });
+
+    it.each(["b", "Enter"])("ignores the trigger %p key when disabled", (key) => {
+        const onChange = jest.fn();
+        setup.setProps({ disabled: true, onChange });
+
+        getTrigger(setup).simulate("keydown", { key });
+
+        expect(onChange).not.toHaveBeenCalled();
+        expect(setup.find(".advancedSearch__panel").exists()).toBeFalsy();
+    });
+
+    it("renders aria-label prop correctly", () => {
+        const wrapper = setup.setProps({ "aria-label": "Search" });
+
+        expect(getTrigger(wrapper).prop("aria-label")).toBe("Search");
+    });
+
+    it("focuses the trigger when the panel is closed with Escape", () => {
+        const onOpenChange = jest.fn();
+        setup.setProps({ onOpenChange });
+        getTrigger(setup).simulate("click");
+        const focus = jest.spyOn(HTMLElement.prototype, "focus");
+
+        act(() => {
+            document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        });
+        setup.update();
+
+        expect(onOpenChange).toHaveBeenLastCalledWith(false);
+        expect(focus.mock.instances[focus.mock.instances.length - 1]).toBe(getTrigger(setup).getDOMNode());
+
+        focus.mockRestore();
+    });
+
     it("does not render filters while the search field is empty", () => {
         setOpenProps(setup, { recentItems, filters });
 
@@ -340,6 +502,39 @@ describe("AdvancedSearch ", () => {
             expect(setup.find(".advancedSearch__filtersTitle").text()).toBe("Filter");
             expect(setup.find(".advancedSearchFilter")).toHaveLength(filters.length);
             expect(setup.find(".advancedSearch__field").exists()).toBeFalsy();
+        });
+
+        it("keeps the filter button without resultTitle when there are no items in medium size", () => {
+            mountWithFilters({ size: "medium", items: [], resultTitle: "Results", totalCount: 0 });
+
+            expect(setup.find(".advancedSearch__section button").exists()).toBeTruthy();
+            expect(setup.find(".advancedSearch__sectionText").exists()).toBeFalsy();
+            expect(setup.find(".advancedSearch__count").exists()).toBeFalsy();
+        });
+
+        it("focuses the back button with backAriaLabel when the filters view opens", () => {
+            mountWithFilters({ size: "medium", backAriaLabel: "Back to results" });
+            const focus = jest.spyOn(HTMLElement.prototype, "focus");
+
+            setup.find(".advancedSearch__section button").simulate("click");
+            const backButton = setup.find(".advancedSearch__header button").at(0);
+
+            expect(backButton.prop("aria-label")).toBe("Back to results");
+            expect(focus.mock.instances[focus.mock.instances.length - 1]).toBe(backButton.getDOMNode());
+
+            focus.mockRestore();
+        });
+
+        it("focuses the search field again when the filters view is left", () => {
+            mountWithFilters({ size: "medium" });
+            setup.find(".advancedSearch__section button").simulate("click");
+            const focus = jest.spyOn(HTMLElement.prototype, "focus");
+
+            setup.find(".advancedSearch__header button").at(0).simulate("click");
+
+            expect(focus.mock.instances[focus.mock.instances.length - 1]).toBe(getSearchInput(setup).getDOMNode());
+
+            focus.mockRestore();
         });
 
         it("calls onFilterChange only when the selection is applied in medium size", () => {

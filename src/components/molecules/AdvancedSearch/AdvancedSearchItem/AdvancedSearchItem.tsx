@@ -38,8 +38,10 @@ interface IAdvancedSearchItemProps {
 const AdvancedSearchItem: FC<IAdvancedSearchItemProps> = ({ className, item, onClick }) => {
     const { Icon, idText, title, helperText, dateText, disabled, actions } = item;
 
+    const idTextRef = useRef<HTMLSpanElement | null>(null);
     const titleRef = useRef<HTMLSpanElement | null>(null);
     const helperTextRef = useRef<HTMLSpanElement | null>(null);
+    const isIdTextTruncated = useEllipsisDetection(idTextRef, [idText]);
     const isTitleTruncated = useEllipsisDetection(titleRef, [title]);
     const isHelperTextTruncated = useEllipsisDetection(helperTextRef, [helperText]);
 
@@ -48,7 +50,13 @@ const AdvancedSearchItem: FC<IAdvancedSearchItemProps> = ({ className, item, onC
             {Icon && <Icon className="advancedSearchItem__icon" size={ICON_SIZE} />}
             <span className="advancedSearchItem__info">
                 <span className="advancedSearchItem__heading">
-                    {idText && <span className="advancedSearchItem__idText">{idText}</span>}
+                    {idText && (
+                        <Tooltip text={idText} isVisible={isIdTextTruncated}>
+                            <span className="advancedSearchItem__idText ellipsis-text" ref={idTextRef}>
+                                {idText}
+                            </span>
+                        </Tooltip>
+                    )}
                     <Tooltip text={title} isVisible={isTitleTruncated}>
                         <span className="advancedSearchItem__title ellipsis-text" ref={titleRef}>
                             {title}

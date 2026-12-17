@@ -38,6 +38,10 @@ interface IAdvancedSearchFilterProps {
      */
     loadingText?: string;
     /**
+     * Applies the mobile layout: the "show more" button is centered.
+     */
+    isMobile?: boolean;
+    /**
      * Callback fired when an option is selected or deselected. Receives the new selected values.
      */
     onChange: (values: string[]) => void;
@@ -52,6 +56,7 @@ const AdvancedSearchFilter: FC<IAdvancedSearchFilterProps> = ({
     values,
     showMoreText,
     loadingText,
+    isMobile,
     onChange
 }) => {
     const { title, infoText, options, loading, hasMore, onShowMore } = filter;
@@ -63,7 +68,7 @@ const AdvancedSearchFilter: FC<IAdvancedSearchFilterProps> = ({
 
     return (
         <div
-            className={classNames("advancedSearchFilter", className)}
+            className={classNames("advancedSearchFilter", { advancedSearchFilter_mobile: isMobile }, className)}
             role="group"
             aria-labelledby={title ? titleId : undefined}
         >
@@ -87,6 +92,7 @@ const AdvancedSearchFilter: FC<IAdvancedSearchFilterProps> = ({
                                 <DropdownItem
                                     key={option.id}
                                     variant="multi"
+                                    size="large"
                                     label={option.label}
                                     selected={values.includes(option.value)}
                                     disabled={option.disabled}
