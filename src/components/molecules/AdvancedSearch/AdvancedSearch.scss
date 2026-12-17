@@ -1,0 +1,154 @@
+.advancedSearch {
+    width: 100%;
+
+    &__panel {
+        display: flex;
+        flex-direction: column;
+        height: 60rem;
+        max-width: calc(100vw - 2 * var(--guit-ref-spacing-large));
+        max-height: calc(100vh - 2 * var(--guit-ref-spacing-large));
+
+        &_size {
+            &_xLarge {
+                width: 108rem;
+            }
+
+            &_medium {
+                width: 48rem;
+            }
+        }
+
+        &_mobile {
+            width: 100%;
+            max-width: 100%;
+            height: 100%;
+            max-height: none;
+        }
+    }
+
+    &__header {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: var(--guit-ref-spacing-xsmall);
+        padding-block: var(--guit-ref-spacing-medium);
+        padding-inline: var(--guit-ref-spacing-large);
+        border-bottom: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
+            var(--guit-sem-color-border-neutral-2);
+    }
+
+    &__field {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__filtersTitle {
+        flex: 1;
+        min-width: 0;
+        color: var(--guit-sem-color-foreground-neutral-2);
+        font-family: var(--guit-sem-font-label-medium-default-semibold-font-family), sans-serif;
+        font-size: var(--guit-sem-font-label-medium-default-semibold-font-size);
+        font-weight: var(--guit-sem-font-label-medium-default-semibold-font-weight);
+        line-height: var(--guit-sem-font-label-medium-default-semibold-line-height);
+    }
+
+    &__content {
+        flex: 1;
+        display: flex;
+        min-height: 0;
+    }
+
+    &__main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        padding-block: var(--guit-ref-spacing-xsmall);
+    }
+
+    &__section {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--guit-ref-spacing-xsmall);
+        padding-block: var(--guit-ref-spacing-2xsmall);
+        padding-inline: var(--guit-ref-spacing-large);
+    }
+
+    &__sectionTitle {
+        display: flex;
+        align-items: center;
+        gap: var(--guit-ref-spacing-3xsmall);
+        min-width: 0;
+        color: var(--guit-sem-color-foreground-neutral-1);
+        font-family: var(--guit-sem-font-caption-large-medium-font-family), sans-serif;
+        font-size: var(--guit-sem-font-caption-large-medium-font-size);
+        font-weight: var(--guit-sem-font-caption-large-medium-font-weight);
+        line-height: var(--guit-sem-font-caption-large-medium-line-height);
+    }
+
+    &__sectionText {
+        min-width: 0;
+    }
+
+    &__count {
+        flex: 0 0 auto;
+        color: var(--guit-sem-color-foreground-neutral-2);
+        font-weight: var(--guit-sem-font-caption-large-semibold-font-weight);
+    }
+
+    &__results {
+        flex: 1;
+        min-height: 0;
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--guit-ref-spacing-3xsmall);
+        padding: var(--guit-ref-spacing-3xsmall);
+    }
+
+    &__state {
+        display: grid;
+        place-content: center;
+        height: 100%;
+        padding: var(--guit-ref-spacing-large);
+    }
+
+    &__footer {
+        flex: 0 0 auto;
+        display: flex;
+        justify-content: flex-end;
+        padding-block: var(--guit-ref-spacing-3xsmall);
+        padding-inline: var(--guit-ref-spacing-medium);
+    }
+
+    &__filters {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+
+        &_side {
+            flex: 0 0 28rem;
+            min-width: 0;
+            border-inline-start: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
+                var(--guit-sem-color-border-neutral-2);
+        }
+    }
+
+    &__filter {
+        flex: 1 1 0;
+
+        & + & {
+            border-top: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
+                var(--guit-sem-color-border-neutral-2);
+        }
+    }
+
+    &__panel_mobile &__footer {
+        justify-content: center;
+    }
+}
