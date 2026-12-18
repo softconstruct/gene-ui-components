@@ -1,4 +1,4 @@
-import React, { FormEvent } from "react";
+import React, { FC, FormEvent, useState } from "react";
 import { mount, ReactWrapper } from "enzyme";
 import { act } from "react-dom/test-utils";
 
@@ -379,5 +379,70 @@ describe("Popover", () => {
         setup.update();
         expect(onCloseMock).toHaveBeenCalledTimes(1);
         expect(onCloseMock.mock.calls[0][1]).toBe("outside-press");
+    });
+
+    describe("withFocusManagement prop", () => {
+        const FocusHarness: FC<{ open?: boolean; withFocusManagement?: boolean }> = ({
+            open = false,
+            withFocusManagement
+        }) => {
+            const [referenceProps, setReferenceProps] = useState({});
+
+            return (
+                <GeneUIProvider>
+                    <div>
+                        <button type="button" className="focusHarness__reference" {...referenceProps}>
+                            Reference
+                        </button>
+                        <Popover open={open} setProps={setReferenceProps} withFocusManagement={withFocusManagement}>
+                            <PopoverBody>
+                                <button type="button" className="focusHarness__inside">
+                                    Inside
+                                </button>
+                            </PopoverBody>
+                        </Popover>
+                    </div>
+                </GeneUIProvider>
+            );
+        };
+
+        let container: HTMLDivElement;
+        let harness: ReactWrapper;
+
+        const closeWithFocusInside = async (withFocusManagement: boolean) => {
+            harness = mount(<FocusHarness withFocusManagement={withFocusManagement} />, { attachTo: container });
+            harness.setProps({ open: true });
+            harness.update();
+            (harness.find(".focusHarness__inside").getDOMNode() as HTMLButtonElement).focus();
+
+            await act(async () => {
+                harness.setProps({ open: false });
+            });
+            harness.update();
+        };
+
+        beforeEach(() => {
+            container = document.createElement("div");
+            document.body.appendChild(container);
+        });
+
+        afterEach(() => {
+            harness.unmount();
+            container.remove();
+        });
+
+        it("returns focus to the reference element when closed with focus inside", async () => {
+            await closeWithFocusInside(true);
+
+            expect(harness.find(".focusHarness__inside").exists()).toBeFalsy();
+            expect(document.activeElement).toBe(harness.find(".focusHarness__reference").getDOMNode());
+        });
+
+        it("does not move focus to the reference element by default", async () => {
+            await closeWithFocusInside(false);
+
+            expect(harness.find(".focusHarness__inside").exists()).toBeFalsy();
+            expect(document.activeElement).not.toBe(harness.find(".focusHarness__reference").getDOMNode());
+        });
     });
 });

@@ -340,6 +340,7 @@ const DropdownPopover = forwardRef<IDropdownPopoverRef, IDropdownPopoverProps>(
                 size={fitReference ? undefined : "fitContent"}
                 margin={MENU_GAP_FROM_TARGET}
                 disableMobileSpreadsheet={disableMobileSpreadsheet}
+                withFocusManagement
             >
                 <PopoverBody
                     withPadding={false}

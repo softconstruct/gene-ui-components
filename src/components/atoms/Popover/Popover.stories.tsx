@@ -36,7 +36,8 @@ const meta: Meta<IPopoverProps> = {
         defaultOpen: args({ control: "boolean", ...propCategory.states }),
         trigger: args({ control: "boolean", ...propCategory.functionality }),
         mobileHeightMode: args({ control: "select", ...propCategory.appearance }),
-        disableMobileSpreadsheet: args({ control: "boolean", ...propCategory.functionality })
+        disableMobileSpreadsheet: args({ control: "boolean", ...propCategory.functionality }),
+        withFocusManagement: args({ control: "boolean", ...propCategory.functionality })
     },
     args: {
         margin: 15,
