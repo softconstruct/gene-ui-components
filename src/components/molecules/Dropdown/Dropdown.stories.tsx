@@ -3,6 +3,9 @@ import { Meta, StoryObj } from "@storybook/react";
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { fn } from "@storybook/test";
 
+// Components
+import TextField from "@components/molecules/TextField";
+
 // Hooks
 import { useDebounce } from "@hooks/index";
 
@@ -99,6 +102,15 @@ const MultiSelectStory = (renderProps: IDropdownProps) => {
 
 export const MultiSelect: Story = {
     render: (renderProps) => <MultiSelectStory {...renderProps} />
+};
+
+export const WithTextField: Story = {
+    render: (renderProps) => (
+        <div style={{ display: "flex", alignItems: "flex-start", gap: "var(--guit-ref-spacing-large)" }}>
+            <Dropdown {...renderProps} />
+            <TextField label="Next field" placeholder="Receives focus on Tab" />
+        </div>
+    )
 };
 
 export const Loading: Story = {

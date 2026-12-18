@@ -17,6 +17,7 @@ import {
     arrow,
     autoUpdate,
     flip,
+    FloatingFocusManager,
     FloatingPortal,
     offset,
     OpenChangeReason,
@@ -225,6 +226,15 @@ export interface IPopoverProps {
      */
     fallbackPlacements?: Placement[];
     /**
+     * Manages keyboard focus for the popover content.
+     * Focus returns to the reference (trigger, anchor) element when the popover closes while focus is inside it
+     * or when it is closed with `Escape`. The popover content follows the reference element in the tab order,
+     * and the popover closes when focus leaves both of them.
+     * Focus is not moved into the popover on open and is not trapped inside it.
+     * @default false
+     */
+    withFocusManagement?: boolean;
+    /**
      * Additional class for the floating popover element.
      */
     className?: string;
@@ -257,6 +267,7 @@ const Popover = forwardRef<IPopoverRef, IPopoverProps>(
             mobileHeightMode = "full",
             disableMobileSpreadsheet = false,
             fallbackPlacements,
+            withFocusManagement = false,
             className
         },
         popoverRef
@@ -338,7 +349,7 @@ const Popover = forwardRef<IPopoverRef, IPopoverProps>(
         useClickOutside(
             (event) => {
                 if (!isPopoverOpened) return;
-                handleOpenChange(false, event, "outside-press");
+                context.onOpenChange(false, event, "outside-press");
             },
             [refs.floating, refs.reference]
         );
@@ -446,111 +457,138 @@ const Popover = forwardRef<IPopoverRef, IPopoverProps>(
 
         const shouldUseSpreadsheet = isMobile && !disableMobileSpreadsheet;
 
+        const [isPortalKeptMounted, setIsPortalKeptMounted] = useState(false);
+
+        useEffect(() => {
+            if (withFocusManagement) setIsPortalKeptMounted(isPopoverOpened);
+        }, [withFocusManagement, isPopoverOpened]);
+
+        const focusManagerProps = {
+            context,
+            disabled: !withFocusManagement,
+            modal: false,
+            initialFocus: -1
+        };
+
         return (
             <>
-                {isPopoverOpened &&
-                    (shouldUseSpreadsheet ? (
-                        <Spreadsheet
-                            inset={false}
-                            open={isPopoverOpened}
-                            heightMode={mobileHeightMode}
-                            onClose={(e) => handleOpenChange(false, e, "mobile-dismiss")}
-                        >
-                            <div
-                                className={classNames("popover__container", "popover__container_height_full")}
-                                ref={refs.setFloating}
-                                {...getFloatingProps()}
-                            >
-                                {title && (
-                                    <div className="popover__header">
-                                        <p className="popover__title">
-                                            {Icon && <Icon className="popover__title_icon" size={20} />}
-                                            <span className="popover__title_text ellipsis-text">{title}</span>
-                                        </p>
-                                        {hasCloseButton && (
-                                            <Button
-                                                Icon={X}
-                                                size="small"
-                                                appearance="secondary"
-                                                layout="text"
-                                                className="popover__close"
-                                                onClick={(e) => handleOpenChange(false, e, "close-button")}
-                                            />
-                                        )}
-                                    </div>
-                                )}
-                                {children}
-                            </div>
-                        </Spreadsheet>
-                    ) : (
-                        <FloatingPortal root={geneUIProviderRef.current}>
-                            <div
-                                style={
-                                    fitReference && parentElement
-                                        ? { ...floatingStyles, "--parent-width": `${parentElement?.offsetWidth}px` }
-                                        : floatingStyles
-                                }
-                                className={classNames(
-                                    "popover",
-                                    `popover_position_${currentDirection}`,
-                                    { popover_size_reference: fitReference },
-                                    !fitReference && `popover_size_${size}`,
-                                    className
-                                )}
-                                ref={refs.setFloating}
-                                {...getFloatingProps()}
-                            >
-                                <div
-                                    ref={arrowRef}
-                                    className="popover__arrow"
-                                    style={{
-                                        ...getCorrectPosition,
-                                        top: middlewareArrowData?.y,
-                                        [staticSide!]: arrowRef.current
-                                            ? `${-arrowRef.current.offsetWidth + arrowOffsetFromEdge}px`
-                                            : 0
-                                    }}
-                                >
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        width="20"
-                                        height="8"
-                                        viewBox="0 0 20 8"
-                                        fill="none"
-                                    >
-                                        {withArrow && (
-                                            <path
-                                                d="M8.75061 0.999513C9.48105 0.415163 10.519 0.415162 11.2494 0.999512L20 8H0L8.75061 0.999513Z"
-                                                className="popover__arrowPath"
-                                            />
-                                        )}
-                                    </svg>
-                                </div>
+                {shouldUseSpreadsheet
+                    ? isPopoverOpened && (
+                          <Spreadsheet
+                              inset={false}
+                              open={isPopoverOpened}
+                              heightMode={mobileHeightMode}
+                              onClose={(e) => handleOpenChange(false, e, "mobile-dismiss")}
+                          >
+                              <FloatingFocusManager {...focusManagerProps}>
+                                  <div
+                                      className={classNames("popover__container", "popover__container_height_full")}
+                                      ref={refs.setFloating}
+                                      {...getFloatingProps()}
+                                  >
+                                      {title && (
+                                          <div className="popover__header">
+                                              <p className="popover__title">
+                                                  {Icon && <Icon className="popover__title_icon" size={20} />}
+                                                  <span className="popover__title_text ellipsis-text">{title}</span>
+                                              </p>
+                                              {hasCloseButton && (
+                                                  <Button
+                                                      Icon={X}
+                                                      size="small"
+                                                      appearance="secondary"
+                                                      layout="text"
+                                                      className="popover__close"
+                                                      onClick={(e) => handleOpenChange(false, e, "close-button")}
+                                                  />
+                                              )}
+                                          </div>
+                                      )}
+                                      {children}
+                                  </div>
+                              </FloatingFocusManager>
+                          </Spreadsheet>
+                      )
+                    : (isPopoverOpened || isPortalKeptMounted) && (
+                          <FloatingPortal root={geneUIProviderRef.current}>
+                              {isPopoverOpened && (
+                                  <FloatingFocusManager {...focusManagerProps}>
+                                      <div
+                                          style={
+                                              fitReference && parentElement
+                                                  ? {
+                                                        ...floatingStyles,
+                                                        "--parent-width": `${parentElement?.offsetWidth}px`
+                                                    }
+                                                  : floatingStyles
+                                          }
+                                          className={classNames(
+                                              "popover",
+                                              `popover_position_${currentDirection}`,
+                                              { popover_size_reference: fitReference },
+                                              !fitReference && `popover_size_${size}`,
+                                              className
+                                          )}
+                                          ref={refs.setFloating}
+                                          {...getFloatingProps()}
+                                      >
+                                          <div
+                                              ref={arrowRef}
+                                              className="popover__arrow"
+                                              style={{
+                                                  ...getCorrectPosition,
+                                                  top: middlewareArrowData?.y,
+                                                  [staticSide!]: arrowRef.current
+                                                      ? `${-arrowRef.current.offsetWidth + arrowOffsetFromEdge}px`
+                                                      : 0
+                                              }}
+                                          >
+                                              <svg
+                                                  xmlns="http://www.w3.org/2000/svg"
+                                                  width="20"
+                                                  height="8"
+                                                  viewBox="0 0 20 8"
+                                                  fill="none"
+                                              >
+                                                  {withArrow && (
+                                                      <path
+                                                          d="M8.75061 0.999513C9.48105 0.415163 10.519 0.415162 11.2494 0.999512L20 8H0L8.75061 0.999513Z"
+                                                          className="popover__arrowPath"
+                                                      />
+                                                  )}
+                                              </svg>
+                                          </div>
 
-                                <div className="popover__container">
-                                    {title && (
-                                        <div className="popover__header">
-                                            <p className="popover__title">
-                                                {Icon && <Icon className="popover__title_icon" size={20} />}
-                                                <span className="popover__title_text ellipsis-text">{title}</span>
-                                            </p>
-                                            {hasCloseButton && (
-                                                <Button
-                                                    Icon={X}
-                                                    size="small"
-                                                    appearance="secondary"
-                                                    layout="text"
-                                                    className="popover__close"
-                                                    onClick={(e) => handleOpenChange(false, e, "close-button")}
-                                                />
-                                            )}
-                                        </div>
-                                    )}
-                                    {children}
-                                </div>
-                            </div>
-                        </FloatingPortal>
-                    ))}
+                                          <div className="popover__container">
+                                              {title && (
+                                                  <div className="popover__header">
+                                                      <p className="popover__title">
+                                                          {Icon && <Icon className="popover__title_icon" size={20} />}
+                                                          <span className="popover__title_text ellipsis-text">
+                                                              {title}
+                                                          </span>
+                                                      </p>
+                                                      {hasCloseButton && (
+                                                          <Button
+                                                              Icon={X}
+                                                              size="small"
+                                                              appearance="secondary"
+                                                              layout="text"
+                                                              className="popover__close"
+                                                              onClick={(e) =>
+                                                                  handleOpenChange(false, e, "close-button")
+                                                              }
+                                                          />
+                                                      )}
+                                                  </div>
+                                              )}
+                                              {children}
+                                          </div>
+                                      </div>
+                                  </FloatingFocusManager>
+                              )}
+                          </FloatingPortal>
+                      )}
             </>
         );
     }
