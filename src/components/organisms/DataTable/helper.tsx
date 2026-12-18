@@ -1,5 +1,5 @@
 import React, { CSSProperties, ReactNode, useRef } from "react";
-import { Cell, CellContext, ColumnDef, Row, RowSelectionState } from "@tanstack/react-table";
+import { Cell, CellContext, ColumnDef, Row, RowSelectionState, SortingFn, SortingState } from "@tanstack/react-table";
 
 // Components
 import Text from "@components/atoms/Text";
@@ -20,7 +20,9 @@ import {
     DataTableColumn,
     DataTableColumnType,
     DataTableRenderEditCellArgs,
-    DataTableRowExpandChangeHandler
+    DataTableRowExpandChangeHandler,
+    DataTableSortDirection,
+    IDataTableSort
 } from "./types";
 
 /**
@@ -201,10 +203,76 @@ export const resolveColumnType = (type?: DataTableColumnType): DataTableColumnTy
     columnTypes[type as DataTableColumnType] ?? columnTypes[DEFAULT_COLUMN_TYPE];
 
 /**
+ * Direction a column is currently sorted in, or `false` when it is not sorted.
+ */
+export type DataTableGetSortDirection = (columnId: string) => DataTableSortDirection | false;
+
+const textCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
+const isEmptySortValue = (value: unknown) => value === null || value === undefined;
+
+/**
+ * Default comparison of two non-empty values of a sortable column, in ascending order: text case- and
+ * accent-insensitively with its numbers in numeric order, other values (numbers, dates, booleans) by their natural order.
+ */
+export const compareSortValues = (a: unknown, b: unknown): number => {
+    if (typeof a === "string" && typeof b === "string") {
+        return textCollator.compare(a, b);
+    }
+
+    if ((a as number) > (b as number)) return 1;
+    if ((a as number) < (b as number)) return -1;
+
+    return 0;
+};
+
+/**
+ * TanStack `sortingFn` of a sortable column: `sortComparator` when the column defines one, the default
+ * comparison otherwise. Rows with an empty (`null` or `undefined`) value go last in both directions.
+ */
+export const getColumnSortingFn =
+    <TData,>(
+        getSortDirection: DataTableGetSortDirection,
+        sortComparator?: (a: TData, b: TData) => number
+    ): SortingFn<TData> =>
+    (rowA, rowB, columnId) => {
+        const a = rowA.getValue(columnId);
+        const b = rowB.getValue(columnId);
+        const isAEmpty = isEmptySortValue(a);
+        const isBEmpty = isEmptySortValue(b);
+
+        if (isAEmpty || isBEmpty) {
+            if (isAEmpty && isBEmpty) return 0;
+
+            // TanStack reverses the result of a descending sort, which would move the empty values first
+            const emptyLast = isAEmpty ? 1 : -1;
+            return getSortDirection(columnId) === "desc" ? -emptyLast : emptyLast;
+        }
+
+        return sortComparator ? sortComparator(rowA.original, rowB.original) : compareSortValues(a, b);
+    };
+
+/**
+ * Converts the public sort to TanStack's `sorting` state.
+ */
+export const toSortingState = (sorting: IDataTableSort[]): SortingState =>
+    sorting.map(({ columnId, direction }) => ({ id: columnId, desc: direction === "desc" }));
+
+/**
+ * Converts TanStack's `sorting` state back to the public sort.
+ */
+export const toDataTableSorting = (sorting: SortingState): IDataTableSort[] =>
+    sorting.map(({ id, desc }) => ({ columnId: id, direction: desc ? "desc" : "asc" }));
+
+/**
  * Normalizes the public {@link DataTableColumn} shape into TanStack `ColumnDef[]`.
  * Pure transformation: does not inject any non-data columns.
+ * `getSortDirection` reads the current sort, so the sortable columns can keep empty values last.
  */
-export const adaptColumns = <TData,>(columns: DataTableColumn<TData>[]): ColumnDef<TData, ReactNode>[] =>
+export const adaptColumns = <TData,>(
+    columns: DataTableColumn<TData>[],
+    getSortDirection: DataTableGetSortDirection
+): ColumnDef<TData, ReactNode>[] =>
     columns.map((col, index) => {
         const {
             accessorKey,
@@ -218,7 +286,9 @@ export const adaptColumns = <TData,>(columns: DataTableColumn<TData>[]): ColumnD
             renderEditCell,
             defaultVisible,
             defaultPinned,
-            editable
+            editable,
+            sortable,
+            sortComparator
         } = col;
         const isAccessorColumn = Boolean(accessorKey);
         const typeDefaults = resolveColumnType(type);
@@ -237,6 +307,12 @@ export const adaptColumns = <TData,>(columns: DataTableColumn<TData>[]): ColumnD
                 getCopyValue: isCopyable ? getCopyValue : undefined,
                 renderEditCell: editable ? (renderEditCell ?? typeDefaults.renderEditControl) : undefined
             },
+            enableSorting: Boolean(sortable),
+            ...(sortable && {
+                sortDescFirst: false,
+                sortUndefined: false,
+                sortingFn: getColumnSortingFn(getSortDirection, sortComparator)
+            }),
             ...(isAccessorColumn ? { accessorKey } : {})
         };
 
@@ -270,6 +346,7 @@ const createBuiltInColumn = <TData,>(
     header: "",
     size,
     meta: { explicitSize: size },
+    enableSorting: false,
     cell
 });
 
