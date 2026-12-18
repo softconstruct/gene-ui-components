@@ -220,11 +220,10 @@ export const compareSortValues = (a: unknown, b: unknown): number => {
         return textCollator.compare(a, b);
     }
 
-    if (a === b) {
-        return 0;
-    }
+    if ((a as number) > (b as number)) return 1;
+    if ((a as number) < (b as number)) return -1;
 
-    return (a as number) > (b as number) ? 1 : -1;
+    return 0;
 };
 
 /**

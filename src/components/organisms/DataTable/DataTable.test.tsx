@@ -24,7 +24,7 @@ import {
 } from "@components/organisms/DataTable/types";
 
 import { mockColumns, mockData } from "../../../../stories/data/__dataTable";
-import { toRowSelectionState, toSelectedRowIds, toSelectedRows } from "./helper";
+import { compareSortValues, toRowSelectionState, toSelectedRowIds, toSelectedRows } from "./helper";
 // Components
 import DataTable, { IDataTableProps } from "./index";
 
@@ -2290,6 +2290,34 @@ describe("Table Component - row selection helpers", () => {
                 "1": { id: "1" },
                 "2": { id: "2" }
             });
+        });
+    });
+});
+
+describe("Table Component - sorting helpers", () => {
+    describe("compareSortValues", () => {
+        it("compares text case- and accent-insensitively with numbers in numeric order", () => {
+            expect(compareSortValues("Item 2", "Item 10")).toBeLessThan(0);
+            expect(compareSortValues("émile", "Emile")).toBe(0);
+            expect(compareSortValues("b", "A")).toBeGreaterThan(0);
+        });
+
+        it.each([
+            [1, 2],
+            [false, true],
+            [new Date(2024, 0, 1), new Date(2024, 0, 2)]
+        ])("orders %p before %p", (smaller, larger) => {
+            expect(compareSortValues(smaller, larger)).toBe(-1);
+            expect(compareSortValues(larger, smaller)).toBe(1);
+        });
+
+        it("should have 0 for two Date objects with the same time", () => {
+            expect(compareSortValues(new Date(2024, 0, 1), new Date(2024, 0, 1))).toBe(0);
+        });
+
+        it("should have 0 for values that cannot be ordered", () => {
+            expect(compareSortValues("abc", 5)).toBe(0);
+            expect(compareSortValues(5, "abc")).toBe(0);
         });
     });
 });
