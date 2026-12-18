@@ -7,8 +7,10 @@ import {
     getCoreRowModel,
     getExpandedRowModel,
     getPaginationRowModel,
+    getSortedRowModel,
     OnChangeFn,
     RowSelectionState,
+    SortingState,
     Table,
     useReactTable
 } from "@tanstack/react-table";
@@ -24,12 +26,15 @@ import { INITIAL_PAGE_SIZE } from "./constants";
 import { DataTableProvider, DirModeContext, IDataTableContext } from "./context";
 import {
     adaptColumns,
+    DataTableGetSortDirection,
     getExpanderColumn,
     getSelectionColumn,
     isBuiltInColumn,
+    toDataTableSorting,
     toRowSelectionState,
     toSelectedRowIds,
-    toSelectedRows
+    toSelectedRows,
+    toSortingState
 } from "./helper";
 // Hooks
 import { useTablePagination } from "./hooks/useTablePagination";
@@ -52,6 +57,8 @@ import {
     IDataTableEditConfig,
     IDataTableRowAction,
     IDataTableRowSelection,
+    IDataTableSort,
+    IDataTableSortingConfig,
     ITableNoDataTexts,
     ManageColumnsConfig,
     ResolvedManageColumnsConfig
@@ -261,6 +268,29 @@ interface IDataTableProps<TData> {
      */
     bulkActionsConfig?: IDataTableBulkActionsConfig<TData>;
     /**
+     * Configuration object for column sorting. Columns opt in with `sortable`; without the config the table
+     * sorts `data` itself and keeps the sort. Use it for an initial sort, a controlled sort (`sorting` and
+     * `onSortingChange`) or server-side sorting (`manual`).
+     * One column is sorted at a time: ascending, descending, then unsorted.
+     *
+     * @example
+     * ```tsx
+     * const [sorting, setSorting] = useState<IDataTableSort[]>([{ columnId: "createdAt", direction: "desc" }]);
+     *
+     * <DataTable
+     *   sortingConfig={{
+     *     sorting,
+     *     manual: true,
+     *     onSortingChange: (nextSorting) => {
+     *       setSorting(nextSorting);
+     *       fetchRows(nextSorting);
+     *     }
+     *   }}
+     * />
+     * ```
+     */
+    sortingConfig?: IDataTableSortingConfig;
+    /**
      * Resolves a stable, unique id for a row from its data.
      * Every row-bound state is keyed by it: expanded rows, the edit mode drafts and the selected rows.
      * With server-side pagination it must be unique across pages, so don't base it on `index`.
@@ -335,6 +365,7 @@ const DataTable = <TData,>({
     editConfig,
     editValues,
     bulkActionsConfig,
+    sortingConfig,
     getRowId
 }: IDataTableProps<TData>): ReactElement => {
     const [expanded, setExpanded] = useState<ExpandedState>({});
@@ -382,6 +413,32 @@ const DataTable = <TData,>({
 
     const hasBulkActions = Boolean(bulkActionsConfig);
 
+    const [internalSorting, setInternalSorting] = useState<IDataTableSort[]>(
+        () => sortingConfig?.defaultSorting ?? EMPTY_DATA
+    );
+    const isSortingControlled = sortingConfig?.sorting !== undefined;
+    const activeSorting = sortingConfig?.sorting ?? internalSorting;
+    const sorting = useMemo(() => toSortingState(activeSorting), [activeSorting]);
+    const isManualSorting = Boolean(sortingConfig?.manual);
+
+    const activeSortingRef = useRef(activeSorting);
+    activeSortingRef.current = activeSorting;
+
+    const getSortDirection = useCallback<DataTableGetSortDirection>(
+        (columnId) => activeSortingRef.current.find((sort) => sort.columnId === columnId)?.direction ?? false,
+        []
+    );
+
+    const handleSortingChange = useCallback<OnChangeFn<SortingState>>(
+        (updater) => {
+            const nextSorting = toDataTableSorting(typeof updater === "function" ? updater(sorting) : updater);
+
+            if (!isSortingControlled) setInternalSorting(nextSorting);
+            sortingConfig?.onSortingChange?.(nextSorting);
+        },
+        [sorting, isSortingControlled, sortingConfig]
+    );
+
     const tableColumns = useMemo(() => {
         const builtInColumns: ColumnDef<TData, ReactNode>[] = [];
 
@@ -393,8 +450,8 @@ const DataTable = <TData,>({
             builtInColumns.push(getSelectionColumn<TData>());
         }
 
-        return [...builtInColumns, ...adaptColumns(columns)];
-    }, [columns, isExpandable, stableOnRowExpandChange, hasBulkActions]);
+        return [...builtInColumns, ...adaptColumns(columns, getSortDirection)];
+    }, [columns, isExpandable, stableOnRowExpandChange, hasBulkActions, getSortDirection]);
 
     const initialPageSize =
         typeof pagination === "object" && (pagination.pageSize || pagination.rowsPerPageOptions?.length)
@@ -523,6 +580,10 @@ const DataTable = <TData,>({
         getCoreRowModel: getCoreRowModel(),
         ...(manualPagination ? {} : { getPaginationRowModel: getPaginationRowModel() }),
         manualPagination,
+        ...(isManualSorting ? {} : { getSortedRowModel: getSortedRowModel() }),
+        manualSorting: isManualSorting,
+        enableMultiSort: false,
+        onSortingChange: handleSortingChange,
         getRowId,
         getExpandedRowModel: getExpandedRowModel(),
         onExpandedChange: setExpanded,
@@ -541,7 +602,8 @@ const DataTable = <TData,>({
             columnVisibility,
             columnPinning,
             columnOrder: resolvedColumnOrder,
-            rowSelection
+            rowSelection,
+            sorting
         }
     });
     tableRef.current = table;
