@@ -38,7 +38,6 @@ const meta: Meta<typeof DatePicker> = {
         defaultValue: args({ control: "text", ...propCategory.functionality }),
         id: args({ control: "false", ...propCategory.others }),
         name: args({ control: "text", ...propCategory.others }),
-        key: args({ control: "false", ...propCategory.functionality }),
         ref: args({ control: "false", ...propCategory.functionality }),
         clearable: args({ control: "boolean", defaultValue: false, ...propCategory.functionality }),
         onClear: args({ control: "false", ...propCategory.action }),
