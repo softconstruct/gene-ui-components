@@ -97,7 +97,7 @@ export const Default: Story = {
         columns: sortableColumns,
         data: mockData,
         sortingConfig: {
-            defaultSorting: [{ columnId: "Created", direction: "desc" }],
+            defaultSorting: { columnId: "Created", direction: "desc" },
             onSortingChange: fn().mockName("sortingConfig.onSortingChange")
         },
         renderExpandedRow: (row) => renderMockExpandedRow(row),
@@ -142,12 +142,11 @@ export const RowStatusFromCallback: Story = {
 };
 
 /** Imitates a server that returns the rows in the requested order. */
-const fetchSortedRows = (sorting: IDataTableSort[]): MockRowType[] => {
-    const [sort] = sorting;
-    if (!sort) return mockData;
+const fetchSortedRows = (sorting: IDataTableSort | null): MockRowType[] => {
+    if (!sorting) return mockData;
 
-    const key = sort.columnId as keyof MockRowType;
-    const order = sort.direction === "asc" ? 1 : -1;
+    const key = sorting.columnId as keyof MockRowType;
+    const order = sorting.direction === "asc" ? 1 : -1;
 
     return [...mockData].sort((a, b) => {
         if (a[key] > b[key]) return order;
@@ -159,10 +158,10 @@ const fetchSortedRows = (sorting: IDataTableSort[]): MockRowType[] => {
 const AsyncPaginationAndSortingTableWrapper = (props: IDataTableProps<MockRowType>) => {
     const [data, setData] = useState<MockRowType[]>([]);
     const [isLoading, setIsLoading] = useState<boolean>(true);
-    const [sorting, setSorting] = useState<IDataTableSort[]>([]);
+    const [sorting, setSorting] = useState<IDataTableSort | null>(null);
     const requestTimerRef = useRef<ReturnType<typeof setTimeout>>();
 
-    const fetchRows = (nextSorting: IDataTableSort[], delay: number) => {
+    const fetchRows = (nextSorting: IDataTableSort | null, delay: number) => {
         clearTimeout(requestTimerRef.current);
         setIsLoading(true);
         requestTimerRef.current = setTimeout(() => {
@@ -172,7 +171,7 @@ const AsyncPaginationAndSortingTableWrapper = (props: IDataTableProps<MockRowTyp
     };
 
     useEffect(() => {
-        fetchRows([], 1500);
+        fetchRows(null, 1500);
 
         return () => clearTimeout(requestTimerRef.current);
     }, []);
@@ -194,7 +193,7 @@ const AsyncPaginationAndSortingTableWrapper = (props: IDataTableProps<MockRowTyp
 
     const { sortingConfig } = props;
 
-    const handleSortingChange = (nextSorting: IDataTableSort[]) => {
+    const handleSortingChange = (nextSorting: IDataTableSort | null) => {
         setSorting(nextSorting);
         fetchRows(nextSorting, 1000);
         sortingConfig?.onSortingChange?.(nextSorting);

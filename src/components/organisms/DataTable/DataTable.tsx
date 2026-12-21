@@ -277,7 +277,7 @@ interface IDataTableProps<TData> {
      *
      * @example
      * ```tsx
-     * const [sorting, setSorting] = useState<IDataTableSort[]>([{ columnId: "createdAt", direction: "desc" }]);
+     * const [sorting, setSorting] = useState<IDataTableSort | null>({ columnId: "createdAt", direction: "desc" });
      *
      * <DataTable
      *   sortingConfig={{
@@ -415,11 +415,11 @@ const DataTable = <TData,>({
 
     const hasBulkActions = Boolean(bulkActionsConfig);
 
-    const [internalSorting, setInternalSorting] = useState<IDataTableSort[]>(
-        () => sortingConfig?.defaultSorting ?? EMPTY_DATA
+    const [internalSorting, setInternalSorting] = useState<IDataTableSort | null>(
+        () => sortingConfig?.defaultSorting ?? null
     );
     const isSortingControlled = sortingConfig?.sorting !== undefined;
-    const activeSorting = sortingConfig?.sorting ?? internalSorting;
+    const activeSorting = isSortingControlled ? (sortingConfig?.sorting ?? null) : internalSorting;
     const sorting = useMemo(() => toSortingState(activeSorting), [activeSorting]);
     const isManualSorting = Boolean(sortingConfig?.manual);
     const isPageControlled = isControlledPagination(pagination);
@@ -428,7 +428,7 @@ const DataTable = <TData,>({
     activeSortingRef.current = activeSorting;
 
     const getSortDirection = useCallback<DataTableGetSortDirection>(
-        (columnId) => activeSortingRef.current.find((sort) => sort.columnId === columnId)?.direction ?? false,
+        (columnId) => (activeSortingRef.current?.columnId === columnId ? activeSortingRef.current.direction : false),
         []
     );
 

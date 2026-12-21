@@ -255,14 +255,16 @@ export const getColumnSortingFn =
 /**
  * Converts the public sort to TanStack's `sorting` state.
  */
-export const toSortingState = (sorting: IDataTableSort[]): SortingState =>
-    sorting.map(({ columnId, direction }) => ({ id: columnId, desc: direction === "desc" }));
+export const toSortingState = (sorting: IDataTableSort | null): SortingState =>
+    sorting ? [{ id: sorting.columnId, desc: sorting.direction === "desc" }] : [];
 
 /**
  * Converts TanStack's `sorting` state back to the public sort.
  */
-export const toDataTableSorting = (sorting: SortingState): IDataTableSort[] =>
-    sorting.map(({ id, desc }) => ({ columnId: id, direction: desc ? "desc" : "asc" }));
+export const toDataTableSorting = (sorting: SortingState): IDataTableSort | null => {
+    const [sort] = sorting;
+    return sort ? { columnId: sort.id, direction: sort.desc ? "desc" : "asc" } : null;
+};
 
 /**
  * Normalizes the public {@link DataTableColumn} shape into TanStack `ColumnDef[]`.

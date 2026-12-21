@@ -2963,7 +2963,7 @@ describe("Table Component - column sorting", () => {
 
     it("renders defaultSorting prop correctly", () => {
         const wrapper = mountSortTable({
-            sortingConfig: { defaultSorting: [{ columnId: "name", direction: "desc" }] }
+            sortingConfig: { defaultSorting: { columnId: "name", direction: "desc" } }
         });
 
         expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
@@ -2976,26 +2976,26 @@ describe("Table Component - column sorting", () => {
         const wrapper = mountSortTable({ sortingConfig: { onSortingChange } });
 
         clickSort(wrapper);
-        expect(onSortingChange).toHaveBeenLastCalledWith([{ columnId: "name", direction: "asc" }]);
+        expect(onSortingChange).toHaveBeenLastCalledWith({ columnId: "name", direction: "asc" });
 
         clickSort(wrapper);
-        expect(onSortingChange).toHaveBeenLastCalledWith([{ columnId: "name", direction: "desc" }]);
+        expect(onSortingChange).toHaveBeenLastCalledWith({ columnId: "name", direction: "desc" });
 
         clickSort(wrapper);
-        expect(onSortingChange).toHaveBeenLastCalledWith([]);
+        expect(onSortingChange).toHaveBeenLastCalledWith(null);
         wrapper.unmount();
     });
 
     it("keeps a controlled sort until the sorting prop changes", () => {
         const onSortingChange = jest.fn();
-        const wrapper = mountSortTable({ sortingConfig: { sorting: [], onSortingChange } });
+        const wrapper = mountSortTable({ sortingConfig: { sorting: null, onSortingChange } });
 
         clickSort(wrapper);
-        expect(onSortingChange).toHaveBeenCalledWith([{ columnId: "name", direction: "asc" }]);
+        expect(onSortingChange).toHaveBeenCalledWith({ columnId: "name", direction: "asc" });
         expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
 
         act(() => {
-            wrapper.setProps({ sortingConfig: { sorting: [{ columnId: "name", direction: "asc" }], onSortingChange } });
+            wrapper.setProps({ sortingConfig: { sorting: { columnId: "name", direction: "asc" }, onSortingChange } });
         });
         wrapper.update();
         expect(getNames(wrapper)).toEqual(["item 1", "Item 2", "item 10"]);
@@ -3004,7 +3004,7 @@ describe("Table Component - column sorting", () => {
 
     it("does not sort data with manual sorting", () => {
         const wrapper = mountSortTable({
-            sortingConfig: { sorting: [{ columnId: "name", direction: "asc" }], manual: true }
+            sortingConfig: { sorting: { columnId: "name", direction: "asc" }, manual: true }
         });
 
         expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
@@ -3018,7 +3018,7 @@ describe("Table Component - column sorting", () => {
                 { accessorKey: "name", header: "Name", sortable: true, sortComparator: (a, b) => a.age - b.age },
                 { accessorKey: "age", header: "Age" }
             ],
-            sortingConfig: { defaultSorting: [{ columnId: "name", direction: "asc" }] }
+            sortingConfig: { defaultSorting: { columnId: "name", direction: "asc" } }
         });
 
         expect(getNames(wrapper)).toEqual(["item 1", "item 10", "Item 2"]);

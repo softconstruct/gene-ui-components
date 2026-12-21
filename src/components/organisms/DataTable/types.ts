@@ -169,19 +169,19 @@ export interface IDataTableSort {
  */
 export interface IDataTableSortingConfig {
     /**
-     * Current sort; an empty array means unsorted. Passing it makes the sort controlled:
+     * Current sort; `null` means unsorted. Passing it makes the sort controlled:
      * store what `onSortingChange` reports and pass it back.
      */
-    sorting?: IDataTableSort[];
+    sorting?: IDataTableSort | null;
     /**
      * Sort applied on mount when `sorting` is not passed; the table then keeps the sort itself.
      */
-    defaultSorting?: IDataTableSort[];
+    defaultSorting?: IDataTableSort;
     /**
-     * Called with the new sort whenever the user changes it, in both modes. An empty array means unsorted.
+     * Called with the new sort whenever the user changes it, in both modes. `null` means unsorted.
      * With server-side sorting, fetch the sorted data here.
      */
-    onSortingChange?: (sorting: IDataTableSort[]) => void;
+    onSortingChange?: (sorting: IDataTableSort | null) => void;
     /**
      * Server-side sorting: the table does not sort `data` and expects it already sorted.
      * @default false
