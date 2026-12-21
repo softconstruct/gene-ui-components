@@ -1,1 +1,1 @@
-export { IFunnelChartProps, default } from "./FunnelChart";
+export { IFunnelChartProps, IFunnelChartSeries, IFunnelChartSubChannel, default } from "./FunnelChart";
