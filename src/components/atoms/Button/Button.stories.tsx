@@ -50,10 +50,6 @@ const meta: Meta<IButtonProps> = {
         ref: args({
             control: "false",
             ...propCategory.others
-        }),
-        key: args({
-            control: "false",
-            ...propCategory.others
         })
     },
     args: {
