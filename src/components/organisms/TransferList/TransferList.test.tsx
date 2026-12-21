@@ -11,7 +11,12 @@ import Checkbox from "@components/molecules/Checkbox";
 
 // Components
 import TransferList, { ITransferListProps } from "./index";
-import { applySelectionToTree, mergeSelectionWithScope } from "./TransferList.helpers";
+import {
+    applySelectionToTree,
+    mergeSelectionWithScope,
+    moveBetweenPanels,
+    moveItemByDrag
+} from "./TransferList.helpers";
 
 const sourceItems = [
     { id: "source-a", title: "Source A" },
@@ -23,6 +28,18 @@ const targetItems = [{ id: "target-a", title: "Target A" }];
 const twoPanels: ITransferListProps["panels"] = [
     { id: "source", defaultItems: sourceItems },
     { id: "target", defaultItems: targetItems }
+];
+
+const nestedItems = [
+    {
+        id: "portfolio-na",
+        title: "Portfolio - North America",
+        children: [
+            { id: "na-pricing", title: "Pricing and Contracts" },
+            { id: "na-sales", title: "Sales Enablement" }
+        ]
+    },
+    { id: "latam", title: "LATAM Market Assessment" }
 ];
 
 const threePanels: ITransferListProps["panels"] = [
@@ -179,5 +196,82 @@ describe("TransferList ", () => {
         expect(sourcePanel.find(".actionableList__bulkSelectedCount").at(0).text()).toBe("1");
         const selectAllCheckbox = sourcePanel.find(".actionableList__bulkSelection").find(Checkbox).at(0);
         expect(selectAllCheckbox.prop("checked")).toBe(false);
+    });
+
+    it("should keep the parent of a moved child and merge later moves under it", () => {
+        const first = moveBetweenPanels(nestedItems, [], new Set(["na-pricing"]));
+
+        expect(first.sourceItems).toMatchObject([
+            { id: "portfolio-na", children: [{ id: "na-sales" }] },
+            { id: "latam" }
+        ]);
+        expect(first.targetItems).toMatchObject([{ id: "portfolio-na", children: [{ id: "na-pricing" }] }]);
+
+        const second = moveBetweenPanels(first.sourceItems, first.targetItems, new Set(["na-sales"]));
+
+        expect(second.sourceItems).toMatchObject([{ id: "latam" }]);
+        expect(second.targetItems).toMatchObject([
+            { id: "portfolio-na", children: [{ id: "na-pricing" }, { id: "na-sales" }] }
+        ]);
+        expect(second.movedIds).toEqual(["na-sales", "portfolio-na"]);
+    });
+
+    it("should keep the parent of a dragged child", () => {
+        const target = [{ id: "apac", title: "APAC Growth Initiative" }];
+        const first = moveItemByDrag(nestedItems, target, "na-pricing", "apac", "top");
+
+        expect(first.targetItems).toMatchObject([
+            { id: "portfolio-na", children: [{ id: "na-pricing" }] },
+            { id: "apac" }
+        ]);
+
+        const second = moveItemByDrag(first.sourceItems, first.targetItems, "na-sales", "apac", "bottom");
+
+        expect(second.targetItems).toMatchObject([
+            { id: "portfolio-na", children: [{ id: "na-pricing" }, { id: "na-sales" }] },
+            { id: "apac" }
+        ]);
+    });
+
+    it("should merge a dragged group into its copy in the target", () => {
+        const first = moveBetweenPanels(nestedItems, [], new Set(["na-pricing"]));
+        const second = moveItemByDrag(first.sourceItems, first.targetItems, "portfolio-na", "portfolio-na");
+
+        expect(second.sourceItems).toMatchObject([{ id: "latam" }]);
+        expect(second.targetItems).toMatchObject([
+            { id: "portfolio-na", children: [{ id: "na-pricing" }, { id: "na-sales" }] }
+        ]);
+    });
+
+    it("should move only the checked children after a parent was checked and a child unchecked", () => {
+        const onChange = jest.fn();
+        const wrapper = mount(
+            <TransferList
+                panels={[
+                    { id: "source", defaultItems: nestedItems },
+                    { id: "target", defaultItems: [] }
+                ]}
+                onChange={onChange}
+            />
+        );
+        const getSourceCheckboxes = () =>
+            wrapper.find(".transferList__panel").at(0).find(".actionableListItem input[type='checkbox']");
+
+        wrapper.find(".transferList__panel").at(0).find("button.actionableListItem__toggle").at(0).simulate("click");
+        getSourceCheckboxes()
+            .at(0)
+            .simulate("change", { target: { checked: true } });
+        getSourceCheckboxes()
+            .at(1)
+            .simulate("change", { target: { checked: false } });
+        wrapper.find(".transferList__controls button").at(0).simulate("click");
+
+        const payload = onChange.mock.calls[0][0];
+        expect(payload.movedIds).toEqual(["na-sales"]);
+        expect(payload.panels[0]).toMatchObject([
+            { id: "portfolio-na", children: [{ id: "na-pricing" }] },
+            { id: "latam" }
+        ]);
+        expect(payload.panels[1]).toMatchObject([{ id: "portfolio-na", children: [{ id: "na-sales" }] }]);
     });
 });

@@ -20,6 +20,9 @@ export const collectNodeIds = (item: IActionableListItem): string[] => [
 
 export const collectTreeIds = (items: IActionableListItem[]): string[] => items.flatMap((item) => collectNodeIds(item));
 
+export const collectTerminalIds = (item: IActionableListItem): string[] =>
+    item.children?.length ? item.children.flatMap((child) => collectTerminalIds(child)) : [item.id];
+
 export const mergeSelectionWithScope = (
     current: ReadonlySet<string>,
     scopeLeafIds: readonly string[],
@@ -49,39 +52,34 @@ interface IPartitionResult {
 }
 
 export const partitionTreeByIds = (items: IActionableListItem[], selectedIds: Set<string>): IPartitionResult => {
-    const remaining: IActionableListItem[] = [];
-    const moved: IActionableListItem[] = [];
     const movedIds = new Set<string>();
 
-    const walk = (node: IActionableListItem): IActionableListItem | null => {
-        if (selectedIds.has(node.id)) {
-            collectNodeIds(node).forEach((id) => movedIds.add(id));
-            moved.push(node);
-            return null;
-        }
+    const walk = (nodes: IActionableListItem[]) => {
+        const remaining: IActionableListItem[] = [];
+        const moved: IActionableListItem[] = [];
 
-        if (!node.children?.length) {
-            return node;
-        }
+        nodes.forEach((node) => {
+            if (selectedIds.has(node.id)) {
+                collectNodeIds(node).forEach((id) => movedIds.add(id));
+                moved.push(node);
+                return;
+            }
 
-        const keptChildren: IActionableListItem[] = [];
-        node.children.forEach((child) => {
-            const keptChild = walk(child);
-            if (keptChild) keptChildren.push(keptChild);
+            if (!node.children?.length) {
+                remaining.push(node);
+                return;
+            }
+
+            const children = walk(node.children);
+            if (children.moved.length) moved.push({ ...node, children: children.moved });
+            if (children.remaining.length) remaining.push({ ...node, children: children.remaining });
+            else movedIds.add(node.id);
         });
 
-        return {
-            ...node,
-            children: Array.isArray(node.children) ? keptChildren : undefined
-        };
+        return { remaining, moved };
     };
 
-    items.forEach((item) => {
-        const keptItem = walk(item);
-        if (keptItem) remaining.push(keptItem);
-    });
-
-    return { remaining, moved, movedIds: Array.from(movedIds) };
+    return { ...walk(items), movedIds: Array.from(movedIds) };
 };
 
 const clearChecked = (item: IActionableListItem): IActionableListItem => ({
@@ -90,18 +88,18 @@ const clearChecked = (item: IActionableListItem): IActionableListItem => ({
     children: item.children?.map((child) => clearChecked(child))
 });
 
-export const mergeMovedItems = (target: IActionableListItem[], moved: IActionableListItem[]): IActionableListItem[] => {
-    if (!moved.length) return target;
-    const existingIds = new Set<string>(collectTreeIds(target));
-    const dedupedMoved = moved
-        .filter((item) => !existingIds.has(item.id))
-        .map((item) => {
-            const cleared = clearChecked(item);
-            collectNodeIds(cleared).forEach((id) => existingIds.add(id));
-            return cleared;
-        });
-    return [...target, ...dedupedMoved];
-};
+export const mergeMovedItems = (target: IActionableListItem[], moved: IActionableListItem[]): IActionableListItem[] =>
+    moved.reduce((acc, item) => {
+        const index = acc.findIndex(({ id }) => id === item.id);
+        if (index === -1) return [...acc, clearChecked(item)];
+
+        const { children } = acc[index];
+        if (!children || !item.children) return acc;
+
+        const next = [...acc];
+        next[index] = { ...acc[index], children: mergeMovedItems(children, item.children) };
+        return next;
+    }, target);
 
 export const insertAtRoot = (
     items: IActionableListItem[],
@@ -148,27 +146,23 @@ export const moveItemByDrag = (
     isEmptyTarget = false
 ): IMoveBetweenPanelsResult => {
     const { remaining, moved, movedIds } = partitionTreeByIds(sourceItems, new Set([sourceId]));
-    if (!moved.length) {
+    const [item] = moved;
+    const targetIds = new Set(collectTreeIds(targetItems));
+    if (!item || collectTerminalIds(item).some((id) => targetIds.has(id))) {
         return { sourceItems, targetItems, movedIds: [] };
     }
-    const cleared = moved.map((item) => clearChecked(item));
-    const existingIds = new Set(collectTreeIds(targetItems));
-    const deduped = cleared.filter((item) => !existingIds.has(item.id));
-    if (!deduped.length) {
-        return { sourceItems: remaining, targetItems, movedIds: [] };
-    }
 
-    if (isEmptyTarget || !targetItems.length || !targetId) {
+    if (isEmptyTarget || !targetId || targetItems.some(({ id }) => id === item.id)) {
         return {
             sourceItems: remaining,
-            targetItems: mergeMovedItems(targetItems, deduped),
+            targetItems: mergeMovedItems(targetItems, moved),
             movedIds
         };
     }
 
-    let nextTarget = targetItems;
-    deduped.forEach((item) => {
-        nextTarget = insertAtRoot(nextTarget, item, targetId, edge);
-    });
-    return { sourceItems: remaining, targetItems: nextTarget, movedIds };
+    return {
+        sourceItems: remaining,
+        targetItems: insertAtRoot(targetItems, clearChecked(item), targetId, edge),
+        movedIds
+    };
 };
