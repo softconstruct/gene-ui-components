@@ -26,7 +26,7 @@ import ActionableList from "@components/molecules/ActionableList";
 import {
     applySelectionToTree,
     assertPanelCount,
-    collectTerminalIds,
+    collectNodeIds,
     collectTreeIds,
     mergeSelectionWithScope,
     moveBetweenPanels,
@@ -171,7 +171,7 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
     );
 
     const updateSelection = (item: IActionableListItem, checked: boolean, panelIndex: number) => {
-        const branchIds = collectTerminalIds(item);
+        const branchIds = collectNodeIds(item);
         setSelectedIdsByPanel((prev) =>
             prev.map((set, index) => {
                 if (index !== panelIndex) return set;

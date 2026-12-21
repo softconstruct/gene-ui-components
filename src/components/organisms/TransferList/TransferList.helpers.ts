@@ -121,12 +121,15 @@ interface IMoveBetweenPanelsResult {
     movedIds: string[];
 }
 
+const pickTerminalIds = (items: IActionableListItem[], selectedIds: Set<string>): Set<string> =>
+    new Set(items.flatMap((item) => collectTerminalIds(item)).filter((id) => selectedIds.has(id)));
+
 export const moveBetweenPanels = (
     sourceItems: IActionableListItem[],
     targetItems: IActionableListItem[],
     selectedIds: Set<string>
 ): IMoveBetweenPanelsResult => {
-    const { remaining, moved, movedIds } = partitionTreeByIds(sourceItems, selectedIds);
+    const { remaining, moved, movedIds } = partitionTreeByIds(sourceItems, pickTerminalIds(sourceItems, selectedIds));
     if (!moved.length) {
         return { sourceItems, targetItems, movedIds: [] };
     }
