@@ -19,6 +19,10 @@ interface ITransferListPanel {
      * Per-panel ActionableList texts; `searchLabel` is the panel label.
      */
     texts?: Partial<IActionableListTexts>;
+    /**
+     * Shows the panel loader instead of its items; the loader text is `texts.loadingTitle`.
+     */
+    loading?: boolean;
 }
 
 interface ITransferListChangePayload {

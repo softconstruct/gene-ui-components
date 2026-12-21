@@ -23,9 +23,6 @@ import type {
 } from "@components/molecules/ActionableList";
 import ActionableList from "@components/molecules/ActionableList";
 
-// Styles
-import "./TransferList.scss";
-
 import {
     applySelectionToTree,
     assertPanelCount,
@@ -36,6 +33,9 @@ import {
     moveItemByDrag
 } from "./TransferList.helpers";
 import type { ITransferListChangePayload, ITransferListProps } from "./TransferList.types";
+
+// Styles
+import "./TransferList.scss";
 
 const applyDropGap = (
     targetListId: string,
@@ -360,6 +360,7 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
                             dropGapOutletRef={draggable ? getDropGapOutletRef(panel.id) : undefined}
                             items={panelViewItems[panelIndex]}
                             texts={panel.texts}
+                            loading={panel.loading}
                             onItemCheck={(item, checked) => updateSelection(item, checked, panelIndex)}
                             onSelectAllChange={(checked, _items, scopeLeafIds) =>
                                 handleSelectAll(checked, panelIndex, scopeLeafIds)
