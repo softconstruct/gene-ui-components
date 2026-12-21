@@ -272,6 +272,7 @@ interface IDataTableProps<TData> {
      * sorts `data` itself and keeps the sort. Use it for an initial sort, a controlled sort (`sorting` and
      * `onSortingChange`) or server-side sorting (`manual`).
      * One column is sorted at a time: ascending, descending, then unsorted.
+     * The sort buttons are disabled while `loading` and in edit mode.
      * A sort goes to the first page; with a controlled page (`pagination.current`) it calls
      * `pagination.onPageChange(1)` instead, so you can keep the page.
      *
@@ -689,6 +690,7 @@ const DataTable = <TData,>({
                       getSelection: () => buildSelection(selectedRowIds)
                   }
                 : null,
+            isSortingDisabled: isTableLoading || isEditing,
             initialColumnVisibility,
             initialColumnPinning
         }),
@@ -701,6 +703,8 @@ const DataTable = <TData,>({
             selectedRowIds,
             isSelectionDisabled,
             buildSelection,
+            isTableLoading,
+            isEditing,
             initialColumnVisibility,
             initialColumnPinning
         ]

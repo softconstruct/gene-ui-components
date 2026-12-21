@@ -62,7 +62,7 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
     const isRTL = dirMode === "rtl";
     const explicitSize = column.columnDef.meta?.explicitSize;
     const label = flexRender(column.columnDef.header, header.getContext()) as string;
-    const { editConfig } = useDataTableContext<TData>();
+    const { isSortingDisabled } = useDataTableContext<TData>();
     const canSort = column.getCanSort();
     const sortDirection = column.getIsSorted();
     const SortIcon = sortIcons[sortDirection || "none"];
@@ -110,7 +110,7 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
                             size="small"
                             Icon={SortIcon}
                             aria-labelledby={labelId}
-                            disabled={Boolean(editConfig?.editing)}
+                            disabled={isSortingDisabled}
                             onClick={column.getToggleSortingHandler()}
                         />
                     )}

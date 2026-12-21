@@ -3034,6 +3034,17 @@ describe("Table Component - column sorting", () => {
         wrapper.unmount();
     });
 
+    it("disables the sort button while loading", () => {
+        const wrapper = mountSortTable({ loading: true });
+
+        expect(getSortButton(wrapper).prop("disabled")).toBe(true);
+
+        wrapper.setProps({ loading: false });
+        wrapper.update();
+        expect(getSortButton(wrapper).prop("disabled")).toBe(false);
+        wrapper.unmount();
+    });
+
     it("goes to the first page on sort when the page is not controlled", async () => {
         const wrapper = mountSortTable({ pagination: { pageSize: 2 } });
 
