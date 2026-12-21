@@ -156,7 +156,7 @@ const fetchSortedRows = (sorting: IDataTableSort[]): MockRowType[] => {
     });
 };
 
-const AsyncPaginationTableWrapper = (props: IDataTableProps<MockRowType>) => {
+const AsyncPaginationAndSortingTableWrapper = (props: IDataTableProps<MockRowType>) => {
     const [data, setData] = useState<MockRowType[]>([]);
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [sorting, setSorting] = useState<IDataTableSort[]>([]);
@@ -217,8 +217,8 @@ const AsyncPaginationTableWrapper = (props: IDataTableProps<MockRowType>) => {
     );
 };
 
-export const AsyncDataFetchingWithPagination: Story = {
-    render: (props) => <AsyncPaginationTableWrapper {...props} />,
+export const AsyncPaginationAndSorting: Story = {
+    render: (props) => <AsyncPaginationAndSortingTableWrapper {...props} />,
     args: {
         columns: sortableColumns,
         loadingText: "Loading data...",
