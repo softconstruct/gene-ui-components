@@ -297,8 +297,8 @@ describe("TextFieldWithAddon ", () => {
         });
 
         expect(getAddonInput(setup).prop("value")).toBe("Option 1, Option 2");
-        expect(setup.find(".textFieldAddon__suffix").text()).toBe("+2...");
-        expect(getAddon(setup).prop("aria-label")).toBe("Option 1, Option 2 +2...");
+        expect(setup.find(".textFieldAddon__suffix").text()).toBe("+2");
+        expect(getAddon(setup).prop("aria-label")).toBe("Option 1, Option 2 +2");
     });
 
     it("clears the selection in multi variant", () => {

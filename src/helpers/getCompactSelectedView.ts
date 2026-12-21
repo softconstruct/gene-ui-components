@@ -33,20 +33,20 @@ const getFallbackCompactText = (selectedLabels: string[]): ICompactSelectedView 
 
     const visibleText = selectedLabels.slice(0, FALLBACK_VISIBLE_ITEMS).join(", ");
     const remainingCount = selectedLabels.length - FALLBACK_VISIBLE_ITEMS;
-    return { visibleText, suffixText: `+${remainingCount}...` };
+    return { visibleText, suffixText: `+${remainingCount}` };
 };
 
 /**
  * Fits selected labels into the given width: shows as many comma-separated labels as fit
- * and puts the rest into a `+N...` suffix.
+ * and puts the rest into a `+N` suffix.
  *
  * @param selectedLabels - Labels of the selected options, in display order
  * @param triggerInputWidth - Width in pixels the text has to fit into
  * @param inputNode - Input the text is rendered in; its font is used for measuring
- * @returns The text to show and the `+N...` suffix (empty when everything fits)
+ * @returns The text to show and the `+N` suffix (empty when everything fits)
  * @example
  * getCompactSelectedView(["Apple", "Banana", "Cherry"], 120, inputNode)
- * // { visibleText: "Apple, Banana", suffixText: "+1..." } when only two labels fit
+ * // { visibleText: "Apple, Banana", suffixText: "+1" } when only two labels fit
  */
 const getCompactSelectedView = (
     selectedLabels: string[],
@@ -67,7 +67,7 @@ const getCompactSelectedView = (
     for (let visibleItems = selectedLabels.length - 1; visibleItems > 0; visibleItems--) {
         const remainingCount = selectedLabels.length - visibleItems;
         const visibleText = selectedLabels.slice(0, visibleItems).join(", ");
-        const suffixText = `+${remainingCount}...`;
+        const suffixText = `+${remainingCount}`;
         const requiredWidth = getTextWidth(visibleText, inputFont) + getTextWidth(suffixText, inputFont);
 
         if (requiredWidth <= availableWidth) {
@@ -77,7 +77,7 @@ const getCompactSelectedView = (
 
     // Always keep at least one selected item visible and keep the count suffix.
     // The input text will truncate if needed.
-    return { visibleText: selectedLabels[0], suffixText: `+${selectedLabels.length - 1}...` };
+    return { visibleText: selectedLabels[0], suffixText: `+${selectedLabels.length - 1}` };
 };
 
 export default getCompactSelectedView;
