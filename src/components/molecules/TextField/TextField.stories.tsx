@@ -1,4 +1,4 @@
-import React, { FC } from "react";
+import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
 
 import { Info } from "@geneui/icons";
@@ -55,24 +55,16 @@ export default meta;
 
 type Story = StoryObj<ITextFieldProps>;
 
-const StoryTemplate: FC<ITextFieldProps> = (props) => {
-    return (
-        <div style={{ width: 300 }}>
-            <TextField {...props} />
-        </div>
-    );
-};
-
 export const Default: Story = {
-    render: (props) => <StoryTemplate {...props} />
+    render: (props) => <TextField {...props} />
 };
 
 export const WithIcons: Story = {
     render: (props) => (
         <>
-            <StoryTemplate {...props} label="With start icon" IconBefore={Info} />
+            <TextField {...props} label="With start icon" IconBefore={Info} />
             <br />
-            <StoryTemplate {...props} label="With end icon" IconAfter={Info} />
+            <TextField {...props} label="With end icon" IconAfter={Info} />
         </>
     )
 };

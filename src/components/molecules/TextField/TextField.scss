@@ -5,6 +5,7 @@
     flex-direction: column;
     gap: var(--guit-ref-spacing-3xsmall);
     align-items: flex-start;
+    width: 100%;
 
     &__wrapper {
         $this: &;

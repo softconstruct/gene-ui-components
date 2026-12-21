@@ -12,7 +12,6 @@ import React, {
     useState
 } from "react";
 import classNames from "classnames";
-import { isValidElementType } from "react-is";
 
 import { IconProps } from "@geneui/icons";
 
@@ -190,7 +189,7 @@ const MenuItem: FC<IMenuItemProps> = (props) => {
         }
     };
 
-    const CustomElement = isValidElementType(ComponentRender) && (
+    const CustomElement = !!ComponentRender && (
         <MenuItemButton
             type="custom"
             onItemClickHandler={onItemClickHandler}

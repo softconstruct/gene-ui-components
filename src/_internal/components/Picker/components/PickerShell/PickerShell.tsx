@@ -11,7 +11,7 @@ import HelperText from "@components/atoms/HelperText";
 // Constants
 import { pickerShellIconSizeMap, textSizeMap } from "../../constants";
 // Types
-import { TimePickerSizes, TimePickerStatus } from "../../types";
+import { PickerSizes, PickerStatus } from "../../types";
 
 // Styles
 import "./PickerShell.scss";
@@ -60,6 +60,20 @@ interface IPickerShellProps {
      */
     onIconClick?: () => void;
     /**
+     * Accessible label of the end icon. With it the icon is a button that screen readers announce and
+     * activate, for pickers where it is the only way to open the popover by touch; it stays out of the
+     * `Tab` sequence, as `ArrowDown` opens the popover from the keyboard. Without it the icon is decorative.
+     */
+    iconLabel?: string;
+    /**
+     * Whether the popover the icon toggles is open, announced by the icon button.
+     */
+    isExpanded?: boolean;
+    /**
+     * `id` of the popover the icon toggles, referenced by the icon button through `aria-controls`.
+     */
+    popoverId?: string;
+    /**
      * Callback for focus leaving the field, including its clear button.
      */
     onFocusOut?: (event: FocusEvent<HTMLDivElement>) => void;
@@ -67,12 +81,12 @@ interface IPickerShellProps {
      * The size of the field: sets its height, paddings and corner radius, and the sizes of the clear button
      * and the helper text.
      */
-    size: TimePickerSizes;
+    size: PickerSizes;
     /**
      * Validation state of the field: `rest`, `warning` or `error`. `error` colors the border, and the state
      * is passed to the helper text.
      */
-    status: TimePickerStatus;
+    status: PickerStatus;
     /**
      * The input or inputs rendered inside the field, before the clear button and `Icon`.
      */
@@ -117,6 +131,9 @@ const PickerShell: FC<IPickerShellProps> = ({
     anchorRef,
     onAreaClick,
     onIconClick,
+    iconLabel,
+    isExpanded,
+    popoverId,
     onFocusOut
 }) => {
     const handleAreaMouseDown = (event: MouseEvent<HTMLDivElement>) => {
@@ -159,15 +176,31 @@ const PickerShell: FC<IPickerShellProps> = ({
                                 layout="text"
                             />
                         )}
-                        {Icon && (
-                            <Icon
-                                size={20}
-                                className="pickerShell__icon"
-                                aria-hidden="true"
-                                onMouseDown={keepFocus}
-                                onClick={onIconClick}
-                            />
-                        )}
+                        {Icon &&
+                            (iconLabel ? (
+                                <button
+                                    type="button"
+                                    tabIndex={-1}
+                                    className="pickerShell__iconArea"
+                                    aria-label={iconLabel}
+                                    aria-expanded={isExpanded}
+                                    aria-controls={popoverId}
+                                    disabled={disabled || readOnly}
+                                    onMouseDown={keepFocus}
+                                    onClick={onIconClick}
+                                >
+                                    <Icon size={20} className="pickerShell__icon" aria-hidden="true" />
+                                </button>
+                            ) : (
+                                <span
+                                    role="presentation"
+                                    className="pickerShell__iconArea"
+                                    onMouseDown={keepFocus}
+                                    onClick={onIconClick}
+                                >
+                                    <Icon size={20} className="pickerShell__icon" aria-hidden="true" />
+                                </span>
+                            ))}
                     </div>
                 )}
             </div>

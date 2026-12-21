@@ -102,6 +102,7 @@ const meta: Meta<IGlobalHeaderProps> = {
     args: {
         logoAs: <a href="/" aria-label="logo" />,
         limitUnit: "1234523",
+        partnersSearchPlaceholder: "Search",
         currencyConvertorText: "Currency Convertor",
         fullName: "Full Name"
     }

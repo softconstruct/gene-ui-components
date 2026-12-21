@@ -28,7 +28,7 @@ describe("Section", () => {
         const title = "Section Title";
         const wrapper = setup.setProps({ title });
         expect(wrapper.find(".section__title").exists()).toBeTruthy();
-        const titleNode = wrapper.find(".section__title .ellipsis-text").at(0);
+        const titleNode = wrapper.find(".section__title .ellipsis-text").hostNodes().at(0);
         expect(titleNode.exists()).toBeTruthy();
         expect(titleNode.text()).toEqual(title);
     });
@@ -41,7 +41,7 @@ describe("Section", () => {
     it("renders subtitle correctly", () => {
         const subtitle = "Section Subtitle";
         const wrapper = setup.setProps({ title: "Title", subtitle });
-        const subtitleNode = wrapper.find(".section__title .ellipsis-text").at(1);
+        const subtitleNode = wrapper.find(".section__title .ellipsis-text").hostNodes().at(1);
         expect(subtitleNode.exists()).toBeTruthy();
         expect(subtitleNode.text()).toEqual(subtitle);
     });
@@ -52,7 +52,7 @@ describe("Section", () => {
     });
 
     it("does not render subtitle when not provided", () => {
-        const titleAndSubtitleNodes = setup.find(".section__title .ellipsis-text");
+        const titleAndSubtitleNodes = setup.find(".section__title .ellipsis-text").hostNodes();
         expect(titleAndSubtitleNodes).toHaveLength(1);
     });
 

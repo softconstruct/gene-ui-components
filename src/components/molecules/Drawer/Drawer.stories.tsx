@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useState } from "react";
+import React, { FC, FormEvent, useEffect, useState } from "react";
 import { Meta, StoryObj } from "@storybook/react";
 
 import { Globe } from "@geneui/icons";
@@ -7,7 +7,9 @@ import { Globe } from "@geneui/icons";
 import Avatar from "@components/atoms/Avatar";
 import Button from "@components/atoms/Button";
 import Pill from "@components/atoms/Pill";
+import Text from "@components/atoms/Text";
 import Drawer, { IDrawerProps } from "@components/molecules/Drawer/Drawer";
+import TextField from "@components/molecules/TextField";
 
 // Helpers
 import { args, propCategory } from "../../../../stories/assets/storybook.globals";
@@ -169,5 +171,75 @@ export const InlineContent: Story = {
     render: (props) => <DrawerInlineTemplate {...props} />,
     args: {
         variant: "inline"
+    }
+};
+
+const USER_FORM_ID = "drawer-user-form";
+
+const DrawerWithForm: FC<IDrawerProps> = (props) => {
+    const { open } = props;
+    const [isOpen, setIsOpen] = useState(!!open);
+    const [isSaving, setIsSaving] = useState(false);
+    const [savedUser, setSavedUser] = useState("");
+
+    useEffect(() => {
+        setIsOpen(!!open);
+    }, [open]);
+
+    const closeHandler = () => {
+        setIsOpen(false);
+    };
+
+    const submitHandler = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        setIsSaving(true);
+        // Stands for the request that saves the user
+        setTimeout(() => {
+            setSavedUser(`${data.get("firstName")} ${data.get("lastName")}`);
+            setIsSaving(false);
+            setIsOpen(false);
+        }, 1000);
+    };
+
+    return (
+        <>
+            <Button onClick={() => setIsOpen(true)}>Open Drawer</Button>
+            {savedUser && (
+                <Text variant="bodyLargeMedium" as="p">
+                    Saved: {savedUser}
+                </Text>
+            )}
+            <Drawer
+                {...props}
+                open={isOpen}
+                onClose={closeHandler}
+                actions={[
+                    { children: "Cancel", appearance: "secondary", disabled: isSaving, onClick: closeHandler },
+                    { children: "Save", type: "submit", form: USER_FORM_ID, loading: isSaving }
+                ]}
+            >
+                <form
+                    id={USER_FORM_ID}
+                    onSubmit={submitHandler}
+                    style={{ display: "flex", flexDirection: "column", gap: "var(--guit-ref-spacing-large)" }}
+                >
+                    <TextField label="First name" name="firstName" required autoFocus />
+                    <TextField label="Last name" name="lastName" required />
+                </form>
+            </Drawer>
+        </>
+    );
+};
+
+/**
+ * The Save action is outside the form, so it reaches it through `type: "submit"` and `form`.
+ * Enter in either field submits the form, and the required fields are validated first.
+ */
+export const WithForm: Story = {
+    render: (props) => <DrawerWithForm {...props} />,
+    args: {
+        title: "Create user",
+        size: "small"
     }
 };
