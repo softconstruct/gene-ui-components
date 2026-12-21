@@ -3033,4 +3033,36 @@ describe("Table Component - column sorting", () => {
         expect(getSortButton(wrapper).prop("disabled")).toBe(true);
         wrapper.unmount();
     });
+
+    it("goes to the first page on sort when the page is not controlled", async () => {
+        const wrapper = mountSortTable({ pagination: { pageSize: 2 } });
+
+        await act(async () => {
+            wrapper.find(Pagination).prop("onPageChange")?.(2);
+        });
+        wrapper.update();
+        expect(getNames(wrapper)).toEqual(["Item 2", "item 1"]);
+
+        await act(async () => {
+            getSortButton(wrapper).simulate("click");
+        });
+        wrapper.update();
+        expect(getNames(wrapper)).toEqual(["item 1", "Item 2"]);
+        expect(wrapper.find(Pagination).prop("current")).toBe(1);
+        wrapper.unmount();
+    });
+
+    it("keeps a controlled page on sort and suggests the first page through onPageChange", async () => {
+        const onPageChange = jest.fn();
+        const wrapper = mountSortTable({ pagination: { pageSize: 2, current: 2, onPageChange } });
+
+        await act(async () => {
+            getSortButton(wrapper).simulate("click");
+        });
+        wrapper.update();
+        expect(onPageChange).toHaveBeenCalledWith(1);
+        expect(getNames(wrapper)).toEqual(["item 10"]);
+        expect(wrapper.find(Pagination).prop("current")).toBe(2);
+        wrapper.unmount();
+    });
 });

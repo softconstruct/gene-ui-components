@@ -4,11 +4,16 @@ import { Table } from "@tanstack/table-core";
 // Types
 import { IPaginationProps } from "@components/molecules/Pagination";
 
+/**
+ * Whether the consumer controls the current page: it passes `current` and `onPageChange`.
+ */
+export const isControlledPagination = (paginationProp: boolean | IPaginationProps) =>
+    typeof paginationProp === "object" && paginationProp.current !== undefined && !!paginationProp.onPageChange;
+
 export const useTablePagination = <TData>(paginationProp: boolean | IPaginationProps, table: Table<TData>) => {
     const config: IPaginationProps = typeof paginationProp === "object" ? paginationProp : {};
 
-    const isControlledPage =
-        typeof paginationProp === "object" && paginationProp.current !== undefined && !!paginationProp.onPageChange;
+    const isControlledPage = isControlledPagination(paginationProp);
     const isControlledPageSize =
         typeof paginationProp === "object" &&
         paginationProp.pageSize !== undefined &&

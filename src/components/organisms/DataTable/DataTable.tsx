@@ -37,7 +37,7 @@ import {
     toSortingState
 } from "./helper";
 // Hooks
-import { useTablePagination } from "./hooks/useTablePagination";
+import { isControlledPagination, useTablePagination } from "./hooks/useTablePagination";
 // Sub-components
 import TableBody from "./TableBody/TableBody";
 import TableHeader from "./TableHeader/TableHeader";
@@ -272,6 +272,8 @@ interface IDataTableProps<TData> {
      * sorts `data` itself and keeps the sort. Use it for an initial sort, a controlled sort (`sorting` and
      * `onSortingChange`) or server-side sorting (`manual`).
      * One column is sorted at a time: ascending, descending, then unsorted.
+     * A sort goes to the first page; with a controlled page (`pagination.current`) it calls
+     * `pagination.onPageChange(1)` instead, so you can keep the page.
      *
      * @example
      * ```tsx
@@ -420,6 +422,7 @@ const DataTable = <TData,>({
     const activeSorting = sortingConfig?.sorting ?? internalSorting;
     const sorting = useMemo(() => toSortingState(activeSorting), [activeSorting]);
     const isManualSorting = Boolean(sortingConfig?.manual);
+    const isPageControlled = isControlledPagination(pagination);
 
     const activeSortingRef = useRef(activeSorting);
     activeSortingRef.current = activeSorting;
@@ -435,8 +438,12 @@ const DataTable = <TData,>({
 
             if (!isSortingControlled) setInternalSorting(nextSorting);
             sortingConfig?.onSortingChange?.(nextSorting);
+
+            if (isPageControlled && !manualPagination && typeof pagination === "object" && pagination.current !== 1) {
+                pagination.onPageChange?.(1);
+            }
         },
-        [sorting, isSortingControlled, sortingConfig]
+        [sorting, isSortingControlled, sortingConfig, isPageControlled, manualPagination, pagination]
     );
 
     const tableColumns = useMemo(() => {
@@ -580,6 +587,7 @@ const DataTable = <TData,>({
         getCoreRowModel: getCoreRowModel(),
         ...(manualPagination ? {} : { getPaginationRowModel: getPaginationRowModel() }),
         manualPagination,
+        autoResetPageIndex: !manualPagination && !isPageControlled,
         ...(isManualSorting ? {} : { getSortedRowModel: getSortedRowModel() }),
         manualSorting: isManualSorting,
         enableMultiSort: false,
