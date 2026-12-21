@@ -13,6 +13,7 @@ const meta: Meta<typeof Notification> = {
         className: args({ control: "false", ...propCategory.appearance }),
         open: args({ control: "boolean", ...propCategory.states }),
         variant: args({ control: "select", ...propCategory.appearance }),
+        withPortal: args({ control: "boolean", ...propCategory.functionality }),
         status: args({ control: "select", ...propCategory.appearance }),
         title: args({ control: "text", ...propCategory.content }),
         description: args({ control: "text", ...propCategory.content }),
@@ -57,6 +58,7 @@ export const WithActions: Story = {
         secondaryActionText: "Secondary",
         primaryActionText: "Primary",
         variant: "toast",
+        withPortal: true,
         status: "warning"
     }
 };

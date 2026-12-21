@@ -24,11 +24,19 @@ interface INotificationProps {
      */
     open?: boolean;
     /**
-     * Determines the rendering style of the notification.
-     * - `toast`: A floating, temporary notification that appears on top of other content (rendered via a portal).
-     * - `sectionMessage`: An inline notification that is part of the page's content flow.
+     * Determines the visual style of the notification. It does not affect where the notification is rendered, see `withPortal`.
+     * - `toast`: A neutral background with a shadow.
+     * - `sectionMessage`: A background colored by the `status`.
+     * Possible values: `toast | sectionMessage`
+     * @default "toast"
      */
     variant?: "toast" | "sectionMessage";
+    /**
+     * When `true`, renders the notification via a portal, fixed on top of other content.
+     * When `false`, renders it inline as a part of the page's content flow.
+     * @default false
+     */
+    withPortal?: boolean;
     /**
      * Defines the semantic meaning and visual style (color, icon) of the notification.
      * Note: The `insight` status is a special case and should only be used with the `sectionMessage` variant.
@@ -91,6 +99,7 @@ const Notification: FC<INotificationProps> = ({
     className,
     open,
     variant = "toast",
+    withPortal = false,
     onClose,
     status = "informative",
     title,
@@ -113,6 +122,7 @@ const Notification: FC<INotificationProps> = ({
             aria-live="assertive"
             className={classNames(
                 `notification notification_variant_${variant} notification_status_${finalStatus}`,
+                { notification_withPortal: withPortal },
                 className
             )}
         >
@@ -165,7 +175,7 @@ const Notification: FC<INotificationProps> = ({
 
     if (!open) return null;
 
-    if (variant === "toast") {
+    if (withPortal) {
         const providerCurrent = geneUIProviderRef.current;
 
         if (providerCurrent) {
@@ -173,10 +183,7 @@ const Notification: FC<INotificationProps> = ({
         }
         return null;
     }
-    if (variant === "sectionMessage") {
-        return notificationContent;
-    }
-    return null;
+    return notificationContent;
 };
 
 export { INotificationProps, Notification as default };

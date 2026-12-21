@@ -160,7 +160,10 @@ existing files.
   (`.dataTable__table_sized &`) and not a child block's (`.tableRow__actionsWrapper` nested in `.tableBodyCell`).
   Pass the state down as a prop and add a modifier on the block's own element (`.tableBodyCell__content_sized`).
   Existing cases in `TableBodyCell`, `TableHeaderCell` and `ActionableListItem` are debt, not precedent.
-- Prefer logical properties (`margin-inline-start`, `inset-inline-end`, `padding-block`) — the library supports RTL.
+- **Logical properties only** — the library supports RTL. Never write physical `left` / `right` / `top` / `bottom`,
+  `margin-left`, `padding-right`, `border-left`, `text-align: left` and the like; use `inset-inline-start` /
+  `inset-inline-end` / `inset-block-start` / `inset-block-end`, `margin-inline-*`, `padding-block-*`,
+  `border-inline-start`, `text-align: start`. Physical values in existing files are debt, not precedent.
 - `html { font-size: 10px }` is set by the provider, so `1rem = 10px` in any unavoidable literal.
 - Responsive behavior reads `breakpoint` from `GeneUIDesignSystemContext` (`useBreakpoint`), breakpoints come from
   tokens — don't hardcode media query widths.
