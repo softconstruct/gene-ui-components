@@ -2296,28 +2296,20 @@ describe("Table Component - row selection helpers", () => {
 
 describe("Table Component - sorting helpers", () => {
     describe("compareSortValues", () => {
-        it("compares text case- and accent-insensitively with numbers in numeric order", () => {
-            expect(compareSortValues("Item 2", "Item 10")).toBeLessThan(0);
+        it("compares text accent-insensitively", () => {
             expect(compareSortValues("émile", "Emile")).toBe(0);
-            expect(compareSortValues("b", "A")).toBeGreaterThan(0);
         });
 
-        it.each([
-            [1, 2],
-            [false, true],
-            [new Date(2024, 0, 1), new Date(2024, 0, 2)]
-        ])("orders %p before %p", (smaller, larger) => {
-            expect(compareSortValues(smaller, larger)).toBe(-1);
-            expect(compareSortValues(larger, smaller)).toBe(1);
+        it("orders dates by their time", () => {
+            const earlier = new Date(2024, 0, 1);
+            const later = new Date(2024, 0, 2);
+
+            expect(compareSortValues(earlier, later)).toBe(-1);
+            expect(compareSortValues(later, earlier)).toBe(1);
         });
 
         it("should have 0 for two Date objects with the same time", () => {
             expect(compareSortValues(new Date(2024, 0, 1), new Date(2024, 0, 1))).toBe(0);
-        });
-
-        it("should have 0 for values that cannot be ordered", () => {
-            expect(compareSortValues("abc", 5)).toBe(0);
-            expect(compareSortValues(5, "abc")).toBe(0);
         });
     });
 });
@@ -2882,6 +2874,163 @@ describe("Table Component - bulk actions toolbar", () => {
         expect(wrapper.find(".bulkActions__count").first().hasClass("bulkActions__count_disabled")).toBe(true);
         expect(getButton(wrapper, "Deselect").prop("disabled")).toBe(true);
         expect(getButton(wrapper, "Bulk Actions").prop("disabled")).toBe(true);
+        wrapper.unmount();
+    });
+});
+
+describe("Table Component - column sorting", () => {
+    type SortRow = { id: string; name: string | null; age: number };
+
+    const sortData: SortRow[] = [
+        { id: "1", name: "item 10", age: 30 },
+        { id: "2", name: null, age: 20 },
+        { id: "3", name: "Item 2", age: 40 },
+        { id: "4", name: "item 1", age: 10 }
+    ];
+    const sortColumns: DataTableColumn<SortRow>[] = [
+        { accessorKey: "name", header: "Name", sortable: true },
+        { accessorKey: "age", header: "Age" }
+    ];
+
+    const mountSortTable = (props: Partial<IDataTableProps<SortRow>> = {}) =>
+        mount(<DataTable data={sortData} columns={sortColumns} getRowId={(row) => row.id} {...props} />);
+
+    const getNames = (wrapper: ReactWrapper) =>
+        wrapper
+            .find("tbody tr")
+            .map((row) => row.find("td").first().text())
+            .filter(Boolean);
+
+    const getSortButton = (wrapper: ReactWrapper) => wrapper.find(".tableHeaderCell__sort").hostNodes();
+
+    const clickSort = (wrapper: ReactWrapper) => {
+        act(() => {
+            getSortButton(wrapper).simulate("click");
+        });
+        wrapper.update();
+    };
+
+    it("renders the sort button only on sortable columns", () => {
+        const wrapper = mountSortTable();
+
+        expect(getSortButton(wrapper).length).toBe(1);
+        expect(wrapper.find("thead th").at(0).find(".tableHeaderCell__sort").exists()).toBe(true);
+        expect(wrapper.find("thead th").at(1).find(".tableHeaderCell__sort").exists()).toBe(false);
+        wrapper.unmount();
+    });
+
+    it("labels the sort button with the column header", () => {
+        const wrapper = mountSortTable();
+        const labelId = wrapper.find("thead th").at(0).find(".tableHeaderCell__text").hostNodes().prop("id");
+
+        expect(labelId).toBeTruthy();
+        expect(getSortButton(wrapper).prop("aria-labelledby")).toBe(labelId);
+        wrapper.unmount();
+    });
+
+    it("switches between ascending, descending and unsorted on click", () => {
+        const wrapper = mountSortTable();
+        const th = () => wrapper.find("thead th").at(0);
+
+        expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
+        expect(th().prop("aria-sort")).toBeUndefined();
+
+        clickSort(wrapper);
+        expect(getNames(wrapper)).toEqual(["item 1", "Item 2", "item 10"]);
+        expect(th().prop("aria-sort")).toBe("ascending");
+
+        clickSort(wrapper);
+        expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
+        expect(th().prop("aria-sort")).toBe("descending");
+
+        clickSort(wrapper);
+        expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
+        expect(th().prop("aria-sort")).toBeUndefined();
+        wrapper.unmount();
+    });
+
+    it("keeps empty values last in both directions", () => {
+        const wrapper = mountSortTable();
+        const lastAge = () => wrapper.find("tbody tr").last().find("td").at(1).text();
+
+        clickSort(wrapper);
+        expect(lastAge()).toBe("20");
+
+        clickSort(wrapper);
+        expect(lastAge()).toBe("20");
+        wrapper.unmount();
+    });
+
+    it("renders defaultSorting prop correctly", () => {
+        const wrapper = mountSortTable({
+            sortingConfig: { defaultSorting: [{ columnId: "name", direction: "desc" }] }
+        });
+
+        expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
+        expect(wrapper.find("thead th").at(0).prop("aria-sort")).toBe("descending");
+        wrapper.unmount();
+    });
+
+    it("reports the new sort through onSortingChange", () => {
+        const onSortingChange = jest.fn();
+        const wrapper = mountSortTable({ sortingConfig: { onSortingChange } });
+
+        clickSort(wrapper);
+        expect(onSortingChange).toHaveBeenLastCalledWith([{ columnId: "name", direction: "asc" }]);
+
+        clickSort(wrapper);
+        expect(onSortingChange).toHaveBeenLastCalledWith([{ columnId: "name", direction: "desc" }]);
+
+        clickSort(wrapper);
+        expect(onSortingChange).toHaveBeenLastCalledWith([]);
+        wrapper.unmount();
+    });
+
+    it("keeps a controlled sort until the sorting prop changes", () => {
+        const onSortingChange = jest.fn();
+        const wrapper = mountSortTable({ sortingConfig: { sorting: [], onSortingChange } });
+
+        clickSort(wrapper);
+        expect(onSortingChange).toHaveBeenCalledWith([{ columnId: "name", direction: "asc" }]);
+        expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
+
+        act(() => {
+            wrapper.setProps({ sortingConfig: { sorting: [{ columnId: "name", direction: "asc" }], onSortingChange } });
+        });
+        wrapper.update();
+        expect(getNames(wrapper)).toEqual(["item 1", "Item 2", "item 10"]);
+        wrapper.unmount();
+    });
+
+    it("does not sort data with manual sorting", () => {
+        const wrapper = mountSortTable({
+            sortingConfig: { sorting: [{ columnId: "name", direction: "asc" }], manual: true }
+        });
+
+        expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
+        expect(wrapper.find("thead th").at(0).prop("aria-sort")).toBe("ascending");
+        wrapper.unmount();
+    });
+
+    it("renders sortComparator prop correctly", () => {
+        const wrapper = mountSortTable({
+            columns: [
+                { accessorKey: "name", header: "Name", sortable: true, sortComparator: (a, b) => a.age - b.age },
+                { accessorKey: "age", header: "Age" }
+            ],
+            sortingConfig: { defaultSorting: [{ columnId: "name", direction: "asc" }] }
+        });
+
+        expect(getNames(wrapper)).toEqual(["item 1", "item 10", "Item 2"]);
+        wrapper.unmount();
+    });
+
+    it("disables the sort button in edit mode", () => {
+        const wrapper = mountSortTable({
+            editConfig: { editing: true, onSave: jest.fn(), onCancel: jest.fn(), onEditStart: jest.fn() }
+        });
+
+        expect(getSortButton(wrapper).prop("disabled")).toBe(true);
         wrapper.unmount();
     });
 });

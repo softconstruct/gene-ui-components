@@ -71,6 +71,7 @@ const meta: Meta<IDataTableProps<MockRowType>> = {
         editConfig: args({ control: "object", ...propCategory.functionality }),
         editValues: args({ control: "false", ...propCategory.content }),
         bulkActionsConfig: args({ control: "object", ...propCategory.functionality }),
+        sortingConfig: args({ control: "object", ...propCategory.functionality }),
         getRowId: args({ control: "false", ...propCategory.functionality })
     },
     args: {
@@ -82,11 +83,22 @@ export default meta;
 
 type Story = StoryObj<IDataTableProps<MockRowType>>;
 
+const sortableColumnKeys = ["Id", "Status", "Created"];
+
+const sortableColumns = mockColumns.map((column) => ({
+    ...column,
+    sortable: sortableColumnKeys.includes(String(column.accessorKey))
+}));
+
 export const Default: Story = {
     render: (props) => <DataTable {...props} />,
     args: {
-        columns: mockColumns,
+        columns: sortableColumns,
         data: mockData,
+        sortingConfig: {
+            defaultSorting: [{ columnId: "Created", direction: "desc" }],
+            onSortingChange: fn().mockName("sortingConfig.onSortingChange")
+        },
         renderExpandedRow: (row) => renderMockExpandedRow(row),
         pagination: {
             pageSize: 10,
@@ -216,7 +228,7 @@ const statusOptions: IDropdownOption[] = [
 ];
 
 const editableColumns: IDataTableProps<MockRowType>["columns"] = [
-    { accessorKey: "Id", header: "Id", copyable: true },
+    { accessorKey: "Id", header: "Id", copyable: true, sortable: true },
     { accessorKey: "FirstName", header: "First name", type: "text", editable: true },
     { accessorKey: "LastName", header: "Last name", editable: true },
     {
@@ -225,7 +237,7 @@ const editableColumns: IDataTableProps<MockRowType>["columns"] = [
         copyable: true,
         getCopyValue: ({ value, row }) => `${row.FirstName} ${row.LastName} <${String(value ?? "")}>`
     },
-    { accessorKey: "DayOffs", header: "Day offs", type: "number", editable: true },
+    { accessorKey: "DayOffs", header: "Day offs", type: "number", editable: true, sortable: true },
     {
         accessorKey: "Status",
         header: "Status",
