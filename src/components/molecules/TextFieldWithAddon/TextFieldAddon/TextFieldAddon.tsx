@@ -225,7 +225,7 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
                 setProps={setPopoverProps}
                 onClose={() => setIsOpen(false)}
                 position={isMenuAlignedRight ? "bottom-right" : "bottom-left"}
-                size={size}
+                size="medium"
                 variant={variant}
                 options={options}
                 selectedValues={selectedValues}
