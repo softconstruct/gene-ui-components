@@ -13,8 +13,8 @@
 
     &_withPortal {
         position: fixed;
-        right: 0;
-        top: 0;
+        inset-inline-end: 0;
+        inset-block-start: 0;
         z-index: 12;
     }
 
