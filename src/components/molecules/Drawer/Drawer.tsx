@@ -15,6 +15,9 @@ import { GeneUIDesignSystemContext } from "@components/providers/GeneUIProvider"
 // Hooks
 import useEllipsisDetection from "@hooks/useEllipsisDetection";
 
+// Constants
+import { KEYBOARD_KEY } from "../../../constants";
+
 // Styles
 import "./Drawer.scss";
 
@@ -146,7 +149,7 @@ const Drawer: FC<IDrawerProps> = ({
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (shouldCloseOnEscapePress && event.key === "Escape") {
+            if (shouldCloseOnEscapePress && event.key === KEYBOARD_KEY.ESCAPE) {
                 onClose?.();
             }
         };

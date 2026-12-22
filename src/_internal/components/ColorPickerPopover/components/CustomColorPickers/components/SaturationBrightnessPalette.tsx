@@ -1,5 +1,6 @@
 import React, { FC, KeyboardEvent, useRef } from "react";
 
+import { KEYBOARD_KEY } from "../../../../../../constants";
 import { SATURATION_POINTER_RADIUS_PX } from "../constants";
 import { useElementDimensions } from "../hooks/useElementDimensions";
 import { usePointerDrag } from "../hooks/usePointerDrag";
@@ -31,19 +32,19 @@ export const SaturationBrightnessPalette: FC<ISaturationBrightnessPaletteProps> 
         let handled = false;
 
         switch (e.key) {
-            case "ArrowRight":
+            case KEYBOARD_KEY.ARROW_RIGHT:
                 newSaturation = Math.min(1, hsv.saturation + KEYBOARD_STEP);
                 handled = true;
                 break;
-            case "ArrowLeft":
+            case KEYBOARD_KEY.ARROW_LEFT:
                 newSaturation = Math.max(0, hsv.saturation - KEYBOARD_STEP);
                 handled = true;
                 break;
-            case "ArrowUp":
+            case KEYBOARD_KEY.ARROW_UP:
                 newValue = Math.min(1, hsv.value + KEYBOARD_STEP);
                 handled = true;
                 break;
-            case "ArrowDown":
+            case KEYBOARD_KEY.ARROW_DOWN:
                 newValue = Math.max(0, hsv.value - KEYBOARD_STEP);
                 handled = true;
                 break;

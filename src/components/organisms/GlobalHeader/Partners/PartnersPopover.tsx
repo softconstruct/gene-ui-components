@@ -14,6 +14,9 @@ import TextField from "@components/molecules/TextField";
 // Hooks
 import useWindowSize from "@hooks/useWindowSize";
 
+// Constants
+import { KEYBOARD_KEY } from "../../../../constants";
+
 // Styles
 import "./PartnersPopover.scss";
 
@@ -137,8 +140,8 @@ const PartnersPopover: FC<IPartnersPopoverProps> = ({
         const focused = document.activeElement;
         const isFocusInPopover = popover.contains(focused);
 
-        if (event.key === "Escape" && isFocusInPopover) trigger.focus();
-        if (event.key !== "Tab") return;
+        if (event.key === KEYBOARD_KEY.ESCAPE && isFocusInPopover) trigger.focus();
+        if (event.key !== KEYBOARD_KEY.TAB) return;
 
         const tabStops = getTabStops(trigger, popover);
         const currentStop = tabStops.findIndex((tabStop) => tabStop === focused);
@@ -174,7 +177,7 @@ const PartnersPopover: FC<IPartnersPopoverProps> = ({
     }, []);
 
     const searchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-        if (event.key !== "ArrowDown") return;
+        if (event.key !== KEYBOARD_KEY.ARROW_DOWN) return;
         event.preventDefault();
         listRef.current?.querySelector("button")?.focus();
     };
@@ -182,10 +185,10 @@ const PartnersPopover: FC<IPartnersPopoverProps> = ({
     const itemKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
         const { currentTarget, key } = event;
         const targets = new Map<string, Element | null | undefined>([
-            ["ArrowDown", currentTarget.nextElementSibling],
-            ["ArrowUp", currentTarget.previousElementSibling],
-            ["Home", currentTarget.parentElement?.firstElementChild],
-            ["End", currentTarget.parentElement?.lastElementChild]
+            [KEYBOARD_KEY.ARROW_DOWN, currentTarget.nextElementSibling],
+            [KEYBOARD_KEY.ARROW_UP, currentTarget.previousElementSibling],
+            [KEYBOARD_KEY.HOME, currentTarget.parentElement?.firstElementChild],
+            [KEYBOARD_KEY.END, currentTarget.parentElement?.lastElementChild]
         ]);
         if (!targets.has(key)) return;
         event.preventDefault();

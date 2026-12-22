@@ -10,7 +10,7 @@ import Text from "@components/atoms/Text";
 import { headerTextVariantMap, PICKER_RANGE_FIELDS } from "@internal/components/Picker";
 
 // Constants
-import { KEYS } from "../../../../../constants";
+import { KEYBOARD_KEY } from "../../../../../constants";
 import {
     CALENDAR_PAGE_MONTHS,
     FIRST_SUPPORTED_DATE,
@@ -315,7 +315,7 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
     };
 
     const handleHeaderKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key !== KEYS.TAB) return;
+        if (event.key !== KEYBOARD_KEY.TAB) return;
 
         const stops = getHeaderStops();
 
@@ -328,7 +328,7 @@ const CalendarPanel: FC<ICalendarPanelProps> = ({
     };
 
     const handleGridKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key === KEYS.TAB) {
+        if (event.key === KEYBOARD_KEY.TAB) {
             if (!event.shiftKey) onTabOutForward?.();
             else if (!getHeaderStops().length) tabOutBackward(event);
             return;

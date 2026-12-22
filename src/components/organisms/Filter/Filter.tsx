@@ -10,6 +10,9 @@ import { Popover, PopoverBody, PopoverFooter } from "@components/atoms/Popover";
 import Drawer from "@components/molecules/Drawer";
 import TextField from "@components/molecules/TextField";
 
+// Constants
+import { KEYBOARD_KEY } from "../../../constants";
+
 // Styles
 import "./Filter.scss";
 
@@ -203,7 +206,8 @@ const Filter: FC<IFilterProps> = ({
     const fieldsKeyDownHandler = (event: KeyboardEvent<HTMLDivElement>) => {
         const { target, currentTarget, nativeEvent } = event;
 
-        if (event.key !== "Enter" || event.repeat || event.defaultPrevented || nativeEvent.isComposing) return;
+        if (event.key !== KEYBOARD_KEY.ENTER || event.repeat || event.defaultPrevented || nativeEvent.isComposing)
+            return;
         // React bubbles events out of portals: a dropdown's search field is not a field of the panel
         if (!(target instanceof HTMLInputElement) || !currentTarget.contains(target)) return;
         if (target.form || !ENTER_SUBMITTING_INPUT_TYPES.includes(target.type) || applyDisabled) return;

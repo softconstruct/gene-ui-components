@@ -1,2 +1,2 @@
-export * from "./keys";
+export * from "./keyboard-keys";
 export * from "./regex";

@@ -5,6 +5,8 @@ import classNames from "classnames";
 import HelperText from "@components/atoms/HelperText";
 import Label from "@components/atoms/Label";
 
+// Constants
+import { KEYBOARD_KEY } from "../../../constants";
 import { ISegmentedControlButtonProps } from "./SegmentedControlButton";
 
 // Styles
@@ -113,18 +115,18 @@ const SegmentedControl: FC<ISegmentedControlProps> = ({
         let nextIndex: number;
 
         switch (e.key) {
-            case "ArrowRight":
-            case "ArrowDown":
+            case KEYBOARD_KEY.ARROW_RIGHT:
+            case KEYBOARD_KEY.ARROW_DOWN:
                 nextIndex = (currentIndex + 1) % items.length;
                 break;
-            case "ArrowLeft":
-            case "ArrowUp":
+            case KEYBOARD_KEY.ARROW_LEFT:
+            case KEYBOARD_KEY.ARROW_UP:
                 nextIndex = (currentIndex - 1 + items.length) % items.length;
                 break;
-            case "Home":
+            case KEYBOARD_KEY.HOME:
                 nextIndex = 0;
                 break;
-            case "End":
+            case KEYBOARD_KEY.END:
                 nextIndex = items.length - 1;
                 break;
             default:

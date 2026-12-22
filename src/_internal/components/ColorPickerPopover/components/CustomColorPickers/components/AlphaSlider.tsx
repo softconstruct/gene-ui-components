@@ -1,5 +1,6 @@
 import React, { FC, KeyboardEvent, useRef } from "react";
 
+import { KEYBOARD_KEY } from "../../../../../../constants";
 import { SLIDER_POINTER_RADIUS_PX } from "../constants";
 import { useElementDimensions } from "../hooks/useElementDimensions";
 import { usePointerDrag } from "../hooks/usePointerDrag";
@@ -24,11 +25,11 @@ export const AlphaSlider: FC<IAlphaSliderProps> = ({ opacityLevel, baseRgb, onCh
         let handled = false;
 
         switch (e.key) {
-            case "ArrowRight":
+            case KEYBOARD_KEY.ARROW_RIGHT:
                 newOpacity = Math.min(1, opacityLevel + KEYBOARD_STEP);
                 handled = true;
                 break;
-            case "ArrowLeft":
+            case KEYBOARD_KEY.ARROW_LEFT:
                 newOpacity = Math.max(0, opacityLevel - KEYBOARD_STEP);
                 handled = true;
                 break;

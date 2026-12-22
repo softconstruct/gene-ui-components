@@ -27,7 +27,7 @@ import { headerTextVariantMap, PickerButton, PickerPopover, PickerPosition } fro
 import useEllipsisDetection from "@hooks/useEllipsisDetection";
 
 // Constants
-import { KEYS } from "../../../../../constants";
+import { KEYBOARD_KEY } from "../../../../../constants";
 import { TIME_COLUMNS_ORDER, TIME_PARTS } from "../../constants";
 // Helpers
 import { getTimePartValues, isPickerPartDisabled, resolveLocalization } from "../../helpers";
@@ -146,9 +146,9 @@ interface ITimePickerPopoverProps {
     partsEnd?: TimeParts;
 }
 
-const VERTICAL_KEYS: string[] = [KEYS.ARROW_UP, KEYS.ARROW_DOWN];
-const HORIZONTAL_KEYS: string[] = [KEYS.ARROW_LEFT, KEYS.ARROW_RIGHT];
-const EDGE_KEYS: string[] = [KEYS.HOME, KEYS.END];
+const VERTICAL_KEYS: string[] = [KEYBOARD_KEY.ARROW_UP, KEYBOARD_KEY.ARROW_DOWN];
+const HORIZONTAL_KEYS: string[] = [KEYBOARD_KEY.ARROW_LEFT, KEYBOARD_KEY.ARROW_RIGHT];
+const EDGE_KEYS: string[] = [KEYBOARD_KEY.HOME, KEYBOARD_KEY.END];
 
 /**
  * @description
@@ -464,16 +464,16 @@ const TimePickerPopover: FC<ITimePickerPopoverProps> = ({
         revealScrollbars();
 
         if (HORIZONTAL_KEYS.includes(key)) {
-            focusSelectedInColumn(columnOrder[columnOrder.indexOf(part) + (key === KEYS.ARROW_RIGHT ? 1 : -1)]);
+            focusSelectedInColumn(columnOrder[columnOrder.indexOf(part) + (key === KEYBOARD_KEY.ARROW_RIGHT ? 1 : -1)]);
             return;
         }
 
         const entries = getEnabledEntries(part);
         const currentIndex = entries.findIndex((entry) => getItem(part, entry.value) === event.target);
 
-        if (key === KEYS.HOME) focusColumnItem(part, 0);
-        else if (key === KEYS.END) focusColumnItem(part, entries.length - 1);
-        else focusColumnItem(part, key === KEYS.ARROW_DOWN ? currentIndex + 1 : currentIndex - 1);
+        if (key === KEYBOARD_KEY.HOME) focusColumnItem(part, 0);
+        else if (key === KEYBOARD_KEY.END) focusColumnItem(part, entries.length - 1);
+        else focusColumnItem(part, key === KEYBOARD_KEY.ARROW_DOWN ? currentIndex + 1 : currentIndex - 1);
     };
 
     const renderList = (column: PickerColumn, className: string) => (

@@ -7,6 +7,8 @@ import { GripDots, Pin, PinFilled } from "@geneui/icons";
 // Components
 import Checkbox from "@components/molecules/Checkbox";
 
+// Constants
+import { KEYBOARD_KEY } from "../../../../../../constants";
 // Hooks
 import { useColumnListItemDnD } from "./useListItemDnD";
 
@@ -97,7 +99,7 @@ const ManageColumnListItem = <TData,>({
     };
 
     const onPinKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Enter" || e.key === " ") {
+        if (e.key === KEYBOARD_KEY.ENTER || e.key === KEYBOARD_KEY.SPACE) {
             e.preventDefault();
             e.stopPropagation();
             handlePinToggle();

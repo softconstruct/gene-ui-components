@@ -1,9 +1,10 @@
 import { KeyboardEvent as ReactKeyboardEvent, RefObject, useEffect, useRef } from "react";
 import type { Editor as TiptapEditor } from "@tiptap/core";
 
-const CONTROL_SELECTOR = "button:not([disabled]), input:not([disabled])";
+// Constants
+import { KEYBOARD_KEY } from "../../../../constants";
 
-const TOOLBAR_SHORTCUT_KEY = "F10";
+const CONTROL_SELECTOR = "button:not([disabled]), input:not([disabled])";
 
 const OBSERVED_MUTATIONS = {
     attributes: true,
@@ -29,7 +30,7 @@ const isCaretAtEdge = (target: HTMLElement, key: string): boolean => {
         return false;
     }
 
-    return key === "ArrowLeft" ? selectionStart === 0 : selectionStart === value.length;
+    return key === KEYBOARD_KEY.ARROW_LEFT ? selectionStart === 0 : selectionStart === value.length;
 };
 
 interface IRovingFocus {
@@ -128,7 +129,7 @@ const useRovingFocus = (editor: TiptapEditor | null): IRovingFocus => {
         const handleShortcut = (event: KeyboardEvent): void => {
             const hasOnlyAltKey = event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
 
-            if (hasOnlyAltKey && event.key === TOOLBAR_SHORTCUT_KEY) {
+            if (hasOnlyAltKey && event.key === KEYBOARD_KEY.F10) {
                 event.preventDefault();
                 const target = activeControlRef.current ?? getActiveControl(getControls(toolbarRef.current));
                 target?.focus();
@@ -147,7 +148,7 @@ const useRovingFocus = (editor: TiptapEditor | null): IRovingFocus => {
             return;
         }
 
-        if (event.key === "Escape") {
+        if (event.key === KEYBOARD_KEY.ESCAPE) {
             if ((event.target as HTMLElement).getAttribute("aria-expanded") !== "true") {
                 editor?.commands.focus();
             }
@@ -163,9 +164,9 @@ const useRovingFocus = (editor: TiptapEditor | null): IRovingFocus => {
 
         const isButton = target instanceof HTMLButtonElement;
         const isNavigationKey =
-            event.key === "ArrowRight" ||
-            event.key === "ArrowLeft" ||
-            (isButton && (event.key === "Home" || event.key === "End"));
+            event.key === KEYBOARD_KEY.ARROW_RIGHT ||
+            event.key === KEYBOARD_KEY.ARROW_LEFT ||
+            (isButton && (event.key === KEYBOARD_KEY.HOME || event.key === KEYBOARD_KEY.END));
 
         if (!isNavigationKey || !isCaretAtEdge(target, event.key)) {
             return;
@@ -180,11 +181,11 @@ const useRovingFocus = (editor: TiptapEditor | null): IRovingFocus => {
 
         let nextControl: HTMLElement | undefined;
 
-        if (event.key === "ArrowRight") {
+        if (event.key === KEYBOARD_KEY.ARROW_RIGHT) {
             nextControl = controls[(index + 1) % controls.length];
-        } else if (event.key === "ArrowLeft") {
+        } else if (event.key === KEYBOARD_KEY.ARROW_LEFT) {
             nextControl = controls[(index - 1 + controls.length) % controls.length];
-        } else if (event.key === "Home") {
+        } else if (event.key === KEYBOARD_KEY.HOME) {
             [nextControl] = controls;
         } else {
             nextControl = controls[controls.length - 1];

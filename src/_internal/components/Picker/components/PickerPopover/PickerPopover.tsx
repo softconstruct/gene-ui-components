@@ -5,7 +5,7 @@ import { Placement } from "@floating-ui/utils";
 import { IPopoverProps, IPopoverRef, Popover, PopoverBody } from "@components/atoms/Popover";
 
 // Constants
-import { KEYS } from "../../../../../constants";
+import { KEYBOARD_KEY } from "../../../../../constants";
 // Types
 import { PickerPosition } from "../../types";
 
@@ -90,7 +90,7 @@ const PickerPopover: FC<IPickerPopoverProps> = ({
     children
 }) => {
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key === KEYS.TAB) onTabOut?.();
+        if (event.key === KEYBOARD_KEY.TAB) onTabOut?.();
     };
 
     return (

@@ -7,7 +7,7 @@ import Scrollbar from "@components/atoms/Scrollbar";
 import { PickerButton } from "@internal/components/Picker";
 
 // Constants
-import { KEYS } from "../../../../../constants";
+import { KEYBOARD_KEY } from "../../../../../constants";
 // Hooks
 import useElementRefs from "../../hooks/useElementRefs";
 // Types
@@ -83,21 +83,23 @@ const CalendarPresets: FC<ICalendarPresetsProps> = ({
     };
 
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key === KEYS.TAB) {
+        if (event.key === KEYBOARD_KEY.TAB) {
             handleTab(event);
             return;
         }
 
         const [backward, forward] =
-            orientation === "vertical" ? [KEYS.ARROW_UP, KEYS.ARROW_DOWN] : [KEYS.ARROW_LEFT, KEYS.ARROW_RIGHT];
+            orientation === "vertical"
+                ? [KEYBOARD_KEY.ARROW_UP, KEYBOARD_KEY.ARROW_DOWN]
+                : [KEYBOARD_KEY.ARROW_LEFT, KEYBOARD_KEY.ARROW_RIGHT];
         const [previousKey, nextKey] =
             isRTL && orientation === "horizontal" ? [forward, backward] : [backward, forward];
         const index = tabStopKey ? enabledKeys.indexOf(tabStopKey) : -1;
         const targets: Partial<Record<string, string>> = {
             [nextKey]: enabledKeys[Math.min(index + 1, enabledKeys.length - 1)],
             [previousKey]: enabledKeys[Math.max(index - 1, 0)],
-            [KEYS.HOME]: enabledKeys[0],
-            [KEYS.END]: enabledKeys[enabledKeys.length - 1]
+            [KEYBOARD_KEY.HOME]: enabledKeys[0],
+            [KEYBOARD_KEY.END]: enabledKeys[enabledKeys.length - 1]
         };
         const target = targets[event.key];
 

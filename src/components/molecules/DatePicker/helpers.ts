@@ -5,7 +5,7 @@ import {
 } from "@internal/components/Picker";
 
 // Constants
-import { KEYS } from "../../../constants";
+import { KEYBOARD_KEY } from "../../../constants";
 import {
     CALENDAR_PAGE_MONTHS,
     DAYS_IN_LEAP_FEBRUARY,
@@ -318,8 +318,8 @@ export const getCalendarKeyTarget = (
     key: string,
     { shiftKey = false, isRTL = false }: { shiftKey?: boolean; isRTL?: boolean } = {}
 ): CalendarDate | null => {
-    const forward = isRTL ? KEYS.ARROW_LEFT : KEYS.ARROW_RIGHT;
-    const backward = isRTL ? KEYS.ARROW_RIGHT : KEYS.ARROW_LEFT;
+    const forward = isRTL ? KEYBOARD_KEY.ARROW_LEFT : KEYBOARD_KEY.ARROW_RIGHT;
+    const backward = isRTL ? KEYBOARD_KEY.ARROW_RIGHT : KEYBOARD_KEY.ARROW_LEFT;
 
     if (view === "days") {
         switch (key) {
@@ -327,17 +327,17 @@ export const getCalendarKeyTarget = (
                 return addDays(date, 1);
             case backward:
                 return addDays(date, -1);
-            case KEYS.ARROW_DOWN:
+            case KEYBOARD_KEY.ARROW_DOWN:
                 return addDays(date, DAYS_IN_WEEK);
-            case KEYS.ARROW_UP:
+            case KEYBOARD_KEY.ARROW_UP:
                 return addDays(date, -DAYS_IN_WEEK);
-            case KEYS.HOME:
+            case KEYBOARD_KEY.HOME:
                 return getWeekStart(date);
-            case KEYS.END:
+            case KEYBOARD_KEY.END:
                 return getWeekEnd(date);
-            case KEYS.PAGE_DOWN:
+            case KEYBOARD_KEY.PAGE_DOWN:
                 return addMonths(date, shiftKey ? MONTHS_IN_YEAR : 1);
-            case KEYS.PAGE_UP:
+            case KEYBOARD_KEY.PAGE_UP:
                 return addMonths(date, shiftKey ? -MONTHS_IN_YEAR : -1);
             default:
                 return null;
@@ -357,17 +357,17 @@ export const getCalendarKeyTarget = (
             return addMonths(date, monthsPerCell);
         case backward:
             return addMonths(date, -monthsPerCell);
-        case KEYS.ARROW_DOWN:
+        case KEYBOARD_KEY.ARROW_DOWN:
             return addMonths(date, monthsPerRow);
-        case KEYS.ARROW_UP:
+        case KEYBOARD_KEY.ARROW_UP:
             return addMonths(date, -monthsPerRow);
-        case KEYS.HOME:
+        case KEYBOARD_KEY.HOME:
             return addMonths(date, monthsToFirstCell);
-        case KEYS.END:
+        case KEYBOARD_KEY.END:
             return addMonths(date, monthsToLastCell);
-        case KEYS.PAGE_DOWN:
+        case KEYBOARD_KEY.PAGE_DOWN:
             return addMonths(date, monthsPerPage);
-        case KEYS.PAGE_UP:
+        case KEYBOARD_KEY.PAGE_UP:
             return addMonths(date, -monthsPerPage);
         default:
             return null;

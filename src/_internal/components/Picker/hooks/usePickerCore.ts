@@ -13,7 +13,7 @@ import {
 import { IPopoverProps, IPopoverRef } from "@components/atoms/Popover";
 
 // Constants
-import { KEYS } from "../../../../constants";
+import { KEYBOARD_KEY } from "../../../../constants";
 import { ESCAPE_CLOSE_REASON } from "../constants";
 // Helpers
 import { isElementRTL, toChangeEvent } from "../helpers";
@@ -357,14 +357,14 @@ const usePickerCore = <F extends string>({
             },
             onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
                 // Enter settles the field like leaving it does, so `onKeyDown` and a submitting form get the value shown.
-                if (event.key === KEYS.ENTER) settleField(field, event);
+                if (event.key === KEYBOARD_KEY.ENTER) settleField(field, event);
 
                 onKeyDown?.(event, field);
 
                 if (!isInteractive) return;
 
                 // Enter only closes an open popover (closed, a form may submit); ArrowDown opens it with the focus inside.
-                if (event.key === KEYS.ENTER) {
+                if (event.key === KEYBOARD_KEY.ENTER) {
                     if (!popoverOpenRef.current) return;
 
                     event.preventDefault();
@@ -372,7 +372,7 @@ const usePickerCore = <F extends string>({
                     return;
                 }
 
-                if (event.key !== KEYS.ARROW_DOWN) return;
+                if (event.key !== KEYBOARD_KEY.ARROW_DOWN) return;
 
                 event.preventDefault();
                 setActiveField(field);
