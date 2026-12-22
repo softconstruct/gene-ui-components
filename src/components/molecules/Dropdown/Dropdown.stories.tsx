@@ -3,9 +3,6 @@ import { Meta, StoryObj } from "@storybook/react";
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { fn } from "@storybook/test";
 
-// Components
-import TextField from "@components/molecules/TextField";
-
 // Hooks
 import { useDebounce } from "@hooks/index";
 
@@ -82,10 +79,18 @@ export default meta;
 
 type Story = StoryObj<IDropdownProps>;
 
+type DropdownCase = {
+    key: string;
+    RenderComponent?: (props: IDropdownProps) => React.JSX.Element;
+} & Partial<IDropdownProps>;
+
+const caseStyle = { width: 300 } as const;
+const casesStyle = { display: "flex", flexWrap: "wrap", gap: "2rem" } as const;
+
 export const Default: Story = {};
 
 const MultiSelectStory = (renderProps: IDropdownProps) => {
-    const [values, setValues] = useState<string[]>(["dropdown-item-1", "dropdown-item-2"]);
+    const [values, setValues] = useState<string[]>(["product-design", "frontend-engineering"]);
     return (
         <Dropdown
             {...renderProps}
@@ -98,40 +103,6 @@ const MultiSelectStory = (renderProps: IDropdownProps) => {
             }}
         />
     );
-};
-
-export const MultiSelect: Story = {
-    render: (renderProps) => <MultiSelectStory {...renderProps} />
-};
-
-export const WithTextField: Story = {
-    render: (renderProps) => (
-        <div style={{ display: "flex", alignItems: "flex-start", gap: "var(--guit-ref-spacing-large)" }}>
-            <Dropdown {...renderProps} />
-            <TextField label="Next field" placeholder="Receives focus on Tab" />
-        </div>
-    )
-};
-
-export const Loading: Story = {
-    args: {
-        loading: true
-    }
-};
-
-export const Empty: Story = {
-    args: {
-        options: []
-    }
-};
-
-export const WithFooterActions: Story = {
-    args: {
-        actions: {
-            secondary: { text: "Secondary" },
-            primary: { text: "Submit" }
-        }
-    }
 };
 
 const AsyncSearchStory = ({ variant, ...renderProps }: IDropdownProps) => {
@@ -211,14 +182,6 @@ const AsyncSearchStory = ({ variant, ...renderProps }: IDropdownProps) => {
     );
 };
 
-export const AsyncSearch: Story = {
-    args: {
-        searchable: true,
-        helperText: "Type to search; results are fetched by the parent. Use variant control for single or multi."
-    },
-    render: (renderProps) => <AsyncSearchStory {...renderProps} />
-};
-
 const CustomFilterStory = (renderProps: IDropdownProps) => {
     const [search, setSearch] = useState("");
     const startsWithFilter = useMemo(
@@ -237,10 +200,43 @@ const CustomFilterStory = (renderProps: IDropdownProps) => {
     );
 };
 
-export const CustomFilter: Story = {
-    args: {
-        searchable: true,
-        helperText: "Custom filter: starts-with match on label."
+const dropdownCases: DropdownCase[] = [
+    { key: "multiSelect", label: "Multi select", RenderComponent: MultiSelectStory },
+    { key: "loading", label: "Loading", loading: true },
+    { key: "empty", label: "Empty", options: [] },
+    {
+        key: "footerActions",
+        label: "With footer actions",
+        actions: {
+            secondary: { text: "Secondary" },
+            primary: { text: "Submit" }
+        }
     },
-    render: (renderProps) => <CustomFilterStory {...renderProps} />
+    {
+        key: "asyncSearch",
+        label: "Async search",
+        searchable: true,
+        helperText: "Type to search; results are fetched by the parent.",
+        RenderComponent: AsyncSearchStory
+    },
+    {
+        key: "customFilter",
+        label: "Custom filter",
+        searchable: true,
+        helperText: "Custom filter: starts-with match on label.",
+        RenderComponent: CustomFilterStory
+    }
+];
+
+export const States: Story = {
+    render: (renderProps) => (
+        <div style={casesStyle}>
+            {dropdownCases.map(({ key, RenderComponent = Dropdown, ...item }) => (
+                <div key={key} style={caseStyle}>
+                    <RenderComponent {...renderProps} {...item} />
+                </div>
+            ))}
+        </div>
+    ),
+    args: { infoText: "" }
 };
