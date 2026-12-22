@@ -89,7 +89,7 @@ const Banner: FC<IBannerProps> = ({
     status = "informative",
     text,
     onClose,
-    open,
+    open = true,
     primaryActionText,
     secondaryActionText,
     onPrimaryActionClick,
