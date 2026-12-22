@@ -30,6 +30,9 @@ import { GeneUIDesignSystemContext } from "@components/providers/GeneUIProvider"
 // Hooks
 import { useClickOutside } from "@hooks/index";
 
+// Constants
+import { KEYBOARD_KEY } from "@constants";
+
 // Helpers
 import { findPathOfSelected, isActiveElementInside } from "./helper";
 // Types
@@ -242,7 +245,10 @@ const Menu: FC<IMenuProps> = ({
                 },
                 onKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => {
                     onKeyDown?.(event);
-                    if (!event.defaultPrevented && (event.key === "Enter" || event.key === " ")) {
+                    if (
+                        !event.defaultPrevented &&
+                        (event.key === KEYBOARD_KEY.ENTER || event.key === KEYBOARD_KEY.SPACE)
+                    ) {
                         event.preventDefault();
                         toggleMenuOpen();
                     }

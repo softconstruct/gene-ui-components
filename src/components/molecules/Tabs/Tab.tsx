@@ -6,6 +6,9 @@ import { CircleAlert, IconProps, X } from "@geneui/icons";
 // Components
 import Button from "@components/atoms/Button";
 
+// Constants
+import { KEYBOARD_KEY } from "@constants";
+
 import { TabsContext } from "./Tabs";
 
 interface ITabProps extends PropsWithChildren {
@@ -44,7 +47,7 @@ const Tab: FC<ITabProps> = ({ title, Icon, error, index, content }) => {
 
     const provideChildren = (e: MouseEvent<HTMLDivElement> & KeyboardEvent<HTMLDivElement>) => {
         if (e?.key) {
-            if (e.key === "Enter") {
+            if (e.key === KEYBOARD_KEY.ENTER) {
                 getIndex(index!);
             }
             return;

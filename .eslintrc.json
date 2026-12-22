@@ -68,11 +68,16 @@
             "error",
             {
                 "groups": [
-                    ["^react$", "^react-dom$", "^(?!@components|@internal|@hooks|@types|@assets|@geneui)@?\\w"],
+                    [
+                        "^react$",
+                        "^react-dom$",
+                        "^(?!@components|@internal|@hooks|@constants|@types|@assets|@geneui)@?\\w"
+                    ],
                     ["^@geneui"],
                     ["^@components"],
                     ["^@internal"],
                     ["^@hooks"],
+                    ["^@constants"],
                     ["^@types"],
                     ["^@assets"],
                     ["^\\."],
