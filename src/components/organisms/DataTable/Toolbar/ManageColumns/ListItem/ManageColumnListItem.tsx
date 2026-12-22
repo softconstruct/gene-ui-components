@@ -8,7 +8,8 @@ import { GripDots, Pin, PinFilled } from "@geneui/icons";
 import Checkbox from "@components/molecules/Checkbox";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../../../../constants";
+import { KEYBOARD_KEY } from "@constants";
+
 // Hooks
 import { useColumnListItemDnD } from "./useListItemDnD";
 

@@ -5,7 +5,9 @@ import {
 } from "@internal/components/Picker";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../constants";
+import { KEYBOARD_KEY } from "@constants";
+
+// Constants
 import {
     CALENDAR_PAGE_MONTHS,
     DAYS_IN_LEAP_FEBRUARY,

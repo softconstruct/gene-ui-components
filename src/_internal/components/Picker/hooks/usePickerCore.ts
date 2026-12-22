@@ -13,7 +13,9 @@ import {
 import { IPopoverProps, IPopoverRef } from "@components/atoms/Popover";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../../constants";
+import { KEYBOARD_KEY } from "@constants";
+
+// Constants
 import { ESCAPE_CLOSE_REASON } from "../constants";
 // Helpers
 import { isElementRTL, toChangeEvent } from "../helpers";

@@ -29,7 +29,7 @@ import {
 import OTPFieldInput, { IOTPFieldInputProps } from "@components/molecules/OTPField/OTPFieldInput/OTPFieldInput";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../constants";
+import { KEYBOARD_KEY } from "@constants";
 
 // Styles
 import "./OTPField.scss";

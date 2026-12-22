@@ -14,6 +14,7 @@
                     "@components": "./src/components",
                     "@internal": "./src/_internal",
                     "@hooks": "./src/hooks",
+                    "@constants": "./src/constants",
                     "@assets": "./src/assets",
                     "@types": "./src/types"
                 }

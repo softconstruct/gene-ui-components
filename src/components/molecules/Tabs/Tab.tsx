@@ -7,7 +7,8 @@ import { CircleAlert, IconProps, X } from "@geneui/icons";
 import Button from "@components/atoms/Button";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../constants";
+import { KEYBOARD_KEY } from "@constants";
+
 import { TabsContext } from "./Tabs";
 
 interface ITabProps extends PropsWithChildren {

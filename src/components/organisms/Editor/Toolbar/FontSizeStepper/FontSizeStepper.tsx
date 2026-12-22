@@ -8,7 +8,7 @@ import Button from "@components/atoms/Button";
 import TextField from "@components/molecules/TextField";
 
 // Constants
-import { DIGITS_ONLY, KEYBOARD_KEY } from "../../../../../constants";
+import { DIGITS_ONLY, KEYBOARD_KEY } from "@constants";
 
 // Styles
 import "./FontSizeStepper.scss";

@@ -18,7 +18,9 @@ import DropdownPopover, {
 import { useWindowSize } from "@hooks/index";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../constants";
+import { KEYBOARD_KEY } from "@constants";
+
+// Constants
 import { DEFAULT_CLEAR_LABEL, DEFAULT_SEARCH_PLACEHOLDER, DEFAULT_SELECT_ALL_LABEL } from "./constants";
 import { getCompactSelectedView } from "./helpers";
 // Types

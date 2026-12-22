@@ -7,7 +7,8 @@ import Scrollbar from "@components/atoms/Scrollbar";
 import { PickerButton } from "@internal/components/Picker";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../../../constants";
+import { KEYBOARD_KEY } from "@constants";
+
 // Hooks
 import useElementRefs from "../../hooks/useElementRefs";
 // Types

@@ -32,7 +32,7 @@ import Empty from "@components/molecules/Empty";
 import TextField from "@components/molecules/TextField";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../constants";
+import { KEYBOARD_KEY } from "@constants";
 
 // Styles
 import "./DropdownPopover.scss";

@@ -6,7 +6,8 @@ import HelperText from "@components/atoms/HelperText";
 import Label from "@components/atoms/Label";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../constants";
+import { KEYBOARD_KEY } from "@constants";
+
 import { ISegmentedControlButtonProps } from "./SegmentedControlButton";
 
 // Styles

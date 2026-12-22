@@ -15,7 +15,7 @@ import TextField from "@components/molecules/TextField";
 import useWindowSize from "@hooks/useWindowSize";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../../constants";
+import { KEYBOARD_KEY } from "@constants";
 
 // Styles
 import "./PartnersPopover.scss";

@@ -5,7 +5,8 @@ import { Placement } from "@floating-ui/utils";
 import { IPopoverProps, IPopoverRef, Popover, PopoverBody } from "@components/atoms/Popover";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../../../constants";
+import { KEYBOARD_KEY } from "@constants";
+
 // Types
 import { PickerPosition } from "../../types";
 

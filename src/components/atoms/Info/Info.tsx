@@ -7,7 +7,7 @@ import { IconProps, Info as InfoIcon } from "@geneui/icons";
 import Tooltip from "@components/molecules/Tooltip";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../constants";
+import { KEYBOARD_KEY } from "@constants";
 
 // Styles
 import "./Info.scss";

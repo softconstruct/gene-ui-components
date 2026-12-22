@@ -31,7 +31,8 @@ import { GeneUIDesignSystemContext } from "@components/providers/GeneUIProvider"
 import { useClickOutside } from "@hooks/index";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../constants";
+import { KEYBOARD_KEY } from "@constants";
+
 // Helpers
 import { findPathOfSelected, isActiveElementInside } from "./helper";
 // Types

@@ -2,7 +2,7 @@ import { KeyboardEvent as ReactKeyboardEvent, RefObject, useEffect, useRef } fro
 import type { Editor as TiptapEditor } from "@tiptap/core";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../../constants";
+import { KEYBOARD_KEY } from "@constants";
 
 const CONTROL_SELECTOR = "button:not([disabled]), input:not([disabled])";
 

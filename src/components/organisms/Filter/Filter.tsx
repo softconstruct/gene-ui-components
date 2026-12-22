@@ -11,7 +11,7 @@ import Drawer from "@components/molecules/Drawer";
 import TextField from "@components/molecules/TextField";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../constants";
+import { KEYBOARD_KEY } from "@constants";
 
 // Styles
 import "./Filter.scss";

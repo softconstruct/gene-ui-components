@@ -10,7 +10,9 @@ import Text from "@components/atoms/Text";
 import { headerTextVariantMap, PICKER_RANGE_FIELDS } from "@internal/components/Picker";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../../../constants";
+import { KEYBOARD_KEY } from "@constants";
+
+// Constants
 import {
     CALENDAR_PAGE_MONTHS,
     FIRST_SUPPORTED_DATE,

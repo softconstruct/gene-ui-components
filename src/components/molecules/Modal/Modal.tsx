@@ -16,7 +16,7 @@ import { GeneUIDesignSystemContext } from "@components/providers/GeneUIProvider"
 import useEllipsisDetection from "@hooks/useEllipsisDetection";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../constants";
+import { KEYBOARD_KEY } from "@constants";
 
 // Styles
 import "./Modal.scss";

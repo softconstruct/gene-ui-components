@@ -27,7 +27,9 @@ import { headerTextVariantMap, PickerButton, PickerPopover, PickerPosition } fro
 import useEllipsisDetection from "@hooks/useEllipsisDetection";
 
 // Constants
-import { KEYBOARD_KEY } from "../../../../../constants";
+import { KEYBOARD_KEY } from "@constants";
+
+// Constants
 import { TIME_COLUMNS_ORDER, TIME_PARTS } from "../../constants";
 // Helpers
 import { getTimePartValues, isPickerPartDisabled, resolveLocalization } from "../../helpers";
