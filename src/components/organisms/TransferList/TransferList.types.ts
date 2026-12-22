@@ -8,17 +8,22 @@ interface ITransferListPanel {
      */
     id: string;
     /**
-     * Controlled tree for this panel.
+     * Controlled tree for this panel. When at least one panel has `items`, the whole list is controlled and a panel
+     * without `items` (e.g. while it is `loading`) is treated as empty.
      */
     items?: IActionableListItem[];
     /**
-     * Uncontrolled initial tree for this panel.
+     * Uncontrolled initial tree for this panel. Ignored when any panel has `items`.
      */
     defaultItems?: IActionableListItem[];
     /**
      * Per-panel ActionableList texts; `searchLabel` is the panel label.
      */
     texts?: Partial<IActionableListTexts>;
+    /**
+     * Shows the panel loader instead of its items; the loader text is `texts.loadingTitle`.
+     */
+    loading?: boolean;
 }
 
 interface ITransferListChangePayload {
