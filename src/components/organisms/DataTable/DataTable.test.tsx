@@ -3192,10 +3192,11 @@ describe("Table Component - column sorting", () => {
         wrapper.unmount();
     });
 
-    it("goes to the first page on sort with manualPagination when the page is not controlled", async () => {
+    it("goes to the first page on sort with manualPagination and reports it when the page is not controlled", async () => {
+        const onPageChange = jest.fn();
         const wrapper = mountSortTable({
             manualPagination: true,
-            pagination: { pageSize: 4, totalPages: 5 },
+            pagination: { pageSize: 4, totalPages: 5, onPageChange },
             sortingConfig: { manual: true }
         });
 
@@ -3204,12 +3205,20 @@ describe("Table Component - column sorting", () => {
         });
         wrapper.update();
         expect(wrapper.find(Pagination).prop("current")).toBe(3);
+        onPageChange.mockClear();
 
         await act(async () => {
             getSortButton(wrapper).simulate("click");
         });
         wrapper.update();
         expect(wrapper.find(Pagination).prop("current")).toBe(1);
+        expect(onPageChange).toHaveBeenCalledTimes(1);
+        expect(onPageChange).toHaveBeenCalledWith(1);
+
+        await act(async () => {
+            getSortButton(wrapper).simulate("click");
+        });
+        expect(onPageChange).toHaveBeenCalledTimes(1);
         wrapper.unmount();
     });
 

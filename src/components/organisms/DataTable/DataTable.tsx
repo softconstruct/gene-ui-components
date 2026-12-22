@@ -275,7 +275,8 @@ interface IDataTableProps<TData> {
      * The sort buttons are disabled while `loading` and in edit mode.
      * A sort goes to the first page; with a controlled page (`pagination.current`) it calls
      * `pagination.onPageChange(1)` instead, so you can keep the page.
-     * That call comes right after `onSortingChange`: if both fetch data (`manualPagination`), send one request.
+     * With `manualPagination` it calls `pagination.onPageChange(1)` in both cases, unless the first page is shown.
+     * That call comes right after `onSortingChange`: if both fetch data, send one request.
      *
      * @example
      * ```tsx
@@ -463,6 +464,7 @@ const DataTable = <TData,>({
                 if (typeof pagination === "object" && pagination.current !== 1) pagination.onPageChange?.(1);
             } else if (manualPagination && tableRef.current?.getState().pagination.pageIndex) {
                 tableRef.current.setPageIndex(0);
+                if (typeof pagination === "object") pagination.onPageChange?.(1);
             }
         },
         [sorting, isSortingControlled, sortingConfig, isPageControlled, manualPagination, pagination]
