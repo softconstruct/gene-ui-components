@@ -18,7 +18,6 @@ import Text from "@components/atoms/Text";
 import Notification from "@components/molecules/Notification";
 import useCountdown from "@components/molecules/OTPField/hooks/useCountdown";
 import {
-    DIGIT_PATTERN,
     digitsToString,
     helperTextSizeMap,
     normalizeDigitsLength,
@@ -27,6 +26,8 @@ import {
     stringToDigits
 } from "@components/molecules/OTPField/otpField.helpers";
 import OTPFieldInput, { IOTPFieldInputProps } from "@components/molecules/OTPField/OTPFieldInput/OTPFieldInput";
+
+import { DIGITS_ONLY } from "../../../constants";
 
 // Styles
 import "./OTPField.scss";
@@ -224,7 +225,7 @@ const OTPField: FC<IOTPFieldProps> = ({
             }
 
             const digit = inputValue.slice(-1);
-            if (!DIGIT_PATTERN.test(digit)) return;
+            if (!DIGITS_ONLY.test(digit)) return;
 
             nextDigits[index] = digit;
             emitValueChange(nextDigits);
