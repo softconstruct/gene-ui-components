@@ -137,8 +137,10 @@ export type DataTableColumn<TData> = {
     sortable?: boolean;
     /**
      * Compares two rows in ascending order; the table inverts the result for descending.
-     * Defaults to comparing values: text case- and accent-insensitively with numbers in numeric order,
-     * other values by their natural order.
+     * Defaults to comparing values: text case- and accent-insensitively with whole numbers in numeric order
+     * ("Item 2" before "Item 10"), other values by their natural order.
+     * Decimal or negative numbers stored as text ("1.25", "-10") need a comparator:
+     * `(a, b) => Number(a.price) - Number(b.price)`.
      * Rows whose value is `null`, `undefined`, `NaN` or an invalid `Date` go last in both directions and are
      * not passed to it.
      * Ignored when the column is not `sortable` or `sortingConfig.manual` is set.

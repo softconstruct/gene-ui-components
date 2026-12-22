@@ -221,7 +221,8 @@ const isEmptySortValue = (value: unknown) =>
 
 /**
  * Default comparison of two non-empty values of a sortable column, in ascending order: text case- and
- * accent-insensitively with its numbers in numeric order, other values (numbers, dates, booleans) by their natural order.
+ * accent-insensitively with its whole numbers in numeric order (not decimals or negatives), other values (numbers,
+ * dates, booleans) by their natural order.
  */
 export const compareSortValues = (a: unknown, b: unknown): number => {
     if (typeof a === "string" && typeof b === "string") {
