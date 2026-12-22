@@ -3063,6 +3063,49 @@ describe("Table Component - column sorting", () => {
         wrapper.unmount();
     });
 
+    it("sorts the rows once the sorted column arrives after data", () => {
+        const wrapper = mountSortTable({
+            columns: [sortColumns[1]],
+            sortingConfig: { defaultSorting: { columnId: "name", direction: "asc" } }
+        });
+        expect(getNames(wrapper)).toEqual(["30", "20", "40", "10"]);
+
+        wrapper.setProps({ columns: sortColumns });
+        wrapper.update();
+        expect(getNames(wrapper)).toEqual(["item 1", "Item 2", "item 10"]);
+        expect(wrapper.find("thead th").at(0).prop("aria-sort")).toBe("ascending");
+        wrapper.unmount();
+    });
+
+    it("does not show a sort on a column that is not sortable", () => {
+        const wrapper = mountSortTable({
+            sortingConfig: { defaultSorting: { columnId: "age", direction: "asc" } }
+        });
+
+        expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
+        expect(wrapper.find("thead th").at(1).prop("aria-sort")).toBeUndefined();
+        wrapper.unmount();
+    });
+
+    it("keeps the page when the parent re-renders with equal inline columns", async () => {
+        const buildColumns = () => sortColumns.map((column) => ({ ...column }));
+        const wrapper = mountSortTable({
+            columns: buildColumns(),
+            pagination: { pageSize: 2 },
+            sortingConfig: { defaultSorting: { columnId: "name", direction: "asc" } }
+        });
+
+        await act(async () => {
+            wrapper.find(Pagination).prop("onPageChange")?.(2);
+        });
+        await act(async () => {
+            wrapper.setProps({ columns: buildColumns() });
+        });
+        wrapper.update();
+        expect(wrapper.find(Pagination).prop("current")).toBe(2);
+        wrapper.unmount();
+    });
+
     it("suggests the first page through onPageChange on sort with manualPagination and a controlled page", async () => {
         const onPageChange = jest.fn();
         const onSortingChange = jest.fn();

@@ -426,16 +426,20 @@ const DataTable = <TData,>({
     const activeSorting = isSortingControlled ? (sortingConfig?.sorting ?? null) : internalSorting;
     const sortedColumnId = activeSorting?.columnId;
     const sortedDirection = activeSorting?.direction;
+    // TanStack does not re-sort when only the columns change, so a sort waits here until its column can be sorted
+    const isSortedColumnSortable = columns.some(
+        ({ id, accessorKey, sortable }) => sortable && accessorKey && (id ?? accessorKey) === sortedColumnId
+    );
     // Keyed by the values, not the object: a new `sorting` makes TanStack re-sort and go to the first page,
     // which an inline `sortingConfig.sorting` would cause on every render of the parent
     const sorting = useMemo(
         () =>
             toSortingState(
-                sortedColumnId !== undefined && sortedDirection !== undefined
+                isSortedColumnSortable && sortedColumnId !== undefined && sortedDirection !== undefined
                     ? { columnId: sortedColumnId, direction: sortedDirection }
                     : null
             ),
-        [sortedColumnId, sortedDirection]
+        [isSortedColumnSortable, sortedColumnId, sortedDirection]
     );
     const isManualSorting = Boolean(sortingConfig?.manual);
     const isPageControlled = isControlledPagination(pagination);
