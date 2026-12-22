@@ -93,11 +93,10 @@ export const mergeMovedItems = (target: IActionableListItem[], moved: IActionabl
         const index = acc.findIndex(({ id }) => id === item.id);
         if (index === -1) return [...acc, clearChecked(item)];
 
-        const { children } = acc[index];
-        if (!children || !item.children) return acc;
+        if (!item.children?.length) return acc;
 
         const next = [...acc];
-        next[index] = { ...acc[index], children: mergeMovedItems(children, item.children) };
+        next[index] = { ...acc[index], children: mergeMovedItems(acc[index].children ?? [], item.children) };
         return next;
     }, target);
 

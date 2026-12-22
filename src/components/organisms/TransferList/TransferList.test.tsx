@@ -315,4 +315,20 @@ describe("TransferList ", () => {
         expect(getItemsCount(0)).toBe(sourceItems.length);
         expect(getItemsCount(1)).toBe(targetItems.length);
     });
+
+    it("should keep a moved child when its group in the target has no children field", () => {
+        const target = [{ id: "portfolio-na", title: "Portfolio - North America" }];
+
+        [
+            moveBetweenPanels(nestedItems, target, new Set(["na-pricing"])),
+            moveItemByDrag(nestedItems, target, "na-pricing", "portfolio-na")
+        ].forEach((result) => {
+            expect(result.sourceItems).toMatchObject([
+                { id: "portfolio-na", children: [{ id: "na-sales" }] },
+                { id: "latam" }
+            ]);
+            expect(result.targetItems).toMatchObject([{ id: "portfolio-na", children: [{ id: "na-pricing" }] }]);
+            expect(result.movedIds).toEqual(["na-pricing"]);
+        });
+    });
 });
