@@ -229,14 +229,16 @@ const Drawer: FC<IDrawerProps> = ({
                 )}
                 <div className="drawer__body">
                     <Scrollbar>
-                        <div className="drawer__content">
-                            {typeof children === "string" ? (
-                                <Text variant="bodyLargeMedium" className="drawer__paragraph" as="p">
-                                    {children}
-                                </Text>
-                            ) : (
-                                children
-                            )}
+                        <div className="drawer__contentWrapper">
+                            <div className="drawer__content">
+                                {typeof children === "string" ? (
+                                    <Text variant="bodyLargeMedium" className="drawer__paragraph" as="p">
+                                        {children}
+                                    </Text>
+                                ) : (
+                                    children
+                                )}
+                            </div>
                         </div>
                     </Scrollbar>
                 </div>

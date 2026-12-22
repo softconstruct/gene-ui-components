@@ -226,6 +226,7 @@ const StepsWizardTemplate: FC<IStepsProps> = (props) => {
             </Modal>
             <Notification
                 open={isNotificationOpen}
+                withPortal
                 title="All steps completed successfully"
                 onClose={notificationToggleHandler}
             />
