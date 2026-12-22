@@ -3063,6 +3063,27 @@ describe("Table Component - column sorting", () => {
         wrapper.unmount();
     });
 
+    it("keeps the page when the parent re-renders with an equal inline sorting object", async () => {
+        const buildSortingConfig = (): IDataTableProps<SortRow>["sortingConfig"] => ({
+            sorting: { columnId: "name", direction: "asc" }
+        });
+        const wrapper = mountSortTable({ pagination: { pageSize: 2 }, sortingConfig: buildSortingConfig() });
+
+        await act(async () => {
+            wrapper.find(Pagination).prop("onPageChange")?.(2);
+        });
+        wrapper.update();
+        expect(wrapper.find(Pagination).prop("current")).toBe(2);
+
+        await act(async () => {
+            wrapper.setProps({ sortingConfig: buildSortingConfig() });
+        });
+        wrapper.update();
+        expect(wrapper.find(Pagination).prop("current")).toBe(2);
+        expect(getNames(wrapper)).toEqual(["item 10"]);
+        wrapper.unmount();
+    });
+
     it("keeps a controlled page on sort and suggests the first page through onPageChange", async () => {
         const onPageChange = jest.fn();
         const wrapper = mountSortTable({ pagination: { pageSize: 2, current: 2, onPageChange } });
