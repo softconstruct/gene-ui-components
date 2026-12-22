@@ -710,7 +710,8 @@ const DataTable = <TData,>({
                       getSelection: () => buildSelection(selectedRowIds)
                   }
                 : null,
-            isSortingDisabled: isTableLoading || isEditing,
+            isTableLoading,
+            isSortingDisabled: isEditing,
             initialColumnVisibility,
             initialColumnPinning
         }),

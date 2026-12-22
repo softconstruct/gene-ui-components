@@ -62,7 +62,7 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
     const isRTL = dirMode === "rtl";
     const explicitSize = column.columnDef.meta?.explicitSize;
     const label = flexRender(column.columnDef.header, header.getContext()) as string;
-    const { isSortingDisabled } = useDataTableContext<TData>();
+    const { isTableLoading, isSortingDisabled } = useDataTableContext<TData>();
     const canSort = column.getCanSort();
     const sortDirection = column.getIsSorted();
     const SortIcon = sortIcons[sortDirection || "none"];
@@ -111,7 +111,9 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
                             Icon={SortIcon}
                             aria-labelledby={labelId}
                             disabled={isSortingDisabled}
-                            onClick={column.getToggleSortingHandler()}
+                            // The native `disabled` would drop the focus of a button that has just started a server-side sort
+                            aria-disabled={isTableLoading}
+                            onClick={isTableLoading ? undefined : column.getToggleSortingHandler()}
                         />
                     )}
                 </div>

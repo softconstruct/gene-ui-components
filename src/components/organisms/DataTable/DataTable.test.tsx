@@ -3080,14 +3080,20 @@ describe("Table Component - column sorting", () => {
         wrapper.unmount();
     });
 
-    it("disables the sort button while loading", () => {
-        const wrapper = mountSortTable({ loading: true });
+    it("ignores the sort button while loading without the native disabled, so it keeps the focus", () => {
+        const onSortingChange = jest.fn();
+        const wrapper = mountSortTable({ loading: true, sortingConfig: { onSortingChange } });
 
-        expect(getSortButton(wrapper).prop("disabled")).toBe(true);
+        expect(getSortButton(wrapper).prop("aria-disabled")).toBe(true);
+        expect(getSortButton(wrapper).prop("disabled")).toBe(false);
+        clickSort(wrapper);
+        expect(onSortingChange).not.toHaveBeenCalled();
 
         wrapper.setProps({ loading: false });
         wrapper.update();
-        expect(getSortButton(wrapper).prop("disabled")).toBe(false);
+        expect(getSortButton(wrapper).prop("aria-disabled")).toBeUndefined();
+        clickSort(wrapper);
+        expect(onSortingChange).toHaveBeenCalledTimes(1);
         wrapper.unmount();
     });
 
