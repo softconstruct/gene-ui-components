@@ -21,12 +21,13 @@ import Text from "@components/atoms/Text";
 import Tooltip from "@components/molecules/Tooltip";
 import { GeneUIDesignSystemContext } from "@components/providers/GeneUIProvider";
 
-import { headerTextVariantMap, KEYS, PickerButton, PickerPopover, PickerPosition } from "@internal/components/Picker";
+import { headerTextVariantMap, PickerButton, PickerPopover, PickerPosition } from "@internal/components/Picker";
 
 // Hooks
 import useEllipsisDetection from "@hooks/useEllipsisDetection";
 
 // Constants
+import { KEYS } from "../../../../../constants";
 import { TIME_COLUMNS_ORDER, TIME_PARTS } from "../../constants";
 // Helpers
 import { getTimePartValues, isPickerPartDisabled, resolveLocalization } from "../../helpers";

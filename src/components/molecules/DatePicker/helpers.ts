@@ -1,11 +1,11 @@
 import {
     createMaskTrack,
-    KEYS,
     MASK_PLACEHOLDER,
     resolveLocalization as resolvePickerLocalization
 } from "@internal/components/Picker";
 
 // Constants
+import { KEYS } from "../../../constants";
 import {
     CALENDAR_PAGE_MONTHS,
     DAYS_IN_LEAP_FEBRUARY,

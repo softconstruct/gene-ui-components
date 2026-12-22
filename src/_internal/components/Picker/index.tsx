@@ -8,7 +8,6 @@ export {
     DEFAULT_ID_PREFIX,
     headerTextVariantMap,
     INPUT_CHANGE_DEBOUNCE_MS,
-    KEYS,
     MASK_PLACEHOLDER,
     PICKER_RANGE_FIELDS,
     textSizeMap

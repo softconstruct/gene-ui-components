@@ -7,9 +7,10 @@ import { ChevronDoubleLeft, ChevronDoubleRight, ChevronLeft, ChevronRight } from
 import Button from "@components/atoms/Button";
 import Text from "@components/atoms/Text";
 
-import { headerTextVariantMap, KEYS, PICKER_RANGE_FIELDS } from "@internal/components/Picker";
+import { headerTextVariantMap, PICKER_RANGE_FIELDS } from "@internal/components/Picker";
 
 // Constants
+import { KEYS } from "../../../../../constants";
 import {
     CALENDAR_PAGE_MONTHS,
     FIRST_SUPPORTED_DATE,

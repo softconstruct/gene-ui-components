@@ -13,7 +13,8 @@ import {
 import { IPopoverProps, IPopoverRef } from "@components/atoms/Popover";
 
 // Constants
-import { ESCAPE_CLOSE_REASON, KEYS } from "../constants";
+import { KEYS } from "../../../../constants";
+import { ESCAPE_CLOSE_REASON } from "../constants";
 // Helpers
 import { isElementRTL, toChangeEvent } from "../helpers";
 // Types

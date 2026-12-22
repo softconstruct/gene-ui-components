@@ -4,8 +4,10 @@ import classNames from "classnames";
 // Components
 import Scrollbar from "@components/atoms/Scrollbar";
 
-import { KEYS, PickerButton } from "@internal/components/Picker";
+import { PickerButton } from "@internal/components/Picker";
 
+// Constants
+import { KEYS } from "../../../../../constants";
 // Hooks
 import useElementRefs from "../../hooks/useElementRefs";
 // Types
