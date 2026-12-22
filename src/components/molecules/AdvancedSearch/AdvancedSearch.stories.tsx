@@ -3,6 +3,9 @@ import { Meta, StoryObj } from "@storybook/react";
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { fn } from "@storybook/test";
 
+// Components
+import Text from "@components/atoms/Text";
+
 // Helpers
 import { args, propCategory } from "../../../../stories/assets/storybook.globals";
 import {
@@ -10,7 +13,6 @@ import {
     advancedSearchOwnerOptions,
     advancedSearchTypeOptions
 } from "../../../../stories/data/__advancedSearch";
-// Components
 import AdvancedSearch, { AdvancedSearchFilterValues, IAdvancedSearchFilter, IAdvancedSearchProps } from "./index";
 
 const PAGE_SIZE = 9;
@@ -92,7 +94,7 @@ const meta: Meta<IAdvancedSearchProps> = {
     },
     decorators: [
         (Story) => (
-            <div style={{ width: "32rem", minHeight: "64rem" }}>
+            <div style={{ minHeight: "66rem" }}>
                 <Story />
             </div>
         )
@@ -103,8 +105,18 @@ export default meta;
 
 type Story = StoryObj<IAdvancedSearchProps>;
 
+type AdvancedSearchCase = {
+    key: string;
+    label: string;
+    RenderComponent?: (props: IAdvancedSearchProps) => React.JSX.Element;
+} & IAdvancedSearchProps;
+
+const caseStyle = { display: "flex", flexDirection: "column", gap: "0.8rem", width: "32rem" } as const;
+const casesStyle = { display: "flex", flexWrap: "wrap", gap: "2rem" } as const;
+
 const SearchStory = ({ onSearch, onFilterChange, onShowMore, ...renderProps }: IAdvancedSearchProps) => {
-    const [query, setQuery] = useState("");
+    const { defaultValue = "" } = renderProps;
+    const [query, setQuery] = useState(defaultValue);
     const [filterValues, setFilterValues] = useState<AdvancedSearchFilterValues>({});
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
     const [visibleOwnersCount, setVisibleOwnersCount] = useState(OWNERS_PAGE_SIZE);
@@ -161,53 +173,39 @@ const SearchStory = ({ onSearch, onFilterChange, onShowMore, ...renderProps }: I
     );
 };
 
-export const Default: Story = {
-    render: (renderProps) => <SearchStory {...renderProps} />
-};
-
-export const RecentlyViewed: Story = {
-    args: {
-        open: true,
-        hasMore: false
-    }
-};
-
-export const Results: Story = {
-    args: {
-        open: true,
-        defaultValue: "bonus",
-        defaultFilterValues: { type: ["segment"] }
-    }
-};
-
-export const Medium: Story = {
-    args: {
-        open: true,
+const advancedSearchCases: AdvancedSearchCase[] = [
+    { key: "results", label: "With search text", defaultValue: "bonus", RenderComponent: SearchStory },
+    {
+        key: "medium",
+        label: "Medium size",
         size: "medium",
         defaultValue: "bonus",
-        defaultFilterValues: { type: ["segment"] }
-    }
+        RenderComponent: SearchStory
+    },
+    { key: "loading", label: "Loading", defaultValue: "bonus", loading: true },
+    { key: "empty", label: "Empty", defaultValue: "bonus", items: [], totalCount: 0 },
+    { key: "disabled", label: "Disabled", disabled: true }
+];
+
+export const Default: Story = {
+    render: (renderProps) => (
+        <div style={caseStyle}>
+            <SearchStory {...renderProps} />
+        </div>
+    )
 };
 
-export const Loading: Story = {
-    args: {
-        open: true,
-        defaultValue: "bonus",
-        loading: true
-    }
-};
-
-export const Empty: Story = {
-    args: {
-        open: true,
-        defaultValue: "bonus",
-        items: [],
-        totalCount: 0
-    }
-};
-
-export const Disabled: Story = {
-    args: {
-        disabled: true
-    }
+export const States: Story = {
+    render: (renderProps) => (
+        <div style={casesStyle}>
+            {advancedSearchCases.map(({ key, label, RenderComponent = AdvancedSearch, ...item }) => (
+                <div key={key} style={caseStyle}>
+                    <Text as="span" variant="labelMediumSemibold">
+                        {label}
+                    </Text>
+                    <RenderComponent {...renderProps} {...item} />
+                </div>
+            ))}
+        </div>
+    )
 };

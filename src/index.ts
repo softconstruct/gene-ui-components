@@ -141,6 +141,7 @@ export {
     IAdvancedSearchFilterOption,
     IAdvancedSearchItem,
     IAdvancedSearchItemAction,
+    IAdvancedSearchItemContent,
     IAdvancedSearchProps
 } from "./components/molecules/AdvancedSearch";
 

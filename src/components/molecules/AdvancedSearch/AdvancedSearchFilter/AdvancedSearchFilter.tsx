@@ -7,13 +7,15 @@ import Button from "@components/atoms/Button";
 import Info from "@components/atoms/Info";
 import Loader from "@components/atoms/Loader";
 import Scrollbar from "@components/atoms/Scrollbar";
-import DropdownItem from "@components/molecules/Dropdown/DropdownItem/DropdownItem";
+import Checkbox from "@components/molecules/Checkbox";
 
 // Types
 import { IAdvancedSearchFilter, IAdvancedSearchFilterOption } from "../types";
 
 // Styles
 import "./AdvancedSearchFilter.scss";
+
+const OPTION_ICON_SIZE = 20;
 
 interface IAdvancedSearchFilterProps {
     /**
@@ -62,7 +64,7 @@ const AdvancedSearchFilter: FC<IAdvancedSearchFilterProps> = ({
     const { title, infoText, options, loading, hasMore, onShowMore } = filter;
     const titleId = useMemo(() => `advanced-search-filter-${nanoid()}`, []);
 
-    const optionClickHandler = ({ value }: IAdvancedSearchFilterOption) => {
+    const optionChangeHandler = ({ value }: IAdvancedSearchFilterOption) => {
         onChange(values.includes(value) ? values.filter((current) => current !== value) : [...values, value]);
     };
 
@@ -87,20 +89,42 @@ const AdvancedSearchFilter: FC<IAdvancedSearchFilterProps> = ({
                     </div>
                 ) : (
                     <Scrollbar>
-                        <div className="advancedSearchFilter__list" role="listbox" aria-multiselectable>
-                            {options.map((option) => (
-                                <DropdownItem
-                                    key={option.id}
-                                    variant="multi"
-                                    size="large"
-                                    label={option.label}
-                                    selected={values.includes(option.value)}
-                                    disabled={option.disabled}
-                                    Icon={option.Icon}
-                                    infoText={option.infoText}
-                                    onClick={() => optionClickHandler(option)}
-                                />
-                            ))}
+                        <div className="advancedSearchFilter__list">
+                            {options.map((option) => {
+                                const { id, label, value, Icon, infoText: optionInfoText, disabled } = option;
+
+                                return (
+                                    <div
+                                        key={id}
+                                        className={classNames("advancedSearchFilter__option", {
+                                            advancedSearchFilter__option_disabled: disabled
+                                        })}
+                                    >
+                                        <label className="advancedSearchFilter__optionControl">
+                                            <Checkbox
+                                                className="advancedSearchFilter__optionCheckbox"
+                                                checked={values.includes(value)}
+                                                disabled={disabled}
+                                                onChange={() => optionChangeHandler(option)}
+                                            />
+                                            <span className="advancedSearchFilter__optionContent">
+                                                {Icon && (
+                                                    <Icon
+                                                        className="advancedSearchFilter__optionIcon"
+                                                        size={OPTION_ICON_SIZE}
+                                                    />
+                                                )}
+                                                <span className="advancedSearchFilter__optionLabel ellipsis-text">
+                                                    {label}
+                                                </span>
+                                            </span>
+                                        </label>
+                                        {optionInfoText && (
+                                            <Info infoText={optionInfoText} size="smallNudge" disabled={disabled} />
+                                        )}
+                                    </div>
+                                );
+                            })}
                         </div>
                     </Scrollbar>
                 )}

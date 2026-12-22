@@ -4,5 +4,6 @@ export {
     IAdvancedSearchFilter,
     IAdvancedSearchFilterOption,
     IAdvancedSearchItem,
-    IAdvancedSearchItemAction
+    IAdvancedSearchItemAction,
+    IAdvancedSearchItemContent
 } from "./types";

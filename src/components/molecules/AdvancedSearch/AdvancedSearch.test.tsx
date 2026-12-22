@@ -6,6 +6,7 @@ import { Globe, RecycleBin } from "@geneui/icons";
 
 // Components
 import Badge from "@components/atoms/Badge";
+import Info from "@components/atoms/Info";
 import Loader from "@components/atoms/Loader";
 import Empty from "@components/molecules/Empty";
 import GeneUIProvider from "@components/providers/GeneUIProvider";
@@ -57,7 +58,7 @@ const setOpenProps = (wrapper: ReactWrapper<IAdvancedSearchProps>, props: IAdvan
 
 const getTrigger = (wrapper: ReactWrapper) => wrapper.find("div.textField__wrapper").first();
 const getSearchInput = (wrapper: ReactWrapper) => wrapper.find(".advancedSearch__field input");
-const getOptions = (wrapper: ReactWrapper) => wrapper.find(".advancedSearchFilter .dropdownItem__action");
+const getOptions = (wrapper: ReactWrapper) => wrapper.find(".advancedSearchFilter__option input");
 
 describe("AdvancedSearch ", () => {
     let setup: ReactWrapper<IAdvancedSearchProps>;
@@ -90,12 +91,15 @@ describe("AdvancedSearch ", () => {
         expect(wrapper.find("input").prop("placeholder")).toBe(placeholder);
     });
 
-    it("renders the closed and the opened search fields in the same size", () => {
-        setOpenProps(setup);
+    it.each<[IAdvancedSearchProps["size"], string]>([
+        ["xLarge", "large"],
+        ["medium", "medium"]
+    ])("renders the closed and the opened search fields of %p size as %p", (size, fieldSize) => {
+        setOpenProps(setup, { size });
 
-        expect(getTrigger(setup).hasClass("textField__wrapper_size_large")).toBeTruthy();
+        expect(getTrigger(setup).hasClass(`textField__wrapper_size_${fieldSize}`)).toBeTruthy();
         expect(
-            setup.find(".advancedSearch__field div.textField__wrapper").hasClass("textField__wrapper_size_large")
+            setup.find(".advancedSearch__field div.textField__wrapper").hasClass(`textField__wrapper_size_${fieldSize}`)
         ).toBeTruthy();
     });
 
@@ -336,6 +340,22 @@ describe("AdvancedSearch ", () => {
         expect(setup.find(".advancedSearchItem")).toHaveLength(items.length);
     });
 
+    it("drops the pending search when value prop is replaced from outside", () => {
+        jest.useFakeTimers();
+        const onSearch = jest.fn();
+        setOpenProps(setup, { value: "", onSearch });
+
+        getSearchInput(setup).simulate("change", { target: { value: "bonus" } });
+        setup.setProps({ value: "bonus" });
+        setup.setProps({ value: "" });
+
+        act(() => {
+            jest.advanceTimersByTime(DEFAULT_DEBOUNCE_TIME);
+        });
+
+        expect(onSearch).not.toHaveBeenCalled();
+    });
+
     it("focuses the search field without scrolling the page when the panel opens", () => {
         const focus = jest.spyOn(HTMLElement.prototype, "focus");
 
@@ -468,15 +488,15 @@ describe("AdvancedSearch ", () => {
             const onFilterChange = jest.fn();
             mountWithFilters({ onFilterChange });
 
-            getOptions(setup).at(0).simulate("click");
+            getOptions(setup).at(0).simulate("change");
 
             expect(onFilterChange).toHaveBeenLastCalledWith({ type: ["segment"] });
 
-            getOptions(setup).at(2).simulate("click");
+            getOptions(setup).at(2).simulate("change");
 
             expect(onFilterChange).toHaveBeenLastCalledWith({ type: ["segment"], owner: ["liam"] });
 
-            getOptions(setup).at(0).simulate("click");
+            getOptions(setup).at(0).simulate("change");
 
             expect(onFilterChange).toHaveBeenLastCalledWith({ type: [], owner: ["liam"] });
         });
@@ -484,8 +504,8 @@ describe("AdvancedSearch ", () => {
         it("renders filterValues prop correctly", () => {
             mountWithFilters({ filterValues: { type: ["template"] } });
 
-            expect(getOptions(setup).at(0).prop("aria-selected")).toBeFalsy();
-            expect(getOptions(setup).at(1).prop("aria-selected")).toBeTruthy();
+            expect(getOptions(setup).at(0).prop("checked")).toBeFalsy();
+            expect(getOptions(setup).at(1).prop("checked")).toBeTruthy();
         });
 
         it("opens the filters view with the filter button in medium size", () => {
@@ -542,7 +562,7 @@ describe("AdvancedSearch ", () => {
             mountWithFilters({ size: "medium", applyText: "Apply", onFilterChange });
 
             setup.find(".advancedSearch__section button").simulate("click");
-            getOptions(setup).at(1).simulate("click");
+            getOptions(setup).at(1).simulate("change");
 
             expect(onFilterChange).not.toHaveBeenCalled();
 
@@ -561,14 +581,14 @@ describe("AdvancedSearch ", () => {
             mountWithFilters({ size: "medium", onFilterChange });
 
             setup.find(".advancedSearch__section button").simulate("click");
-            getOptions(setup).at(1).simulate("click");
+            getOptions(setup).at(1).simulate("change");
             setup.find(".advancedSearch__header button").at(0).simulate("click");
 
             expect(onFilterChange).not.toHaveBeenCalled();
 
             setup.find(".advancedSearch__section button").simulate("click");
 
-            expect(getOptions(setup).at(1).prop("aria-selected")).toBeFalsy();
+            expect(getOptions(setup).at(1).prop("checked")).toBeFalsy();
         });
 
         it("marks the filter button when filters are applied", () => {
@@ -579,6 +599,57 @@ describe("AdvancedSearch ", () => {
             mountWithFilters({ size: "medium", defaultFilterValues: { type: ["segment"] } });
 
             expect(setup.find(".advancedSearch__section").find(Badge).exists()).toBeTruthy();
+        });
+
+        it("does not mark the filter button for values that match no filter option", () => {
+            mountWithFilters({ size: "medium", defaultFilterValues: { unknown: ["segment"], type: ["unknown"] } });
+
+            expect(setup.find(".advancedSearch__section").find(Badge).exists()).toBeFalsy();
+        });
+
+        it("leaves the filters view and discards the unapplied selection when the layout changes", () => {
+            const onFilterChange = jest.fn();
+            mountWithFilters({ size: "medium", onFilterChange });
+
+            setup.find(".advancedSearch__section button").simulate("click");
+            getOptions(setup).at(1).simulate("change");
+            setup.setProps({ size: "xLarge" });
+            setup.update();
+
+            expect(setup.find(".advancedSearch__filters_side").exists()).toBeTruthy();
+            expect(getOptions(setup).at(1).prop("checked")).toBeFalsy();
+
+            setup.setProps({ size: "medium" });
+            setup.update();
+
+            expect(setup.find(".advancedSearch__filtersTitle").exists()).toBeFalsy();
+            expect(setup.find(".advancedSearch__field").exists()).toBeTruthy();
+
+            setup.find(".advancedSearch__section button").simulate("click");
+
+            expect(getOptions(setup).at(1).prop("checked")).toBeFalsy();
+            expect(onFilterChange).not.toHaveBeenCalled();
+        });
+
+        it("renders filter option content correctly", () => {
+            mountWithFilters({
+                filters: [
+                    {
+                        id: "type",
+                        options: [
+                            { id: 1, label: "Segment", value: "segment", Icon: Globe, infoText: "Info text" },
+                            { id: 2, label: "Template", value: "template", disabled: true }
+                        ]
+                    }
+                ]
+            });
+            const options = setup.find("div.advancedSearchFilter__option");
+
+            expect(options.at(0).find(".advancedSearchFilter__optionLabel").text()).toBe("Segment");
+            expect(options.at(0).find(".advancedSearchFilter__optionIcon").exists()).toBeTruthy();
+            expect(options.at(0).find(Info).prop("infoText")).toBe("Info text");
+            expect(options.at(1).hasClass("advancedSearchFilter__option_disabled")).toBeTruthy();
+            expect(getOptions(setup).at(1).prop("disabled")).toBeTruthy();
         });
 
         it("renders filter loading, hasMore and onShowMore correctly", () => {
@@ -599,7 +670,9 @@ describe("AdvancedSearch ", () => {
 
             expect(onShowMore).toHaveBeenCalledTimes(1);
             expect(setup.find(".advancedSearchFilter").at(1).find(Loader).exists()).toBeTruthy();
-            expect(setup.find(".advancedSearchFilter").at(1).find(".dropdownItem").exists()).toBeFalsy();
+            expect(
+                setup.find(".advancedSearchFilter").at(1).find(".advancedSearchFilter__option").exists()
+            ).toBeFalsy();
         });
     });
 });

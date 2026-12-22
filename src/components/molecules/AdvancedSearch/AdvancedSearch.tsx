@@ -1,4 +1,15 @@
-import React, { ChangeEvent, FC, KeyboardEvent, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, {
+    ChangeEvent,
+    FC,
+    KeyboardEvent,
+    Ref,
+    useContext,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState
+} from "react";
+import { useMergeRefs } from "@floating-ui/react";
 import classNames from "classnames";
 
 import { ChevronLeft, ChevronRight, Funnel, Magnifier } from "@geneui/icons";
@@ -7,7 +18,7 @@ import { ChevronLeft, ChevronRight, Funnel, Magnifier } from "@geneui/icons";
 import Badge from "@components/atoms/Badge";
 import Button from "@components/atoms/Button";
 import Loader from "@components/atoms/Loader";
-import { IPopoverProps, IPopoverRef, Popover, PopoverBody } from "@components/atoms/Popover";
+import { IPopoverProps, Popover, PopoverBody } from "@components/atoms/Popover";
 import Scrollbar from "@components/atoms/Scrollbar";
 import Empty from "@components/molecules/Empty";
 import TextField from "@components/molecules/TextField";
@@ -215,16 +226,13 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
     onShowMore
 }) => {
     const { breakpoint } = useContext(GeneUIDesignSystemContext);
-    const rootRef = useRef<HTMLDivElement | null>(null);
-    const popoverRef = useRef<IPopoverRef>({
-        floatingElement: { current: null },
-        referenceElement: { current: null }
-    });
+    const triggerRef = useRef<HTMLDivElement | null>(null);
     const searchFieldRef = useRef<ITextFieldRef | null>(null);
     const backButtonRef = useRef<HTMLButtonElement | null>(null);
     const onSearchRef = useRef(onSearch);
     onSearchRef.current = onSearch;
     const [popoverProps, setPopoverProps] = useState<Record<string, unknown>>({});
+    const triggerMergedRef = useMergeRefs([popoverProps.ref as Ref<HTMLDivElement> | undefined, triggerRef]);
     const [panelElement, setPanelElement] = useState<HTMLDivElement | null>(null);
     const [triggerHeight, setTriggerHeight] = useState(0);
 
@@ -243,12 +251,18 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
 
     const isMobile = !!breakpoint?.isMobileBreakpoint;
     const isRtl = document.dir === "rtl";
+    const isCompact = isMobile || size === "medium";
+    const fieldSize = isCompact ? "medium" : "large";
     const isResultsView = !!searchValue && !!searchedValue;
     const hasFilters = isResultsView && !!filters.length;
-    const hasSideFilters = hasFilters && size === "xLarge" && !isMobile;
-    const hasFilterButton = hasFilters && !hasSideFilters;
+    const hasSideFilters = hasFilters && !isCompact;
+    const hasFilterButton = hasFilters && isCompact;
     const showFiltersView = hasFilterButton && isFiltersViewOpen;
-    const hasAppliedFilters = Object.values(appliedFilterValues).some((values) => values.length);
+    const hasAppliedFilters = filters.some(({ id, options }) =>
+        (appliedFilterValues[id] || []).some((selectedValue) =>
+            options.some((option) => option.value === selectedValue)
+        )
+    );
     const visibleItems = isResultsView ? items : recentItems;
     const hasItems = !loading && !!visibleItems.length;
     const sectionTitle = isResultsView ? resultTitle : recentTitle;
@@ -263,13 +277,14 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
     useLayoutEffect(() => {
         if (value === undefined || value === typedValueRef.current) return;
 
+        clearDebounce();
         typedValueRef.current = value;
         setSearchedValue(value);
     }, [value]);
 
     useLayoutEffect(() => {
         if (isOpen) {
-            setTriggerHeight(rootRef.current?.offsetHeight ?? 0);
+            setTriggerHeight(triggerRef.current?.offsetHeight ?? 0);
             return;
         }
 
@@ -278,7 +293,11 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
 
         if (open === undefined) setInternalOpen(false);
         onOpenChange?.(false);
-    }, [isOpen]);
+    }, [isOpen, fieldSize]);
+
+    useLayoutEffect(() => {
+        if (!hasFilterButton) setIsFiltersViewOpen(false);
+    }, [hasFilterButton]);
 
     const openChangeHandler = (nextOpen: boolean) => {
         if (disabled || nextOpen === isOpen) return;
@@ -287,10 +306,7 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
         onOpenChange?.(nextOpen);
     };
 
-    const focusTrigger = () => {
-        const trigger = popoverRef.current.referenceElement.current;
-        if (trigger instanceof HTMLElement) trigger.focus();
-    };
+    const focusTrigger = () => triggerRef.current?.focus();
 
     const focusPanelControl = () => {
         const control = showFiltersView ? backButtonRef.current : searchFieldRef.current?.getInputRef();
@@ -372,13 +388,7 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
         ));
 
     const filterButton = (
-        <Button
-            Icon={Funnel}
-            iconPosition="before"
-            appearance="secondary"
-            size="small"
-            onClick={filtersViewOpenHandler}
-        >
+        <Button Icon={Funnel} iconPosition="before" appearance="secondary" onClick={filtersViewOpenHandler}>
             {filterText}
         </Button>
     );
@@ -413,6 +423,7 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
 
     const triggerPopoverProps = {
         ...popoverProps,
+        ref: triggerMergedRef,
         role: "button",
         "aria-label": ariaLabel,
         tabIndex: disabled ? -1 : 0,
@@ -421,10 +432,10 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
     };
 
     return (
-        <div className={classNames("advancedSearch", className)} ref={rootRef}>
+        <div className={classNames("advancedSearch", className)}>
             <TextField
                 inputBehavior="trigger"
-                size="large"
+                size={fieldSize}
                 value={searchValue}
                 placeholder={placeholder}
                 disabled={disabled}
@@ -438,7 +449,6 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
                 position={position || (isRtl ? "bottom-right" : "bottom-left")}
                 margin={-triggerHeight}
                 withArrow={false}
-                ref={popoverRef}
                 setProps={setPopoverProps}
                 onClose={popoverCloseHandler}
             >
@@ -476,7 +486,7 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
                                     <TextField
                                         ref={searchFieldRef}
                                         className="advancedSearch__field"
-                                        size="large"
+                                        size={fieldSize}
                                         value={searchValue}
                                         placeholder={placeholder}
                                         IconBefore={Magnifier}

@@ -1,6 +1,8 @@
 import React, { FC, useRef } from "react";
 import classNames from "classnames";
 
+import { CircleSmallFilled } from "@geneui/icons";
+
 // Components
 import Button from "@components/atoms/Button";
 import Tooltip from "@components/molecules/Tooltip";
@@ -15,6 +17,7 @@ import { IAdvancedSearchItem } from "../types";
 import "./AdvancedSearchItem.scss";
 
 const ICON_SIZE = 20;
+const SEPARATOR_SIZE = 16;
 
 interface IAdvancedSearchItemProps {
     /**
@@ -72,7 +75,9 @@ const AdvancedSearchItem: FC<IAdvancedSearchItemProps> = ({ className, item, onC
                                 </span>
                             </Tooltip>
                         )}
-                        {helperText && dateText && <span className="advancedSearchItem__separator" />}
+                        {helperText && dateText && (
+                            <CircleSmallFilled className="advancedSearchItem__separator" size={SEPARATOR_SIZE} />
+                        )}
                         {dateText && <span className="advancedSearchItem__dateText ellipsis-text">{dateText}</span>}
                     </span>
                 )}

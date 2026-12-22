@@ -44,10 +44,6 @@
         #{ $this }__details {
             color: var(--guit-sem-color-foreground-disabled);
         }
-
-        #{ $this }__separator {
-            background-color: var(--guit-sem-color-foreground-disabled);
-        }
     }
 
     &__content {
@@ -105,7 +101,7 @@
     }
 
     &__details {
-        gap: var(--guit-ref-spacing-2xsmall);
+        gap: var(--guit-ref-spacing-4xsmall);
         color: var(--guit-sem-color-foreground-neutral-1);
         font-family: var(--guit-sem-font-caption-large-regular-font-family), sans-serif;
         font-size: var(--guit-sem-font-caption-large-regular-font-size);
@@ -124,10 +120,6 @@
 
     &__separator {
         flex: 0 0 auto;
-        width: var(--guit-ref-spacing-3xsmall);
-        height: var(--guit-ref-spacing-3xsmall);
-        border-radius: var(--guit-ref-radius-full);
-        background-color: var(--guit-sem-color-foreground-neutral-1);
     }
 
     &__actions {
