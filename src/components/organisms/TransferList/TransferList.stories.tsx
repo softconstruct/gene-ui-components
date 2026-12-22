@@ -147,6 +147,20 @@ export const WithDragAndDrop: Story = {
     }
 };
 
+export const Loading: Story = {
+    args: {
+        panels: [
+            twoPanelsConfig[0],
+            {
+                id: "selected",
+                loading: true,
+                texts: { ...panelTexts.selected, loadingTitle: "Loading Info" }
+            }
+        ],
+        draggable: true
+    }
+};
+
 export const Controlled: Story = {
     render: (props) => <ControlledTransferList {...props} />,
     args: {

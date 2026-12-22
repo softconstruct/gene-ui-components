@@ -70,7 +70,7 @@ stories/                  mdx pages + storybook.globals (args, propCategory)
 tests/                    jest setup and mocks
 ```
 
-Path aliases: `@components/*`, `@internal/*`, `@hooks/*`, `@assets/*`, `@types`. Use them instead of deep relative
+Path aliases: `@components/*`, `@internal/*`, `@hooks/*`, `@constants`, `@assets/*`, `@types`. Use them instead of deep relative
 imports (except SCSS `@use` of `assets/styles/mixins`, which is relative).
 
 ## Component anatomy
@@ -135,7 +135,7 @@ Otherwise the theme (`color-scheme`) and tokens set on `.gene-ui-provider` don't
 ### Imports
 
 Order is enforced by `simple-import-sort`: react → third-party → `@geneui/*` → `@components` → `@internal` → `@hooks` →
-`@types` → `@assets` → relative → `.scss` → images. Section comments (`// Components`, `// Types`, `// Styles`) follow
+`@constants` → `@types` → `@assets` → relative → `.scss` → images. Section comments (`// Components`, `// Types`, `// Styles`) follow
 existing files.
 
 ## Styling — design system rules

@@ -23,6 +23,7 @@ module.exports = {
         "^@components/(.*)$": "<rootDir>/src/components/$1",
         "^@internal/(.*)$": "<rootDir>/src/_internal/$1",
         "^@hooks/(.*)$": "<rootDir>/src/hooks/$1",
+        "^@constants$": "<rootDir>/src/constants",
         "^@assets/(.*)$": "<rootDir>/src/assets/$1",
         "^@types/(.*)$": "<rootDir>/src/types/$1"
     },

@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useEffect, useMemo, useState } from "react";
+import React, { FunctionComponent, useEffect, useMemo, useRef, useState } from "react";
 import { Meta, StoryObj } from "@storybook/react";
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { fn } from "@storybook/test";
@@ -19,7 +19,8 @@ import DataTable, {
     DataTableRowStatus,
     IDataTableEditConfig,
     IDataTableProps,
-    IDataTableRowAction
+    IDataTableRowAction,
+    IDataTableSort
 } from "./index";
 
 type MockRowType = (typeof mockData)[0];
@@ -71,6 +72,7 @@ const meta: Meta<IDataTableProps<MockRowType>> = {
         editConfig: args({ control: "object", ...propCategory.functionality }),
         editValues: args({ control: "false", ...propCategory.content }),
         bulkActionsConfig: args({ control: "object", ...propCategory.functionality }),
+        sortingConfig: args({ control: "object", ...propCategory.functionality }),
         getRowId: args({ control: "false", ...propCategory.functionality })
     },
     args: {
@@ -82,11 +84,22 @@ export default meta;
 
 type Story = StoryObj<IDataTableProps<MockRowType>>;
 
+const sortableColumnKeys = ["Id", "Status", "Created"];
+
+const sortableColumns = mockColumns.map((column) => ({
+    ...column,
+    sortable: sortableColumnKeys.includes(String(column.accessorKey))
+}));
+
 export const Default: Story = {
     render: (props) => <DataTable {...props} />,
     args: {
-        columns: mockColumns,
+        columns: sortableColumns,
         data: mockData,
+        sortingConfig: {
+            defaultSorting: { columnId: "Created", direction: "desc" },
+            onSortingChange: fn().mockName("sortingConfig.onSortingChange")
+        },
         renderExpandedRow: (row) => renderMockExpandedRow(row),
         pagination: {
             pageSize: 10,
@@ -128,17 +141,39 @@ export const RowStatusFromCallback: Story = {
     }
 };
 
-const AsyncPaginationTableWrapper = (props: IDataTableProps<MockRowType>) => {
+/** Imitates a server that returns the rows in the requested order. */
+const fetchSortedRows = (sorting: IDataTableSort | null): MockRowType[] => {
+    if (!sorting) return mockData;
+
+    const key = sorting.columnId as keyof MockRowType;
+    const order = sorting.direction === "asc" ? 1 : -1;
+
+    return [...mockData].sort((a, b) => {
+        if (a[key] > b[key]) return order;
+        if (a[key] < b[key]) return -order;
+        return 0;
+    });
+};
+
+const AsyncPaginationAndSortingTableWrapper = (props: IDataTableProps<MockRowType>) => {
     const [data, setData] = useState<MockRowType[]>([]);
     const [isLoading, setIsLoading] = useState<boolean>(true);
+    const [sorting, setSorting] = useState<IDataTableSort | null>(null);
+    const requestTimerRef = useRef<ReturnType<typeof setTimeout>>();
+
+    const fetchRows = (nextSorting: IDataTableSort | null, delay: number) => {
+        clearTimeout(requestTimerRef.current);
+        setIsLoading(true);
+        requestTimerRef.current = setTimeout(() => {
+            setData(fetchSortedRows(nextSorting));
+            setIsLoading(false);
+        }, delay);
+    };
 
     useEffect(() => {
-        const timer = setTimeout(() => {
-            setData(mockData);
-            setIsLoading(false);
-        }, 1500);
+        fetchRows(null, 1500);
 
-        return () => clearTimeout(timer);
+        return () => clearTimeout(requestTimerRef.current);
     }, []);
 
     const handlePageChange = () => {
@@ -156,10 +191,19 @@ const AsyncPaginationTableWrapper = (props: IDataTableProps<MockRowType>) => {
         }, 1000);
     };
 
+    const { sortingConfig } = props;
+
+    const handleSortingChange = (nextSorting: IDataTableSort | null) => {
+        setSorting(nextSorting);
+        fetchRows(nextSorting, 1000);
+        sortingConfig?.onSortingChange?.(nextSorting);
+    };
+
     const paginationProps = typeof props?.pagination === "object" ? props?.pagination : {};
 
     return (
         <DataTable
+            {...props}
             data={data}
             loading={isLoading}
             pagination={{
@@ -167,16 +211,17 @@ const AsyncPaginationTableWrapper = (props: IDataTableProps<MockRowType>) => {
                 onPageChange: handlePageChange,
                 onPageSizeChange: handlePageSizeChange
             }}
-            {...props}
+            sortingConfig={{ sorting, manual: true, onSortingChange: handleSortingChange }}
         />
     );
 };
 
-export const AsyncDataFetchingWithPagination: Story = {
-    render: (props) => <AsyncPaginationTableWrapper {...props} />,
+export const AsyncPaginationAndSorting: Story = {
+    render: (props) => <AsyncPaginationAndSortingTableWrapper {...props} />,
     args: {
-        columns: mockColumns,
+        columns: sortableColumns,
         loadingText: "Loading data...",
+        sortingConfig: { manual: true, onSortingChange: fn().mockName("sortingConfig.onSortingChange") },
         pagination: {
             pageSize: 10,
             rowsPerPageOptions: [5, 10, 20],
@@ -216,7 +261,7 @@ const statusOptions: IDropdownOption[] = [
 ];
 
 const editableColumns: IDataTableProps<MockRowType>["columns"] = [
-    { accessorKey: "Id", header: "Id", copyable: true },
+    { accessorKey: "Id", header: "Id", copyable: true, sortable: true },
     { accessorKey: "FirstName", header: "First name", type: "text", editable: true },
     { accessorKey: "LastName", header: "Last name", editable: true },
     {
@@ -225,7 +270,7 @@ const editableColumns: IDataTableProps<MockRowType>["columns"] = [
         copyable: true,
         getCopyValue: ({ value, row }) => `${row.FirstName} ${row.LastName} <${String(value ?? "")}>`
     },
-    { accessorKey: "DayOffs", header: "Day offs", type: "number", editable: true },
+    { accessorKey: "DayOffs", header: "Day offs", type: "number", editable: true, sortable: true },
     {
         accessorKey: "Status",
         header: "Status",

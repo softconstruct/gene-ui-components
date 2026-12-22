@@ -1,4 +1,4 @@
-import { DIGITS_ONLY } from "../constants";
+import { DIGITS_ONLY } from "@constants";
 
 /**
  * Validates if a string contains only digits (0-9)

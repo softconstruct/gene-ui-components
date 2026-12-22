@@ -23,19 +23,19 @@ import type {
 } from "@components/molecules/ActionableList";
 import ActionableList from "@components/molecules/ActionableList";
 
-// Styles
-import "./TransferList.scss";
-
 import {
     applySelectionToTree,
     assertPanelCount,
-    collectNodeIds,
+    collectTerminalIds,
     collectTreeIds,
     mergeSelectionWithScope,
     moveBetweenPanels,
     moveItemByDrag
 } from "./TransferList.helpers";
 import type { ITransferListChangePayload, ITransferListProps } from "./TransferList.types";
+
+// Styles
+import "./TransferList.scss";
 
 const applyDropGap = (
     targetListId: string,
@@ -123,7 +123,7 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
     const isRTLMode = typeof document !== "undefined" && document.dir === "rtl";
     const ForwardIcon = isRTLMode ? ChevronLeft : ChevronRight;
     const BackwardIcon = isRTLMode ? ChevronRight : ChevronLeft;
-    const isControlled = panels.every((panel) => panel.items !== undefined);
+    const isControlled = panels.some((panel) => panel.items !== undefined);
 
     const [uncontrolledPanelItems, setUncontrolledPanelItems] = useState<IActionableListItem[][]>(() =>
         panels.map((panel) => panel.defaultItems ?? [])
@@ -171,12 +171,12 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
     );
 
     const updateSelection = (item: IActionableListItem, checked: boolean, panelIndex: number) => {
-        const branchIds = collectNodeIds(item);
+        const terminalIds = collectTerminalIds(item);
         setSelectedIdsByPanel((prev) =>
             prev.map((set, index) => {
                 if (index !== panelIndex) return set;
                 const next = new Set(set);
-                branchIds.forEach((id) => {
+                terminalIds.forEach((id) => {
                     if (checked) next.add(id);
                     else next.delete(id);
                 });
@@ -196,9 +196,9 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
     useEffect(() => {
         setSelectedIdsByPanel((prev) => {
             const next = resolvedPanelItems.map((items, index) => {
-                const panelIds = new Set(collectTreeIds(items));
+                const terminalIds = new Set(items.flatMap((item) => collectTerminalIds(item)));
                 const current = prev[index] ?? new Set();
-                return new Set(Array.from(current).filter((id) => panelIds.has(id)));
+                return new Set(Array.from(current).filter((id) => terminalIds.has(id)));
             });
 
             const isUnchanged = next.every((set, index) => {
@@ -328,6 +328,7 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
                         };
                     },
                     canDrop: ({ source }) => {
+                        if (panel.loading) return false;
                         const sourceListId = source.data.dragListId;
                         return typeof sourceListId === "string" && sourceListId !== panel.id;
                     }
@@ -339,6 +340,10 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
     }, [draggable, panels, resolvedPanelItems, panelTreeIdSignature]);
 
     const panelCount = panels.length;
+
+    const isMoveDisabled = (leftPanelIndex: number, fromPanelIndex: number) =>
+        Boolean(panels[leftPanelIndex].loading || panels[leftPanelIndex + 1].loading) ||
+        !selectedIdsByPanel[fromPanelIndex]?.size;
 
     return (
         <div className={classNames("transferList", `transferList_panels${panelCount}`, className)}>
@@ -360,6 +365,7 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
                             dropGapOutletRef={draggable ? getDropGapOutletRef(panel.id) : undefined}
                             items={panelViewItems[panelIndex]}
                             texts={panel.texts}
+                            loading={panel.loading}
                             onItemCheck={(item, checked) => updateSelection(item, checked, panelIndex)}
                             onSelectAllChange={(checked, _items, scopeLeafIds) =>
                                 handleSelectAll(checked, panelIndex, scopeLeafIds)
@@ -375,7 +381,7 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
                                 appearance="secondary"
                                 layout="text"
                                 Icon={ForwardIcon}
-                                disabled={(selectedIdsByPanel[panelIndex]?.size ?? 0) === 0}
+                                disabled={isMoveDisabled(panelIndex, panelIndex)}
                                 onClick={() => handleMove(panelIndex, panelIndex + 1)}
                                 aria-label="Move selected to next panel"
                             />
@@ -384,7 +390,7 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
                                 appearance="secondary"
                                 layout="text"
                                 Icon={BackwardIcon}
-                                disabled={(selectedIdsByPanel[panelIndex + 1]?.size ?? 0) === 0}
+                                disabled={isMoveDisabled(panelIndex, panelIndex + 1)}
                                 onClick={() => handleMove(panelIndex + 1, panelIndex)}
                                 aria-label="Move selected to previous panel"
                             />
