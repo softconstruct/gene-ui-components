@@ -298,4 +298,21 @@ describe("TransferList ", () => {
         wrapper.setProps({ panels: getPanels(false) });
         expect(getDisabledStates()).toEqual([false, false]);
     });
+
+    it("should keep the items of controlled panels while another panel has no items yet", () => {
+        const getPanels = (items?: typeof targetItems) => [
+            { id: "source", items: sourceItems },
+            { id: "target", items, loading: !items }
+        ];
+        const wrapper = mount(<TransferList panels={getPanels()} />);
+        const getItemsCount = (panelIndex: number) =>
+            wrapper.find(".transferList__panel").at(panelIndex).find("div.actionableListItem").length;
+
+        expect(getItemsCount(0)).toBe(sourceItems.length);
+        expect(wrapper.find(".transferList__panel").at(1).find(".actionableList__state_loading").exists()).toBe(true);
+
+        wrapper.setProps({ panels: getPanels(targetItems) });
+        expect(getItemsCount(0)).toBe(sourceItems.length);
+        expect(getItemsCount(1)).toBe(targetItems.length);
+    });
 });

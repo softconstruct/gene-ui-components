@@ -123,7 +123,7 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
     const isRTLMode = typeof document !== "undefined" && document.dir === "rtl";
     const ForwardIcon = isRTLMode ? ChevronLeft : ChevronRight;
     const BackwardIcon = isRTLMode ? ChevronRight : ChevronLeft;
-    const isControlled = panels.every((panel) => panel.items !== undefined);
+    const isControlled = panels.some((panel) => panel.items !== undefined);
 
     const [uncontrolledPanelItems, setUncontrolledPanelItems] = useState<IActionableListItem[][]>(() =>
         panels.map((panel) => panel.defaultItems ?? [])

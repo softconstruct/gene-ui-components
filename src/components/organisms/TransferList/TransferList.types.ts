@@ -8,11 +8,12 @@ interface ITransferListPanel {
      */
     id: string;
     /**
-     * Controlled tree for this panel.
+     * Controlled tree for this panel. When at least one panel has `items`, the whole list is controlled and a panel
+     * without `items` (e.g. while it is `loading`) is treated as empty.
      */
     items?: IActionableListItem[];
     /**
-     * Uncontrolled initial tree for this panel.
+     * Uncontrolled initial tree for this panel. Ignored when any panel has `items`.
      */
     defaultItems?: IActionableListItem[];
     /**
