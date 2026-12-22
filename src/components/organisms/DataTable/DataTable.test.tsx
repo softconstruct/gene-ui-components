@@ -2961,6 +2961,52 @@ describe("Table Component - column sorting", () => {
         wrapper.unmount();
     });
 
+    it.each([
+        ["NaN", [3, NaN, 1, 5, 2], ["1", "2", "3", "5"]],
+        [
+            "an invalid Date",
+            [new Date(2024, 0, 3), new Date(""), new Date(2024, 0, 1), new Date(2024, 0, 5), new Date(2024, 0, 2)],
+            ["1", "2", "3", "5"]
+        ]
+    ])("keeps %s last in both directions and sorts the other rows", (_, values, sorted) => {
+        type ValueRow = { id: string; value: number | Date };
+        const getDay = (value: number | Date) => String(value instanceof Date ? value.getDate() : value);
+        const wrapper = mount(
+            <DataTable<ValueRow>
+                data={values.map((value, index) => ({ id: String(index), value }))}
+                columns={[
+                    {
+                        accessorKey: "value",
+                        header: "Value",
+                        sortable: true,
+                        renderCell: ({ row }) => getDay(row.value)
+                    }
+                ]}
+                getRowId={(row) => row.id}
+            />
+        );
+
+        clickSort(wrapper);
+        expect(getNames(wrapper)).toEqual([...sorted, "NaN"]);
+
+        clickSort(wrapper);
+        expect(getNames(wrapper)).toEqual([...sorted].reverse().concat("NaN"));
+        wrapper.unmount();
+    });
+
+    it("does not pass rows with a NaN value to sortComparator", () => {
+        const sortComparator = jest.fn((a: SortRow, b: SortRow) => a.age - b.age);
+        const wrapper = mountSortTable({
+            data: [...sortData, { id: "5", name: "item 5", age: NaN }],
+            columns: [{ accessorKey: "age", header: "Age", sortable: true, sortComparator }],
+            sortingConfig: { defaultSorting: { columnId: "age", direction: "asc" } }
+        });
+
+        expect(getNames(wrapper)).toEqual(["10", "20", "30", "40", "NaN"]);
+        expect(sortComparator.mock.calls.flat().some(({ age }) => Number.isNaN(age))).toBe(false);
+        wrapper.unmount();
+    });
+
     it("renders defaultSorting prop correctly", () => {
         const wrapper = mountSortTable({
             sortingConfig: { defaultSorting: { columnId: "name", direction: "desc" } }

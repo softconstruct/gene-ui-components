@@ -139,7 +139,8 @@ export type DataTableColumn<TData> = {
      * Compares two rows in ascending order; the table inverts the result for descending.
      * Defaults to comparing values: text case- and accent-insensitively with numbers in numeric order,
      * other values by their natural order.
-     * `null` and `undefined` values go last in both directions and are not passed to it.
+     * Rows whose value is `null`, `undefined`, `NaN` or an invalid `Date` go last in both directions and are
+     * not passed to it.
      * Ignored when the column is not `sortable` or `sortingConfig.manual` is set.
      * Replacing it does not re-sort the rows: the new one applies from the next change of the sort or `data`.
      */

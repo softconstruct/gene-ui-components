@@ -209,7 +209,15 @@ export type DataTableGetSortDirection = (columnId: string) => DataTableSortDirec
 
 const textCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
-const isEmptySortValue = (value: unknown) => value === null || value === undefined;
+/**
+ * Whether a value has no place in the order: `null`, `undefined`, `NaN` or an invalid `Date`.
+ * `NaN` is neither greater nor less than any number, so comparing it would misplace the other rows too.
+ */
+const isEmptySortValue = (value: unknown) =>
+    value === null ||
+    value === undefined ||
+    Number.isNaN(value) ||
+    (value instanceof Date && Number.isNaN(value.getTime()));
 
 /**
  * Default comparison of two non-empty values of a sortable column, in ascending order: text case- and
@@ -228,7 +236,7 @@ export const compareSortValues = (a: unknown, b: unknown): number => {
 
 /**
  * TanStack `sortingFn` of a sortable column: `sortComparator` when the column defines one, the default
- * comparison otherwise. Rows with an empty (`null` or `undefined`) value go last in both directions.
+ * comparison otherwise. Rows with an empty value ({@link isEmptySortValue}) go last in both directions.
  */
 export const getColumnSortingFn =
     <TData,>(
