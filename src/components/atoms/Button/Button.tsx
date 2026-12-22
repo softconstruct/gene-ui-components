@@ -169,6 +169,7 @@ const Button = forwardRef<HTMLButtonElement, IButtonProps>(
             onFocus,
             tabIndex = 0,
             "aria-expanded": ariaExpanded,
+            "aria-disabled": ariaDisabled,
             ...rest
         }: IButtonProps,
         ref
@@ -209,9 +210,9 @@ const Button = forwardRef<HTMLButtonElement, IButtonProps>(
                 )}
                 aria-label={ariaLabel}
                 aria-expanded={ariaExpanded}
-                // `false` is left out: `aria-disabled="false"` would contradict the native `disabled`
+                // `loading={false}` is left out: `aria-disabled="false"` would contradict the native `disabled`
                 aria-busy={loading || undefined}
-                aria-disabled={loading || undefined}
+                aria-disabled={loading || ariaDisabled || undefined}
             >
                 {loading && (
                     <Loader
