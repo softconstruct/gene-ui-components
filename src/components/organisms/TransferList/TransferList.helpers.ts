@@ -100,6 +100,18 @@ export const mergeMovedItems = (target: IActionableListItem[], moved: IActionabl
         return next;
     }, target);
 
+const omitTerminals = (items: IActionableListItem[], ids: ReadonlySet<string>): IActionableListItem[] =>
+    items.flatMap((item) => {
+        if (!item.children?.length) return ids.has(item.id) ? [] : [item];
+
+        const children = omitTerminals(item.children, ids);
+        return children.length ? [{ ...item, children }] : [];
+    });
+
+/** Drops the moved leaves that already exist anywhere in the target, so a move never duplicates them. */
+const omitExistingItems = (moved: IActionableListItem[], target: IActionableListItem[]): IActionableListItem[] =>
+    omitTerminals(moved, new Set(collectTreeIds(target)));
+
 export const insertAtRoot = (
     items: IActionableListItem[],
     item: IActionableListItem,
@@ -134,7 +146,7 @@ export const moveBetweenPanels = (
     }
     return {
         sourceItems: remaining,
-        targetItems: mergeMovedItems(targetItems, moved),
+        targetItems: mergeMovedItems(targetItems, omitExistingItems(moved, targetItems)),
         movedIds
     };
 };
@@ -148,16 +160,16 @@ export const moveItemByDrag = (
     isEmptyTarget = false
 ): IMoveBetweenPanelsResult => {
     const { remaining, moved, movedIds } = partitionTreeByIds(sourceItems, new Set([sourceId]));
-    const [item] = moved;
-    const targetIds = new Set(collectTreeIds(targetItems));
-    if (!item || collectTerminalIds(item).some((id) => targetIds.has(id))) {
+    if (!moved.length) {
         return { sourceItems, targetItems, movedIds: [] };
     }
 
-    if (isEmptyTarget || !targetId || targetItems.some(({ id }) => id === item.id)) {
+    const newItems = omitExistingItems(moved, targetItems);
+    const [item] = newItems;
+    if (!item || isEmptyTarget || !targetId || targetItems.some(({ id }) => id === item.id)) {
         return {
             sourceItems: remaining,
-            targetItems: mergeMovedItems(targetItems, moved),
+            targetItems: mergeMovedItems(targetItems, newItems),
             movedIds
         };
     }

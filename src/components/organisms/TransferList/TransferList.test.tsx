@@ -331,4 +331,52 @@ describe("TransferList ", () => {
             expect(result.movedIds).toEqual(["na-pricing"]);
         });
     });
+
+    describe("when moved items already exist in the target", () => {
+        const [group, latam] = nestedItems;
+        const pricing = { id: "na-pricing", title: "Pricing and Contracts" };
+        const allChildIds = new Set(["na-pricing", "na-sales"]);
+
+        const moveByButton = (target: typeof nestedItems) => moveBetweenPanels(nestedItems, target, allChildIds);
+        const moveByDrag = (target: typeof nestedItems) =>
+            moveItemByDrag(nestedItems, target, "portfolio-na", target[0].id);
+
+        it.each([
+            ["button", moveByButton],
+            ["drag", moveByDrag]
+        ])("should move only the missing children of a group by %s", (_, move) => {
+            const { sourceItems: source, targetItems: target } = move([{ ...group, children: [pricing] }]);
+
+            expect(source).toEqual([latam]);
+            expect(target).toMatchObject([
+                { id: "portfolio-na", children: [{ id: "na-pricing" }, { id: "na-sales" }] }
+            ]);
+        });
+
+        it.each([
+            ["button", moveByButton],
+            ["drag", moveByDrag]
+        ])("should not duplicate an item placed at another level by %s", (_, move) => {
+            const { sourceItems: source, targetItems: target } = move([
+                { id: "archive", title: "Archive", children: [pricing] }
+            ]);
+
+            expect(source).toEqual([latam]);
+            expect(target).toMatchObject([
+                { id: "archive", children: [{ id: "na-pricing" }] },
+                { id: "portfolio-na", children: [{ id: "na-sales" }] }
+            ]);
+        });
+
+        it.each([
+            ["button", moveByButton],
+            ["drag", moveByDrag]
+        ])("should only remove them from the source when nothing is missing by %s", (_, move) => {
+            const target = [group];
+            const result = move(target);
+
+            expect(result.sourceItems).toEqual([latam]);
+            expect(result.targetItems).toEqual(target);
+        });
+    });
 });
