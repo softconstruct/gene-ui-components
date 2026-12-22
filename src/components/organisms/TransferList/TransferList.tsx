@@ -26,7 +26,7 @@ import ActionableList from "@components/molecules/ActionableList";
 import {
     applySelectionToTree,
     assertPanelCount,
-    collectNodeIds,
+    collectTerminalIds,
     collectTreeIds,
     mergeSelectionWithScope,
     moveBetweenPanels,
@@ -171,12 +171,12 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
     );
 
     const updateSelection = (item: IActionableListItem, checked: boolean, panelIndex: number) => {
-        const branchIds = collectNodeIds(item);
+        const terminalIds = collectTerminalIds(item);
         setSelectedIdsByPanel((prev) =>
             prev.map((set, index) => {
                 if (index !== panelIndex) return set;
                 const next = new Set(set);
-                branchIds.forEach((id) => {
+                terminalIds.forEach((id) => {
                     if (checked) next.add(id);
                     else next.delete(id);
                 });
@@ -196,9 +196,9 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
     useEffect(() => {
         setSelectedIdsByPanel((prev) => {
             const next = resolvedPanelItems.map((items, index) => {
-                const panelIds = new Set(collectTreeIds(items));
+                const terminalIds = new Set(items.flatMap((item) => collectTerminalIds(item)));
                 const current = prev[index] ?? new Set();
-                return new Set(Array.from(current).filter((id) => panelIds.has(id)));
+                return new Set(Array.from(current).filter((id) => terminalIds.has(id)));
             });
 
             const isUnchanged = next.every((set, index) => {

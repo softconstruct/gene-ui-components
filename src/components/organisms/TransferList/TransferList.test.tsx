@@ -379,4 +379,35 @@ describe("TransferList ", () => {
             expect(result.targetItems).toEqual(target);
         });
     });
+
+    it("should clear the group selection after all its children are unchecked", () => {
+        const wrapper = mount(
+            <TransferList
+                panels={[
+                    { id: "source", defaultItems: nestedItems },
+                    { id: "target", defaultItems: [] }
+                ]}
+            />
+        );
+        const getSourcePanel = () => wrapper.find(".transferList__panel").at(0);
+        const toggleRow = (rowIndex: number, checked: boolean) =>
+            getSourcePanel()
+                .find(".actionableListItem input[type='checkbox']")
+                .at(rowIndex)
+                .simulate("change", { target: { checked } });
+        const isForwardDisabled = () => wrapper.find(".transferList__controls button").at(0).prop("disabled");
+
+        getSourcePanel().find("button.actionableListItem__toggle").at(0).simulate("click");
+        toggleRow(0, true);
+        expect(isForwardDisabled()).toBe(false);
+
+        toggleRow(1, false);
+        expect(isForwardDisabled()).toBe(false);
+
+        toggleRow(2, false);
+        const groupCheckbox = getSourcePanel().find("div.actionableListItem").at(0).find(Checkbox).at(0);
+        expect(groupCheckbox.prop("checked")).toBe(false);
+        expect(groupCheckbox.prop("indeterminate")).toBe(false);
+        expect(isForwardDisabled()).toBe(true);
+    });
 });
