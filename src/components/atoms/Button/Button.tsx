@@ -26,7 +26,6 @@ interface IButtonOwnProps {
     name?: string;
     /**
      * Size <br>
-     * Possible values: `large | medium | small | "smallNudge"`
      */
     size?: "large" | "medium" | "small" | "smallNudge";
     /**
@@ -39,13 +38,11 @@ interface IButtonOwnProps {
      */
     disabled?: boolean;
     /**
-     * Affect form styling point of view. <br>
-     * Possible values: `fill | outline | text`
+     * Affect form styling point of view.
      */
     layout?: "fill" | "outline" | "text";
     /**
-     * Indicates the action meaning. <br>
-     * Possible values: `primary | secondary | danger | success | inverse | transparent`
+     * Indicates the action meaning.
      */
     appearance?: "primary" | "secondary" | "danger" | "success" | "inverse" | "transparent";
     /**
@@ -70,8 +67,7 @@ interface IButtonOwnProps {
      */
     onMouseLeave?: (event: MouseEvent<HTMLButtonElement>) => void;
     /**
-     * Icon position <br>
-     * Possible values: `before | after`
+     * Icon position
      */
     iconPosition?: "before" | "after";
     /**
@@ -93,12 +89,10 @@ interface IButtonOwnProps {
     /**
      * Indicates whether the element, or another grouping element it controls, is currently expanded or collapsed.
      * Used for accessibility to inform screen readers about the state of expandable content.
-     * Possible values: `boolean | "true" | "false"`
      */
     "aria-expanded"?: Booleanish;
     /**
-     * The button type attribute for HTML form behavior. <br>
-     * Possible values: `button | submit | reset` <br>
+     * The button type attribute for HTML form behavior. <br/>
      * Default: `button`
      */
     type?: "button" | "submit" | "reset";
@@ -175,6 +169,7 @@ const Button = forwardRef<HTMLButtonElement, IButtonProps>(
             onFocus,
             tabIndex = 0,
             "aria-expanded": ariaExpanded,
+            "aria-disabled": ariaDisabled,
             ...rest
         }: IButtonProps,
         ref
@@ -215,9 +210,9 @@ const Button = forwardRef<HTMLButtonElement, IButtonProps>(
                 )}
                 aria-label={ariaLabel}
                 aria-expanded={ariaExpanded}
-                // `false` is left out: `aria-disabled="false"` would contradict the native `disabled`
+                // `loading={false}` is left out: `aria-disabled="false"` would contradict the native `disabled`
                 aria-busy={loading || undefined}
-                aria-disabled={loading || undefined}
+                aria-disabled={loading || ariaDisabled || undefined}
             >
                 {loading && (
                     <Loader
