@@ -27,7 +27,8 @@ import {
 } from "@components/molecules/OTPField/otpField.helpers";
 import OTPFieldInput, { IOTPFieldInputProps } from "@components/molecules/OTPField/OTPFieldInput/OTPFieldInput";
 
-import { DIGITS_ONLY } from "../../../constants";
+// Constants
+import { DIGITS_ONLY_OR_EMPTY, KEYBOARD_KEY } from "@constants";
 
 // Styles
 import "./OTPField.scss";
@@ -225,7 +226,7 @@ const OTPField: FC<IOTPFieldProps> = ({
             }
 
             const digit = inputValue.slice(-1);
-            if (!DIGITS_ONLY.test(digit)) return;
+            if (!DIGITS_ONLY_OR_EMPTY.test(digit)) return;
 
             nextDigits[index] = digit;
             emitValueChange(nextDigits);
@@ -243,7 +244,7 @@ const OTPField: FC<IOTPFieldProps> = ({
 
             const index = Number(event.currentTarget.dataset.index);
 
-            if (event.key === "Backspace") {
+            if (event.key === KEYBOARD_KEY.BACKSPACE) {
                 event.preventDefault();
 
                 const nextDigits = [...digitsRef.current];
@@ -256,10 +257,10 @@ const OTPField: FC<IOTPFieldProps> = ({
                     emitValueChange(nextDigits);
                     focusInput(index - 1);
                 }
-            } else if (event.key === "ArrowLeft") {
+            } else if (event.key === KEYBOARD_KEY.ARROW_LEFT) {
                 event.preventDefault();
                 focusInput(index - 1);
-            } else if (event.key === "ArrowRight") {
+            } else if (event.key === KEYBOARD_KEY.ARROW_RIGHT) {
                 event.preventDefault();
                 focusInput(index + 1);
             }
