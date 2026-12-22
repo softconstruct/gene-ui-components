@@ -159,6 +159,7 @@ export {
     DataTableRowExpandChangeHandler,
     DataTableRowExpandChangePayload,
     DataTableRowStatus,
+    DataTableSortDirection,
     IDataTableBulkAction,
     IDataTableBulkActionPayload,
     IDataTableBulkActionsConfig,
@@ -168,7 +169,9 @@ export {
     IDataTableEditTexts,
     IDataTableProps,
     IDataTableRowAction,
-    IDataTableRowSelection
+    IDataTableRowSelection,
+    IDataTableSort,
+    IDataTableSortingConfig
 } from "@components/organisms/DataTable";
 export {
     default as GlobalHeader,
