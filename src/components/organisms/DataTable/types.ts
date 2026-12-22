@@ -141,6 +141,7 @@ export type DataTableColumn<TData> = {
      * other values by their natural order.
      * `null` and `undefined` values go last in both directions and are not passed to it.
      * Ignored when the column is not `sortable` or `sortingConfig.manual` is set.
+     * Replacing it does not re-sort the rows: the new one applies from the next change of the sort or `data`.
      */
     sortComparator?: (a: TData, b: TData) => number;
 };
