@@ -40,7 +40,8 @@ module.exports = {
             shouldExtractValuesFromUnion: false,
             shouldExtractLiteralValuesFromEnum: true,
             shouldSortUnions: true,
-            shouldRemoveUndefinedFromOptional: true
+            shouldRemoveUndefinedFromOptional: true,
+            propFilter: (prop) => prop.name === "ref" || !prop.parent || !/node_modules/.test(prop.parent.fileName)
         }
     },
     webpackFinal: async (config, options) => {
