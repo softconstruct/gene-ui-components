@@ -13,6 +13,8 @@ export interface IDataTableContext<TData> {
     manageColumnsConfig: ResolvedManageColumnsConfig;
     editConfig: ResolvedDataTableEditConfig<TData> | null;
     bulkActionsConfig: ResolvedDataTableBulkActionsConfig<TData> | null;
+    isTableLoading: boolean;
+    isSortingDisabled: boolean;
     initialColumnVisibility: ColumnVisibilityState;
     initialColumnPinning: ColumnPinningState;
 }
