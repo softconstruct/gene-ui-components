@@ -24,7 +24,7 @@ import {
 } from "@components/organisms/DataTable/types";
 
 import { mockColumns, mockData } from "../../../../stories/data/__dataTable";
-import { toRowSelectionState, toSelectedRowIds, toSelectedRows } from "./helper";
+import { compareSortValues, toRowSelectionState, toSelectedRowIds, toSelectedRows } from "./helper";
 // Components
 import DataTable, { IDataTableProps } from "./index";
 
@@ -2294,6 +2294,26 @@ describe("Table Component - row selection helpers", () => {
     });
 });
 
+describe("Table Component - sorting helpers", () => {
+    describe("compareSortValues", () => {
+        it("compares text accent-insensitively", () => {
+            expect(compareSortValues("émile", "Emile")).toBe(0);
+        });
+
+        it("orders dates by their time", () => {
+            const earlier = new Date(2024, 0, 1);
+            const later = new Date(2024, 0, 2);
+
+            expect(compareSortValues(earlier, later)).toBe(-1);
+            expect(compareSortValues(later, earlier)).toBe(1);
+        });
+
+        it("should have 0 for two Date objects with the same time", () => {
+            expect(compareSortValues(new Date(2024, 0, 1), new Date(2024, 0, 1))).toBe(0);
+        });
+    });
+});
+
 describe("Table Component - selection column", () => {
     type SelectionRow = { id: string; name: string };
 
@@ -2854,6 +2874,386 @@ describe("Table Component - bulk actions toolbar", () => {
         expect(wrapper.find(".bulkActions__count").first().hasClass("bulkActions__count_disabled")).toBe(true);
         expect(getButton(wrapper, "Deselect").prop("disabled")).toBe(true);
         expect(getButton(wrapper, "Bulk Actions").prop("disabled")).toBe(true);
+        wrapper.unmount();
+    });
+});
+
+describe("Table Component - column sorting", () => {
+    type SortRow = { id: string; name: string | null; age: number };
+
+    const sortData: SortRow[] = [
+        { id: "1", name: "item 10", age: 30 },
+        { id: "2", name: null, age: 20 },
+        { id: "3", name: "Item 2", age: 40 },
+        { id: "4", name: "item 1", age: 10 }
+    ];
+    const sortColumns: DataTableColumn<SortRow>[] = [
+        { accessorKey: "name", header: "Name", sortable: true },
+        { accessorKey: "age", header: "Age" }
+    ];
+
+    const mountSortTable = (props: Partial<IDataTableProps<SortRow>> = {}) =>
+        mount(<DataTable data={sortData} columns={sortColumns} getRowId={(row) => row.id} {...props} />);
+
+    const getNames = (wrapper: ReactWrapper) =>
+        wrapper
+            .find("tbody tr")
+            .map((row) => row.find("td").first().text())
+            .filter(Boolean);
+
+    const getSortButton = (wrapper: ReactWrapper) => wrapper.find(".tableHeaderCell__sort").hostNodes();
+
+    const clickSort = (wrapper: ReactWrapper) => {
+        act(() => {
+            getSortButton(wrapper).simulate("click");
+        });
+        wrapper.update();
+    };
+
+    it("renders the sort button only on sortable columns", () => {
+        const wrapper = mountSortTable();
+
+        expect(getSortButton(wrapper).length).toBe(1);
+        expect(wrapper.find("thead th").at(0).find(".tableHeaderCell__sort").exists()).toBe(true);
+        expect(wrapper.find("thead th").at(1).find(".tableHeaderCell__sort").exists()).toBe(false);
+        wrapper.unmount();
+    });
+
+    it("labels the sort button with the column header", () => {
+        const wrapper = mountSortTable();
+        const labelId = wrapper.find("thead th").at(0).find(".tableHeaderCell__text").hostNodes().prop("id");
+
+        expect(labelId).toBeTruthy();
+        expect(getSortButton(wrapper).prop("aria-labelledby")).toBe(labelId);
+        wrapper.unmount();
+    });
+
+    it("switches between ascending, descending and unsorted on click", () => {
+        const wrapper = mountSortTable();
+        const th = () => wrapper.find("thead th").at(0);
+
+        expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
+        expect(th().prop("aria-sort")).toBeUndefined();
+
+        clickSort(wrapper);
+        expect(getNames(wrapper)).toEqual(["item 1", "Item 2", "item 10"]);
+        expect(th().prop("aria-sort")).toBe("ascending");
+
+        clickSort(wrapper);
+        expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
+        expect(th().prop("aria-sort")).toBe("descending");
+
+        clickSort(wrapper);
+        expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
+        expect(th().prop("aria-sort")).toBeUndefined();
+        wrapper.unmount();
+    });
+
+    it("keeps empty values last in both directions", () => {
+        const wrapper = mountSortTable();
+        const lastAge = () => wrapper.find("tbody tr").last().find("td").at(1).text();
+
+        clickSort(wrapper);
+        expect(lastAge()).toBe("20");
+
+        clickSort(wrapper);
+        expect(lastAge()).toBe("20");
+        wrapper.unmount();
+    });
+
+    it.each([
+        ["NaN", [3, NaN, 1, 5, 2], ["1", "2", "3", "5"]],
+        [
+            "an invalid Date",
+            [new Date(2024, 0, 3), new Date(""), new Date(2024, 0, 1), new Date(2024, 0, 5), new Date(2024, 0, 2)],
+            ["1", "2", "3", "5"]
+        ]
+    ])("keeps %s last in both directions and sorts the other rows", (_, values, sorted) => {
+        type ValueRow = { id: string; value: number | Date };
+        const getDay = (value: number | Date) => String(value instanceof Date ? value.getDate() : value);
+        const wrapper = mount(
+            <DataTable<ValueRow>
+                data={values.map((value, index) => ({ id: String(index), value }))}
+                columns={[
+                    {
+                        accessorKey: "value",
+                        header: "Value",
+                        sortable: true,
+                        renderCell: ({ row }) => getDay(row.value)
+                    }
+                ]}
+                getRowId={(row) => row.id}
+            />
+        );
+
+        clickSort(wrapper);
+        expect(getNames(wrapper)).toEqual([...sorted, "NaN"]);
+
+        clickSort(wrapper);
+        expect(getNames(wrapper)).toEqual([...sorted].reverse().concat("NaN"));
+        wrapper.unmount();
+    });
+
+    it("does not pass rows with a NaN value to sortComparator", () => {
+        const sortComparator = jest.fn((a: SortRow, b: SortRow) => a.age - b.age);
+        const wrapper = mountSortTable({
+            data: [...sortData, { id: "5", name: "item 5", age: NaN }],
+            columns: [{ accessorKey: "age", header: "Age", sortable: true, sortComparator }],
+            sortingConfig: { defaultSorting: { columnId: "age", direction: "asc" } }
+        });
+
+        expect(getNames(wrapper)).toEqual(["10", "20", "30", "40", "NaN"]);
+        expect(sortComparator.mock.calls.flat().some(({ age }) => Number.isNaN(age))).toBe(false);
+        wrapper.unmount();
+    });
+
+    it("renders defaultSorting prop correctly", () => {
+        const wrapper = mountSortTable({
+            sortingConfig: { defaultSorting: { columnId: "name", direction: "desc" } }
+        });
+
+        expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
+        expect(wrapper.find("thead th").at(0).prop("aria-sort")).toBe("descending");
+        wrapper.unmount();
+    });
+
+    it("reports the new sort through onSortingChange", () => {
+        const onSortingChange = jest.fn();
+        const wrapper = mountSortTable({ sortingConfig: { onSortingChange } });
+
+        clickSort(wrapper);
+        expect(onSortingChange).toHaveBeenLastCalledWith({ columnId: "name", direction: "asc" });
+
+        clickSort(wrapper);
+        expect(onSortingChange).toHaveBeenLastCalledWith({ columnId: "name", direction: "desc" });
+
+        clickSort(wrapper);
+        expect(onSortingChange).toHaveBeenLastCalledWith(null);
+        wrapper.unmount();
+    });
+
+    it("keeps a controlled sort until the sorting prop changes", () => {
+        const onSortingChange = jest.fn();
+        const wrapper = mountSortTable({ sortingConfig: { sorting: null, onSortingChange } });
+
+        clickSort(wrapper);
+        expect(onSortingChange).toHaveBeenCalledWith({ columnId: "name", direction: "asc" });
+        expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
+
+        act(() => {
+            wrapper.setProps({ sortingConfig: { sorting: { columnId: "name", direction: "asc" }, onSortingChange } });
+        });
+        wrapper.update();
+        expect(getNames(wrapper)).toEqual(["item 1", "Item 2", "item 10"]);
+        wrapper.unmount();
+    });
+
+    it("does not sort data with manual sorting", () => {
+        const wrapper = mountSortTable({
+            sortingConfig: { sorting: { columnId: "name", direction: "asc" }, manual: true }
+        });
+
+        expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
+        expect(wrapper.find("thead th").at(0).prop("aria-sort")).toBe("ascending");
+        wrapper.unmount();
+    });
+
+    it("renders sortComparator prop correctly", () => {
+        const wrapper = mountSortTable({
+            columns: [
+                { accessorKey: "name", header: "Name", sortable: true, sortComparator: (a, b) => a.age - b.age },
+                { accessorKey: "age", header: "Age" }
+            ],
+            sortingConfig: { defaultSorting: { columnId: "name", direction: "asc" } }
+        });
+
+        expect(getNames(wrapper)).toEqual(["item 1", "item 10", "Item 2"]);
+        wrapper.unmount();
+    });
+
+    it("disables the sort button in edit mode", () => {
+        const wrapper = mountSortTable({
+            editConfig: { editing: true, onSave: jest.fn(), onCancel: jest.fn(), onEditStart: jest.fn() }
+        });
+
+        expect(getSortButton(wrapper).prop("disabled")).toBe(true);
+        wrapper.unmount();
+    });
+
+    it("ignores the sort button while loading without the native disabled, so it keeps the focus", () => {
+        const onSortingChange = jest.fn();
+        const wrapper = mountSortTable({ loading: true, sortingConfig: { onSortingChange } });
+
+        expect(getSortButton(wrapper).prop("aria-disabled")).toBe(true);
+        expect(getSortButton(wrapper).prop("disabled")).toBe(false);
+        clickSort(wrapper);
+        expect(onSortingChange).not.toHaveBeenCalled();
+
+        wrapper.setProps({ loading: false });
+        wrapper.update();
+        expect(getSortButton(wrapper).prop("aria-disabled")).toBeUndefined();
+        clickSort(wrapper);
+        expect(onSortingChange).toHaveBeenCalledTimes(1);
+        wrapper.unmount();
+    });
+
+    it("goes to the first page on sort when the page is not controlled", async () => {
+        const wrapper = mountSortTable({ pagination: { pageSize: 2 } });
+
+        await act(async () => {
+            wrapper.find(Pagination).prop("onPageChange")?.(2);
+        });
+        wrapper.update();
+        expect(getNames(wrapper)).toEqual(["Item 2", "item 1"]);
+
+        await act(async () => {
+            getSortButton(wrapper).simulate("click");
+        });
+        wrapper.update();
+        expect(getNames(wrapper)).toEqual(["item 1", "Item 2"]);
+        expect(wrapper.find(Pagination).prop("current")).toBe(1);
+        wrapper.unmount();
+    });
+
+    it("sorts the rows once the sorted column arrives after data", () => {
+        const wrapper = mountSortTable({
+            columns: [sortColumns[1]],
+            sortingConfig: { defaultSorting: { columnId: "name", direction: "asc" } }
+        });
+        expect(getNames(wrapper)).toEqual(["30", "20", "40", "10"]);
+
+        wrapper.setProps({ columns: sortColumns });
+        wrapper.update();
+        expect(getNames(wrapper)).toEqual(["item 1", "Item 2", "item 10"]);
+        expect(wrapper.find("thead th").at(0).prop("aria-sort")).toBe("ascending");
+        wrapper.unmount();
+    });
+
+    it("does not show a sort on a column that is not sortable", () => {
+        const wrapper = mountSortTable({
+            sortingConfig: { defaultSorting: { columnId: "age", direction: "asc" } }
+        });
+
+        expect(getNames(wrapper)).toEqual(["item 10", "Item 2", "item 1"]);
+        expect(wrapper.find("thead th").at(1).prop("aria-sort")).toBeUndefined();
+        wrapper.unmount();
+    });
+
+    it("keeps the page when the parent re-renders with equal inline columns", async () => {
+        const buildColumns = () => sortColumns.map((column) => ({ ...column }));
+        const wrapper = mountSortTable({
+            columns: buildColumns(),
+            pagination: { pageSize: 2 },
+            sortingConfig: { defaultSorting: { columnId: "name", direction: "asc" } }
+        });
+
+        await act(async () => {
+            wrapper.find(Pagination).prop("onPageChange")?.(2);
+        });
+        await act(async () => {
+            wrapper.setProps({ columns: buildColumns() });
+        });
+        wrapper.update();
+        expect(wrapper.find(Pagination).prop("current")).toBe(2);
+        wrapper.unmount();
+    });
+
+    it("suggests the first page through onPageChange on sort with manualPagination and a controlled page", async () => {
+        const onPageChange = jest.fn();
+        const onSortingChange = jest.fn();
+        const wrapper = mountSortTable({
+            manualPagination: true,
+            pagination: { pageSize: 4, totalPages: 5, current: 3, onPageChange },
+            sortingConfig: { manual: true, onSortingChange }
+        });
+
+        await act(async () => {
+            getSortButton(wrapper).simulate("click");
+        });
+        wrapper.update();
+        expect(onSortingChange).toHaveBeenCalledTimes(1);
+        expect(onPageChange).toHaveBeenCalledTimes(1);
+        expect(onPageChange).toHaveBeenCalledWith(1);
+        wrapper.unmount();
+    });
+
+    it("does not call onPageChange on sort when the controlled page is already the first", async () => {
+        const onPageChange = jest.fn();
+        const wrapper = mountSortTable({
+            manualPagination: true,
+            pagination: { pageSize: 4, totalPages: 5, current: 1, onPageChange },
+            sortingConfig: { manual: true }
+        });
+
+        await act(async () => {
+            getSortButton(wrapper).simulate("click");
+        });
+        expect(onPageChange).not.toHaveBeenCalled();
+        wrapper.unmount();
+    });
+
+    it("goes to the first page on sort with manualPagination and reports it when the page is not controlled", async () => {
+        const onPageChange = jest.fn();
+        const wrapper = mountSortTable({
+            manualPagination: true,
+            pagination: { pageSize: 4, totalPages: 5, onPageChange },
+            sortingConfig: { manual: true }
+        });
+
+        await act(async () => {
+            wrapper.find(Pagination).prop("onPageChange")?.(3);
+        });
+        wrapper.update();
+        expect(wrapper.find(Pagination).prop("current")).toBe(3);
+        onPageChange.mockClear();
+
+        await act(async () => {
+            getSortButton(wrapper).simulate("click");
+        });
+        wrapper.update();
+        expect(wrapper.find(Pagination).prop("current")).toBe(1);
+        expect(onPageChange).toHaveBeenCalledTimes(1);
+        expect(onPageChange).toHaveBeenCalledWith(1);
+
+        await act(async () => {
+            getSortButton(wrapper).simulate("click");
+        });
+        expect(onPageChange).toHaveBeenCalledTimes(1);
+        wrapper.unmount();
+    });
+
+    it("keeps the page when the parent re-renders with an equal inline sorting object", async () => {
+        const buildSortingConfig = (): IDataTableProps<SortRow>["sortingConfig"] => ({
+            sorting: { columnId: "name", direction: "asc" }
+        });
+        const wrapper = mountSortTable({ pagination: { pageSize: 2 }, sortingConfig: buildSortingConfig() });
+
+        await act(async () => {
+            wrapper.find(Pagination).prop("onPageChange")?.(2);
+        });
+        wrapper.update();
+        expect(wrapper.find(Pagination).prop("current")).toBe(2);
+
+        await act(async () => {
+            wrapper.setProps({ sortingConfig: buildSortingConfig() });
+        });
+        wrapper.update();
+        expect(wrapper.find(Pagination).prop("current")).toBe(2);
+        expect(getNames(wrapper)).toEqual(["item 10"]);
+        wrapper.unmount();
+    });
+
+    it("keeps a controlled page on sort and suggests the first page through onPageChange", async () => {
+        const onPageChange = jest.fn();
+        const wrapper = mountSortTable({ pagination: { pageSize: 2, current: 2, onPageChange } });
+
+        await act(async () => {
+            getSortButton(wrapper).simulate("click");
+        });
+        wrapper.update();
+        expect(onPageChange).toHaveBeenCalledWith(1);
+        expect(getNames(wrapper)).toEqual(["item 10"]);
+        expect(wrapper.find(Pagination).prop("current")).toBe(2);
         wrapper.unmount();
     });
 });

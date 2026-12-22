@@ -129,7 +129,69 @@ export type DataTableColumn<TData> = {
      * (e.g., using `useCallback` or defined outside the component) to avoid unnecessary cell re-renders.
      */
     renderEditCell?: (args: DataTableRenderEditCellArgs<TData, unknown>) => ReactNode;
+    /**
+     * Whether the column can be sorted: ascending, descending, then unsorted.
+     * Has no effect on a column without `accessorKey`.
+     * @default false
+     */
+    sortable?: boolean;
+    /**
+     * Compares two rows in ascending order; the table inverts the result for descending.
+     * Defaults to comparing values: text case- and accent-insensitively with whole numbers in numeric order
+     * ("Item 2" before "Item 10"), other values by their natural order.
+     * Decimal or negative numbers stored as text ("1.25", "-10") need a comparator:
+     * `(a, b) => Number(a.price) - Number(b.price)`.
+     * Rows whose value is `null`, `undefined`, `NaN` or an invalid `Date` go last in both directions and are
+     * not passed to it.
+     * Ignored when the column is not `sortable` or `sortingConfig.manual` is set.
+     * Replacing it does not re-sort the rows: the new one applies from the next change of the sort or `data`.
+     */
+    sortComparator?: (a: TData, b: TData) => number;
 };
+
+/**
+ * Direction of a sorted column. Possible values: `asc | desc`
+ */
+export type DataTableSortDirection = "asc" | "desc";
+
+/**
+ * The sort of one column.
+ */
+export interface IDataTableSort {
+    /**
+     * Id of the sorted column: its `id`, or its `accessorKey` when it has no `id`.
+     */
+    columnId: string;
+    /**
+     * Sort direction. Possible values: `asc | desc`
+     */
+    direction: DataTableSortDirection;
+}
+
+/**
+ * Configuration object for column sorting. Columns opt in with `sortable`.
+ */
+export interface IDataTableSortingConfig {
+    /**
+     * Current sort; `null` means unsorted. Passing it makes the sort controlled:
+     * store what `onSortingChange` reports and pass it back.
+     */
+    sorting?: IDataTableSort | null;
+    /**
+     * Sort applied on mount when `sorting` is not passed; the table then keeps the sort itself.
+     */
+    defaultSorting?: IDataTableSort;
+    /**
+     * Called with the new sort whenever the user changes it, in both modes. `null` means unsorted.
+     * With server-side sorting, fetch the sorted data here.
+     */
+    onSortingChange?: (sorting: IDataTableSort | null) => void;
+    /**
+     * Server-side sorting: the table does not sort `data` and expects it already sorted.
+     * @default false
+     */
+    manual?: boolean;
+}
 
 export type ColumnVisibilityState = Record<string, boolean>;
 

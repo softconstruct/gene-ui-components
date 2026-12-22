@@ -11,6 +11,7 @@ export {
     DataTableRowExpandChangeHandler,
     DataTableRowExpandChangePayload,
     DataTableRowStatus,
+    DataTableSortDirection,
     IDataTableBulkAction,
     IDataTableBulkActionPayload,
     IDataTableBulkActionsConfig,
@@ -19,5 +20,7 @@ export {
     IDataTableEditConfig,
     IDataTableEditTexts,
     IDataTableRowAction,
-    IDataTableRowSelection
+    IDataTableRowSelection,
+    IDataTableSort,
+    IDataTableSortingConfig
 } from "./types";
