@@ -24,21 +24,6 @@ const MASK_PLACEHOLDER = "_";
  */
 const ESCAPE_CLOSE_REASON = "escape-key";
 
-const KEYS = {
-    TAB: "Tab",
-    ENTER: "Enter",
-    SPACE: " ",
-    ESCAPE: "Escape",
-    ARROW_UP: "ArrowUp",
-    ARROW_DOWN: "ArrowDown",
-    ARROW_LEFT: "ArrowLeft",
-    ARROW_RIGHT: "ArrowRight",
-    HOME: "Home",
-    END: "End",
-    PAGE_UP: "PageUp",
-    PAGE_DOWN: "PageDown"
-} as const;
-
 const textSizeMap = {
     large: "medium",
     medium: "medium",
@@ -62,7 +47,6 @@ export {
     ESCAPE_CLOSE_REASON,
     headerTextVariantMap,
     INPUT_CHANGE_DEBOUNCE_MS,
-    KEYS,
     MASK_PLACEHOLDER,
     PICKER_RANGE_FIELDS,
     pickerShellIconSizeMap,
