@@ -275,6 +275,7 @@ interface IDataTableProps<TData> {
      * The sort buttons are disabled while `loading` and in edit mode.
      * A sort goes to the first page; with a controlled page (`pagination.current`) it calls
      * `pagination.onPageChange(1)` instead, so you can keep the page.
+     * That call comes right after `onSortingChange`: if both fetch data (`manualPagination`), send one request.
      *
      * @example
      * ```tsx
@@ -416,6 +417,8 @@ const DataTable = <TData,>({
 
     const hasBulkActions = Boolean(bulkActionsConfig);
 
+    const tableRef = useRef<Table<TData> | null>(null);
+
     const [internalSorting, setInternalSorting] = useState<IDataTableSort | null>(
         () => sortingConfig?.defaultSorting ?? null
     );
@@ -452,8 +455,10 @@ const DataTable = <TData,>({
             if (!isSortingControlled) setInternalSorting(nextSorting);
             sortingConfig?.onSortingChange?.(nextSorting);
 
-            if (isPageControlled && !manualPagination && typeof pagination === "object" && pagination.current !== 1) {
-                pagination.onPageChange?.(1);
+            if (isPageControlled) {
+                if (typeof pagination === "object" && pagination.current !== 1) pagination.onPageChange?.(1);
+            } else if (manualPagination && tableRef.current?.getState().pagination.pageIndex) {
+                tableRef.current.setPageIndex(0);
             }
         },
         [sorting, isSortingControlled, sortingConfig, isPageControlled, manualPagination, pagination]
@@ -558,7 +563,6 @@ const DataTable = <TData,>({
     const selectedRowIds = bulkActionsConfig?.selectedRowIds ?? internalSelectedRowIds;
     const rowSelection = useMemo(() => toRowSelectionState(selectedRowIds), [selectedRowIds]);
 
-    const tableRef = useRef<Table<TData> | null>(null);
     const selectedRowsCacheRef = useRef<Record<string, TData>>({});
 
     const buildSelection = useCallback(

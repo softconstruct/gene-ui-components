@@ -3063,6 +3063,61 @@ describe("Table Component - column sorting", () => {
         wrapper.unmount();
     });
 
+    it("suggests the first page through onPageChange on sort with manualPagination and a controlled page", async () => {
+        const onPageChange = jest.fn();
+        const onSortingChange = jest.fn();
+        const wrapper = mountSortTable({
+            manualPagination: true,
+            pagination: { pageSize: 4, totalPages: 5, current: 3, onPageChange },
+            sortingConfig: { manual: true, onSortingChange }
+        });
+
+        await act(async () => {
+            getSortButton(wrapper).simulate("click");
+        });
+        wrapper.update();
+        expect(onSortingChange).toHaveBeenCalledTimes(1);
+        expect(onPageChange).toHaveBeenCalledTimes(1);
+        expect(onPageChange).toHaveBeenCalledWith(1);
+        wrapper.unmount();
+    });
+
+    it("does not call onPageChange on sort when the controlled page is already the first", async () => {
+        const onPageChange = jest.fn();
+        const wrapper = mountSortTable({
+            manualPagination: true,
+            pagination: { pageSize: 4, totalPages: 5, current: 1, onPageChange },
+            sortingConfig: { manual: true }
+        });
+
+        await act(async () => {
+            getSortButton(wrapper).simulate("click");
+        });
+        expect(onPageChange).not.toHaveBeenCalled();
+        wrapper.unmount();
+    });
+
+    it("goes to the first page on sort with manualPagination when the page is not controlled", async () => {
+        const wrapper = mountSortTable({
+            manualPagination: true,
+            pagination: { pageSize: 4, totalPages: 5 },
+            sortingConfig: { manual: true }
+        });
+
+        await act(async () => {
+            wrapper.find(Pagination).prop("onPageChange")?.(3);
+        });
+        wrapper.update();
+        expect(wrapper.find(Pagination).prop("current")).toBe(3);
+
+        await act(async () => {
+            getSortButton(wrapper).simulate("click");
+        });
+        wrapper.update();
+        expect(wrapper.find(Pagination).prop("current")).toBe(1);
+        wrapper.unmount();
+    });
+
     it("keeps the page when the parent re-renders with an equal inline sorting object", async () => {
         const buildSortingConfig = (): IDataTableProps<SortRow>["sortingConfig"] => ({
             sorting: { columnId: "name", direction: "asc" }
