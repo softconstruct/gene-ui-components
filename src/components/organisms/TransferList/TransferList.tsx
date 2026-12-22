@@ -328,6 +328,7 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
                         };
                     },
                     canDrop: ({ source }) => {
+                        if (panel.loading) return false;
                         const sourceListId = source.data.dragListId;
                         return typeof sourceListId === "string" && sourceListId !== panel.id;
                     }
@@ -339,6 +340,10 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
     }, [draggable, panels, resolvedPanelItems, panelTreeIdSignature]);
 
     const panelCount = panels.length;
+
+    const isMoveDisabled = (leftPanelIndex: number, fromPanelIndex: number) =>
+        Boolean(panels[leftPanelIndex].loading || panels[leftPanelIndex + 1].loading) ||
+        !selectedIdsByPanel[fromPanelIndex]?.size;
 
     return (
         <div className={classNames("transferList", `transferList_panels${panelCount}`, className)}>
@@ -376,7 +381,7 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
                                 appearance="secondary"
                                 layout="text"
                                 Icon={ForwardIcon}
-                                disabled={(selectedIdsByPanel[panelIndex]?.size ?? 0) === 0}
+                                disabled={isMoveDisabled(panelIndex, panelIndex)}
                                 onClick={() => handleMove(panelIndex, panelIndex + 1)}
                                 aria-label="Move selected to next panel"
                             />
@@ -385,7 +390,7 @@ const TransferList: FC<ITransferListProps> = ({ className, panels, draggable = f
                                 appearance="secondary"
                                 layout="text"
                                 Icon={BackwardIcon}
-                                disabled={(selectedIdsByPanel[panelIndex + 1]?.size ?? 0) === 0}
+                                disabled={isMoveDisabled(panelIndex, panelIndex + 1)}
                                 onClick={() => handleMove(panelIndex + 1, panelIndex)}
                                 aria-label="Move selected to previous panel"
                             />

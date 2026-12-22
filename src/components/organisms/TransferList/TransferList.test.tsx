@@ -274,4 +274,28 @@ describe("TransferList ", () => {
         ]);
         expect(payload.panels[1]).toMatchObject([{ id: "portfolio-na", children: [{ id: "na-sales" }] }]);
     });
+
+    it.each([0, 1])("should disable the move buttons while panel %i is loading", (loadingIndex) => {
+        const getPanels = (loading: boolean) =>
+            twoPanels.map((panel, index) => ({ ...panel, loading: loading && index === loadingIndex }));
+        const wrapper = mount(<TransferList panels={getPanels(false)} />);
+        const getDisabledStates = () =>
+            wrapper.find(".transferList__controls button").map((button) => button.prop("disabled"));
+
+        [0, 1].forEach((index) => {
+            wrapper
+                .find(".transferList__panel")
+                .at(index)
+                .find(".actionableListItem input[type='checkbox']")
+                .at(0)
+                .simulate("change", { target: { checked: true } });
+        });
+        expect(getDisabledStates()).toEqual([false, false]);
+
+        wrapper.setProps({ panels: getPanels(true) });
+        expect(getDisabledStates()).toEqual([true, true]);
+
+        wrapper.setProps({ panels: getPanels(false) });
+        expect(getDisabledStates()).toEqual([false, false]);
+    });
 });
