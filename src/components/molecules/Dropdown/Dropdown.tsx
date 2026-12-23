@@ -20,9 +20,10 @@ import { useWindowSize } from "@hooks/index";
 // Constants
 import { KEYBOARD_KEY } from "@constants";
 
+// Helpers
+import { getCompactSelectedView } from "../../../helpers";
 // Constants
 import { DEFAULT_CLEAR_LABEL, DEFAULT_SEARCH_PLACEHOLDER, DEFAULT_SELECT_ALL_LABEL } from "./constants";
-import { getCompactSelectedView } from "./helpers";
 // Types
 import { DropdownStatus, DropdownVariant, IDropdownFooterActions, IDropdownOption } from "./types";
 

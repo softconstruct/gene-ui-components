@@ -223,6 +223,7 @@
         }
 
         &_trigger {
+            text-overflow: ellipsis;
             pointer-events: none;
         }
     }
