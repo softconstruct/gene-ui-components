@@ -117,8 +117,8 @@
             padding: 0.2rem;
         }
 
-        #{ $this }__button {
-            [dir="ltr"] & {
+        &#{ $this }_ltr {
+            #{ $this }__button {
                 &_large {
                     border-top-left-radius: var(--guit-ref-radius-2xsmall);
                     border-bottom-left-radius: var(--guit-ref-radius-2xsmall);
@@ -144,8 +144,10 @@
                         inset;
                 }
             }
+        }
 
-            [dir="rtl"] & {
+        &#{ $this }_rtl {
+            #{ $this }__button {
                 &_large {
                     border-top-right-radius: var(--guit-ref-radius-2xsmall);
                     border-bottom-right-radius: var(--guit-ref-radius-2xsmall);
@@ -201,7 +203,7 @@
         &_before::before {
             inset-inline-start: -0.2rem;
 
-            [dir="ltr"] & {
+            #{ $this }_ltr & {
                 background: linear-gradient(
                     90deg,
                     var(--guit-sem-color-background-neutral-1) 0%,
@@ -209,7 +211,7 @@
                 );
             }
 
-            [dir="rtl"] & {
+            #{ $this }_rtl & {
                 background: linear-gradient(
                     -90deg,
                     var(--guit-sem-color-background-neutral-1) 0%,
@@ -221,7 +223,7 @@
         &_after::after {
             inset-inline-end: -0.2rem;
 
-            [dir="ltr"] & {
+            #{ $this }_ltr & {
                 background: linear-gradient(
                     -90deg,
                     var(--guit-sem-color-background-neutral-1) 0%,
@@ -229,7 +231,7 @@
                 );
             }
 
-            [dir="rtl"] & {
+            #{ $this }_rtl & {
                 background: linear-gradient(
                     90deg,
                     var(--guit-sem-color-background-neutral-1) 0%,

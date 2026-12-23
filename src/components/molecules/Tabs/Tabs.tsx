@@ -427,7 +427,11 @@ const Tabs: FC<ITabsProps> = ({
                     `tabs tabs_${direction} tabs_${layout} tabs_${size}`,
                     className,
                     direction,
-                    layout
+                    layout,
+                    {
+                        tabs_rtl: isRTLMode,
+                        tabs_ltr: !isRTLMode
+                    }
                 )}
             >
                 <div

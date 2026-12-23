@@ -91,12 +91,12 @@
             opacity: 0.4;
         }
 
-        [dir="ltr"] &::after {
+        &_ltr::after {
             right: 100%;
             background: linear-gradient(to left, var(--guit-sem-color-raised-top-rgba), transparent);
         }
 
-        [dir="rtl"] &::after {
+        &_rtl::after {
             left: 100%;
             background: linear-gradient(to right, var(--guit-sem-color-raised-top-rgba), transparent);
         }
