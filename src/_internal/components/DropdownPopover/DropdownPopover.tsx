@@ -79,6 +79,12 @@ interface IDropdownPopoverProps {
      */
     disableMobileSpreadsheet?: boolean;
     /**
+     * Height of the Spreadsheet the options open in on mobile devices.<br>
+     * Possible values: `full | fit | compact`
+     * @default "full"
+     */
+    mobileHeightMode?: IPopoverProps["mobileHeightMode"];
+    /**
      * Additional class for the popover content.
      */
     className?: string;
@@ -204,6 +210,7 @@ const DropdownPopover = forwardRef<IDropdownPopoverRef, IDropdownPopoverProps>(
             fitReference,
             popoverRef,
             disableMobileSpreadsheet,
+            mobileHeightMode,
             className,
             size = "medium",
             variant = "single",
@@ -348,6 +355,7 @@ const DropdownPopover = forwardRef<IDropdownPopoverRef, IDropdownPopoverProps>(
                 size={fitReference ? undefined : size}
                 margin={MENU_GAP_FROM_TARGET}
                 disableMobileSpreadsheet={disableMobileSpreadsheet}
+                mobileHeightMode={mobileHeightMode}
                 withFocusManagement
             >
                 <PopoverBody

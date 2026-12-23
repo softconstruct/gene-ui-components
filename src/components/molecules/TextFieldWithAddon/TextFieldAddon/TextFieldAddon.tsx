@@ -233,6 +233,7 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
                 onClose={() => setIsOpen(false)}
                 position={isMenuAlignedRight ? "bottom-right" : "bottom-left"}
                 size="medium"
+                mobileHeightMode="compact"
                 variant={variant}
                 options={options}
                 selectedValues={selectedValues}

@@ -6,6 +6,7 @@ import { Globe, Info } from "@geneui/icons";
 // Components
 import { IDropdownOption } from "@components/molecules/Dropdown";
 import { ITextFieldRef } from "@components/molecules/TextField/TextField";
+import GeneUIProvider from "@components/providers/GeneUIProvider";
 
 import TextFieldWithAddon, { ITextFieldWithAddonProps } from "./index";
 
@@ -229,6 +230,19 @@ describe("TextFieldWithAddon ", () => {
         openAddon(setup);
 
         expect(getOptions(setup)).toHaveLength(options.length);
+    });
+
+    it("opens the addon menu in a compact Spreadsheet on mobile", () => {
+        const { innerWidth } = window;
+        window.innerWidth = 375;
+        setup.unmount();
+        setup = mount(<TextFieldWithAddon addonConfig={{ options }} />, { wrappingComponent: GeneUIProvider });
+
+        openAddon(setup);
+
+        expect(setup.find(".spreadsheet__body_height_compact").exists()).toBeTruthy();
+
+        window.innerWidth = innerWidth;
     });
 
     it.each(["Enter", " "])("opens the addon menu with %p key", (key) => {
