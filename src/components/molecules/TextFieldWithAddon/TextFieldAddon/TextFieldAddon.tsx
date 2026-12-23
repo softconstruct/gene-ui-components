@@ -5,6 +5,7 @@ import { CaretDownFilled } from "@geneui/icons";
 
 // Components
 import { IDropdownOption } from "@components/molecules/Dropdown";
+import { DEFAULT_CLEAR_LABEL, DEFAULT_SELECT_ALL_LABEL } from "@components/molecules/Dropdown/constants";
 
 import DropdownPopover, { IDropdownPopoverRef, useDropdownSelection } from "@internal/components/DropdownPopover";
 
@@ -62,10 +63,12 @@ interface ITextFieldAddonProps {
     placeholder?: string;
     /**
      * Label of the select-all checkbox in the menu (`multi` variant).
+     * @default "Select All"
      */
     selectAllLabel?: string;
     /**
      * Label of the clear button in the menu (`multi` variant).
+     * @default "Clear"
      */
     clearLabel?: string;
     /**
@@ -95,8 +98,8 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
     values,
     defaultValues,
     placeholder,
-    selectAllLabel,
-    clearLabel,
+    selectAllLabel = DEFAULT_SELECT_ALL_LABEL,
+    clearLabel = DEFAULT_CLEAR_LABEL,
     disabled,
     readOnly,
     onChange

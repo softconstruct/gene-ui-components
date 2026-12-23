@@ -57,10 +57,12 @@ interface ITextFieldAddonConfig {
     placeholder?: string;
     /**
      * Label of the select-all checkbox in the menu (`multi` variant).
+     * @default "Select All"
      */
     selectAllLabel?: string;
     /**
      * Label of the clear button in the menu (`multi` variant).
+     * @default "Clear"
      */
     clearLabel?: string;
     /**

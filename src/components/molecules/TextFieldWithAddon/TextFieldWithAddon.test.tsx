@@ -327,6 +327,26 @@ describe("TextFieldWithAddon ", () => {
         getContext.mockRestore();
     });
 
+    it("renders default select-all and clear labels in multi variant", () => {
+        setup.setProps({ addonConfig: { options, variant: "multi" } });
+
+        openAddon(setup);
+
+        expect(setup.find("div.dropdownPopover__actions").text()).toContain("Select All");
+        expect(setup.find("div.dropdownPopover__actions button").text()).toBe("Clear");
+    });
+
+    it("renders selectAllLabel and clearLabel props correctly", () => {
+        setup.setProps({
+            addonConfig: { options, variant: "multi", selectAllLabel: "Choose all", clearLabel: "Reset" }
+        });
+
+        openAddon(setup);
+
+        expect(setup.find("div.dropdownPopover__actions").text()).toContain("Choose all");
+        expect(setup.find("div.dropdownPopover__actions button").text()).toBe("Reset");
+    });
+
     it("clears the selection in multi variant", () => {
         const onChange = jest.fn();
         setup.setProps({
