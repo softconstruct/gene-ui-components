@@ -139,6 +139,7 @@ export {
     ITextFieldWithAddonProps,
     ITextFieldAddonConfig
 } from "./components/molecules/TextFieldWithAddon";
+export { default as PillGroup } from "./components/molecules/PillGroup";
 
 // Organisms
 export {
