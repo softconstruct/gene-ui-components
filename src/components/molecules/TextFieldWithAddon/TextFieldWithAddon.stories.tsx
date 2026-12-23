@@ -36,6 +36,7 @@ const meta: Meta<ITextFieldWithAddonProps> = {
     argTypes: {
         className: args({ control: "false", ...propCategory.appearance }),
         id: args({ control: "text", ...propCategory.others }),
+        name: args({ control: "text", ...propCategory.others }),
         size: args({ control: "select", ...propCategory.appearance }),
         label: args({ control: "text", ...propCategory.content }),
         required: args({ control: "boolean", ...propCategory.validation }),

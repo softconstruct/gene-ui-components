@@ -1,10 +1,11 @@
-import React from "react";
+import React, { createRef } from "react";
 import { mount, ReactWrapper } from "enzyme";
 
 import { Globe, Info } from "@geneui/icons";
 
 // Components
 import { IDropdownOption } from "@components/molecules/Dropdown";
+import { ITextFieldRef } from "@components/molecules/TextField/TextField";
 
 import TextFieldWithAddon, { ITextFieldWithAddonProps } from "./index";
 
@@ -89,6 +90,30 @@ describe("TextFieldWithAddon ", () => {
         setup.setProps({ id: "field-id" });
 
         expect(getInput(setup).prop("id")).toBe("field-id");
+    });
+
+    it("renders name prop correctly", () => {
+        expect(getInput(setup).prop("name")).toBeUndefined();
+
+        setup.setProps({ name: "amount" });
+
+        expect(getInput(setup).prop("name")).toBe("amount");
+    });
+
+    it("exposes the input and focuses it through ref", () => {
+        const ref = createRef<ITextFieldRef>();
+        const container = document.createElement("div");
+        document.body.appendChild(container);
+        setup.unmount();
+        setup = mount(<TextFieldWithAddon ref={ref} addonConfig={{ options }} />, { attachTo: container });
+
+        ref.current?.focus();
+
+        expect(ref.current?.getInputRef()).toBe(getInput(setup).getDOMNode());
+        expect(document.activeElement).toBe(getInput(setup).getDOMNode());
+
+        setup.unmount();
+        container.remove();
     });
 
     it("renders IconBefore and IconAfter props correctly", () => {
