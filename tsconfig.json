@@ -5,6 +5,7 @@
             "@components/*": ["src/components/*"],
             "@internal/*": ["src/_internal/*"],
             "@hooks/*": ["src/hooks/*"],
+            "@constants": ["src/constants/index.ts"],
             "@assets/*": ["src/assets/*"],
             "@types": ["src/types/index.ts"]
         },

@@ -23,8 +23,9 @@ import HelperText from "@components/atoms/HelperText";
 import Label from "@components/atoms/Label";
 import Text from "@components/atoms/Text";
 
-// Helpers
-import { NUMERIC_STRING_PATTERN } from "../../../constants";
+// Constants
+import { NUMERIC_STRING_PATTERN } from "@constants";
+
 // Constants
 import { actionButtonSizeMap, helperTextSizeMap, iconSizeMap, labelSizeMap } from "./constants";
 

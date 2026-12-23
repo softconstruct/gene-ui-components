@@ -6,6 +6,9 @@ import { IconProps, Info as InfoIcon } from "@geneui/icons";
 // Components
 import Tooltip from "@components/molecules/Tooltip";
 
+// Constants
+import { KEYBOARD_KEY } from "@constants";
+
 // Styles
 import "./Info.scss";
 
@@ -62,7 +65,7 @@ const Info: FC<IInfoProps> = ({
 
     const keyDownHandler = (event: KeyboardEvent<HTMLButtonElement>) => {
         if (disabled) return;
-        if (event.key === "Enter") {
+        if (event.key === KEYBOARD_KEY.ENTER) {
             setAlwaysShow((prev) => !prev);
         }
     };

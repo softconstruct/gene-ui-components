@@ -9,6 +9,9 @@ import TextField from "@components/molecules/TextField";
 import ToolbarButton from "@components/organisms/Editor/Toolbar/ToolbarButton/ToolbarButton";
 
 // Constants
+import { KEYBOARD_KEY } from "@constants";
+
+// Constants
 import { POPOVER_GAP_FROM_TARGET } from "../constants";
 // Helpers
 import { isSafeHref, toHref } from "../helper";
@@ -118,7 +121,7 @@ const LinkTrigger: FC<ILinkTriggerProps> = ({
     };
 
     const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
-        if (event.key === "Enter") {
+        if (event.key === KEYBOARD_KEY.ENTER) {
             event.preventDefault();
             handleApply();
         }
