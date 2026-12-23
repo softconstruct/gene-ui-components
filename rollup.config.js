@@ -81,6 +81,7 @@ export default {
                 { find: "@components", replacement: resolvePath(__dirname, "./src/components") },
                 { find: "@internal", replacement: resolvePath(__dirname, "./src/_internal") },
                 { find: "@hooks", replacement: resolvePath(__dirname, "./src/hooks") },
+                { find: "@constants", replacement: resolvePath(__dirname, "./src/constants") },
                 { find: "@assets", replacement: resolvePath(__dirname, "./src/assets") }
             ]
         }),

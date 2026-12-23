@@ -1,12 +1,24 @@
 import React, { Dispatch, FC, FocusEvent, KeyboardEvent, MouseEvent, ReactNode, Ref, SetStateAction } from "react";
+import { Placement } from "@floating-ui/utils";
 
 // Components
 import { IPopoverProps, IPopoverRef, Popover, PopoverBody } from "@components/atoms/Popover";
 
 // Constants
-import { KEYS } from "../../constants";
+import { KEYBOARD_KEY } from "@constants";
+
 // Types
 import { PickerPosition } from "../../types";
+
+/**
+ * Placements tried by the side of the field only when the popover fits neither below nor above it.
+ */
+const SIDE_FALLBACK_PLACEMENTS: Placement[] = ["right", "left", "right-start", "left-start", "right-end", "left-end"];
+
+const FALLBACK_PLACEMENTS: Record<PickerPosition, Placement[]> = {
+    "bottom-left": ["top-start", "bottom-end", "top-end", ...SIDE_FALLBACK_PLACEMENTS],
+    "bottom-right": ["top-end", "bottom-start", "top-start", ...SIDE_FALLBACK_PLACEMENTS]
+};
 
 interface IPickerPopoverProps {
     /**
@@ -79,7 +91,7 @@ const PickerPopover: FC<IPickerPopoverProps> = ({
     children
 }) => {
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key === KEYS.TAB) onTabOut?.();
+        if (event.key === KEYBOARD_KEY.TAB) onTabOut?.();
     };
 
     return (
@@ -87,6 +99,7 @@ const PickerPopover: FC<IPickerPopoverProps> = ({
             size="fitContent"
             open={open}
             position={position}
+            fallbackPlacements={position && FALLBACK_PLACEMENTS[position]}
             setProps={setProps}
             onClose={onClose}
             ref={popoverRef}

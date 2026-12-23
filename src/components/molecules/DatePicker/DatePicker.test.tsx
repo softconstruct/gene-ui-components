@@ -2499,6 +2499,30 @@ describe("Date range picker", () => {
         document.dir = "";
     });
 
+    it("tries the placements above and below the field before the ones by its side", () => {
+        const fallbackPlacements = (wrapper: ReactWrapper) =>
+            wrapper.find("PickerPopover").childAt(0).prop("fallbackPlacements") as string[];
+        const isSidePlacement = (placement: string) => /^(left|right)/.test(placement);
+
+        const range = mountRange();
+
+        openPopover(range, 0);
+        expect(fallbackPlacements(range).slice(0, 3)).toEqual(["top-start", "bottom-end", "top-end"]);
+        expect(fallbackPlacements(range).slice(3).every(isSidePlacement)).toBe(true);
+
+        range.unmount();
+        document.dir = "rtl";
+
+        const rtl = mountRange();
+
+        openPopover(rtl, 0);
+        expect(fallbackPlacements(rtl).slice(0, 3)).toEqual(["top-end", "bottom-start", "top-start"]);
+        expect(fallbackPlacements(rtl).slice(3).every(isSidePlacement)).toBe(true);
+
+        rtl.unmount();
+        document.dir = "";
+    });
+
     it("moves the focus on to the other field with every picked day", () => {
         const container = document.createElement("div");
 
