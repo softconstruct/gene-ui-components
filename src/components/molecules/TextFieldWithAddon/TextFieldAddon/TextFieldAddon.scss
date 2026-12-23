@@ -30,6 +30,14 @@
         z-index: 2;
     }
 
+    &__content {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: inherit;
+        min-width: 0;
+    }
+
     &__input {
         flex: 1 1 auto;
         width: 100%;

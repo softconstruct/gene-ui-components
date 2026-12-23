@@ -301,6 +301,32 @@ describe("TextFieldWithAddon ", () => {
         expect(getAddon(setup).prop("aria-label")).toBe("Option 1, Option 2 +2");
     });
 
+    it("renders the same labels after an option is selected and unselected in multi variant", () => {
+        const getContext = jest.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+        const clientWidth = jest.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function get(
+            this: Element
+        ) {
+            const isInput = this.classList.contains("textFieldAddon__input");
+            const hasSuffix = !!this.parentElement?.querySelector(".textFieldAddon__suffix");
+            return isInput && hasSuffix ? 46 : 70;
+        });
+        const multiOptions: IDropdownOption[] = ["A", "B", "Name"].map((label) => ({ id: label, label, value: label }));
+        setup.setProps({ addonConfig: { options: multiOptions, variant: "multi", defaultValues: ["A", "B"] } });
+        setup.update();
+
+        expect(getAddon(setup).prop("aria-label")).toBe("A, B");
+
+        openAddon(setup);
+        selectOption(setup, 2);
+        expect(getAddon(setup).prop("aria-label")).toBe("A +2");
+
+        selectOption(setup, 2);
+        expect(getAddon(setup).prop("aria-label")).toBe("A, B");
+
+        clientWidth.mockRestore();
+        getContext.mockRestore();
+    });
+
     it("clears the selection in multi variant", () => {
         const onChange = jest.fn();
         setup.setProps({

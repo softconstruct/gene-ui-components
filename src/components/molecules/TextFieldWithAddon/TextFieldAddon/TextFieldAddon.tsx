@@ -105,7 +105,8 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
     const [popoverProps, setPopoverProps] = useState<Record<string, unknown>>({});
     const dropdownPopoverRef = useRef<IDropdownPopoverRef | null>(null);
     const inputRef = useRef<HTMLInputElement | null>(null);
-    const [inputWidth, setInputWidth] = useState(0);
+    const contentRef = useRef<HTMLSpanElement | null>(null);
+    const [contentWidth, setContentWidth] = useState(0);
     const { width: windowWidth } = useWindowSize();
     const isMulti = variant === "multi";
 
@@ -134,19 +135,20 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
     });
 
     useEffect(() => {
-        const inputNode = inputRef.current;
-        if (!inputNode) return;
-        setInputWidth(inputNode.clientWidth);
+        const contentNode = contentRef.current;
+        if (!contentNode) return;
+        // Measure the input together with the suffix: the input alone gets narrower once the suffix is shown.
+        setContentWidth(contentNode.clientWidth);
     }, [windowWidth, selectedSingleValue, selectedMultipleValues, size]);
 
     const selectedView = useMemo(() => {
         if (isMulti) {
             const selectedLabels = selectedMultiOptions.map((option) => option.label);
-            return getCompactSelectedView(selectedLabels, inputWidth, inputRef.current);
+            return getCompactSelectedView(selectedLabels, contentWidth, inputRef.current);
         }
 
         return { visibleText: selectedSingleOption?.label || "", suffixText: "" };
-    }, [isMulti, selectedMultiOptions, selectedSingleOption, inputWidth]);
+    }, [isMulti, selectedMultiOptions, selectedSingleOption, contentWidth]);
 
     const selectedLabel = [selectedView.visibleText, selectedView.suffixText].filter(Boolean).join(" ");
     const isInteractive = !disabled && !readOnly;
@@ -200,21 +202,23 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
                 onClick={toggleOpen}
                 onKeyDown={handleKeyDown}
             >
-                <input
-                    ref={inputRef}
-                    className="textFieldAddon__input"
-                    value={selectedView.visibleText}
-                    placeholder={placeholder}
-                    readOnly
-                    disabled={disabled}
-                    tabIndex={-1}
-                    aria-hidden="true"
-                />
-                {selectedView.suffixText && (
-                    <span className="textFieldAddon__suffix" aria-hidden="true">
-                        {selectedView.suffixText}
-                    </span>
-                )}
+                <span ref={contentRef} className="textFieldAddon__content">
+                    <input
+                        ref={inputRef}
+                        className="textFieldAddon__input"
+                        value={selectedView.visibleText}
+                        placeholder={placeholder}
+                        readOnly
+                        disabled={disabled}
+                        tabIndex={-1}
+                        aria-hidden="true"
+                    />
+                    {selectedView.suffixText && (
+                        <span className="textFieldAddon__suffix" aria-hidden="true">
+                            {selectedView.suffixText}
+                        </span>
+                    )}
+                </span>
                 <span className="textFieldAddon__icon">
                     <CaretDownFilled size={iconSizeMap[size]} />
                 </span>
