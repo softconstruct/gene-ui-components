@@ -211,7 +211,7 @@ describe("Dropdown ", () => {
         setup.update();
 
         expect(getTriggerInput(setup).prop("value")).toBe("Option 1, Option 2");
-        expect(getTriggerField(setup).find(".textField__suffix").text()).toBe("+1...");
+        expect(getTriggerField(setup).find(".textField__suffix").text()).toBe("+1");
     });
 
     it("calls onSearchChange in debounced mode when search is uncontrolled", () => {

@@ -8,7 +8,7 @@ import Button from "@components/atoms/Button";
 import TextField from "@components/molecules/TextField";
 
 // Constants
-import { DIGITS_ONLY, KEYBOARD_KEY } from "@constants";
+import { DIGITS_ONLY_OR_EMPTY, KEYBOARD_KEY } from "@constants";
 
 // Styles
 import "./FontSizeStepper.scss";
@@ -71,7 +71,7 @@ const FontSizeStepper: FC<IFontSizeStepperProps> = ({ value = DEFAULT_FONT_SIZE,
     };
 
     const handleChange = ({ target }: ChangeEvent<HTMLInputElement>): void => {
-        if (!DIGITS_ONLY.test(target.value)) {
+        if (!DIGITS_ONLY_OR_EMPTY.test(target.value)) {
             return;
         }
 

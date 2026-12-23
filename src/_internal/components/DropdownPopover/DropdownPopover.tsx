@@ -67,7 +67,7 @@ interface IDropdownPopoverProps {
      */
     position?: IPopoverProps["position"];
     /**
-     * When `true`, the popover width matches the trigger width. Otherwise the popover fits its content.
+     * When `true`, the popover width matches the trigger width. Otherwise, the width follows `size`.
      */
     fitReference?: boolean;
     /**
@@ -78,6 +78,12 @@ interface IDropdownPopoverProps {
      * Forces the regular popover rendering on mobile devices instead of Spreadsheet.
      */
     disableMobileSpreadsheet?: boolean;
+    /**
+     * Height of the Spreadsheet the options open in on mobile devices.<br>
+     * Possible values: `full | fit | compact`
+     * @default "full"
+     */
+    mobileHeightMode?: IPopoverProps["mobileHeightMode"];
     /**
      * Additional class for the popover content.
      */
@@ -204,6 +210,7 @@ const DropdownPopover = forwardRef<IDropdownPopoverRef, IDropdownPopoverProps>(
             fitReference,
             popoverRef,
             disableMobileSpreadsheet,
+            mobileHeightMode,
             className,
             size = "medium",
             variant = "single",
@@ -345,9 +352,10 @@ const DropdownPopover = forwardRef<IDropdownPopoverRef, IDropdownPopoverProps>(
                 position={position}
                 withArrow={false}
                 fitReference={fitReference}
-                size={fitReference ? undefined : "fitContent"}
+                size={fitReference ? undefined : size}
                 margin={MENU_GAP_FROM_TARGET}
                 disableMobileSpreadsheet={disableMobileSpreadsheet}
+                mobileHeightMode={mobileHeightMode}
                 withFocusManagement
             >
                 <PopoverBody
