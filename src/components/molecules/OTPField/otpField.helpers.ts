@@ -2,8 +2,6 @@ const OTP_LENGTH = 6;
 type OTPIndices = number[];
 const OTP_INDICES: OTPIndices = Array.from({ length: OTP_LENGTH }, (_, i) => i);
 
-const DIGIT_PATTERN = /^\d$/;
-
 const helperTextSizeMap = {
     large: "medium",
     medium: "medium"
@@ -53,7 +51,6 @@ const digitsToString = (digits: string[]): string => {
 };
 
 export {
-    DIGIT_PATTERN,
     OTP_LENGTH,
     OTP_INDICES,
     createEmptyDigits,
