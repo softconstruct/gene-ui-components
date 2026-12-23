@@ -125,7 +125,7 @@ export interface IAdvancedSearchFilter {
     /**
      * Shows the "show more" button under the options. The button text is the `showMoreText` of `AdvancedSearch`.
      */
-    hasMore?: boolean;
+    showMore?: boolean;
     /**
      * Callback fired when the "show more" button of the filter is clicked. Loading more options is up to the consumer.
      */

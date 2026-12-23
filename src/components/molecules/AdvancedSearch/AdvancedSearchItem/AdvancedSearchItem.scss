@@ -40,6 +40,10 @@
     &_disabled {
         color: var(--guit-sem-color-foreground-disabled);
 
+        #{ $this }__content {
+            cursor: default;
+        }
+
         #{ $this }__idText,
         #{ $this }__details {
             color: var(--guit-sem-color-foreground-disabled);
@@ -107,6 +111,7 @@
         font-size: var(--guit-sem-font-caption-large-regular-font-size);
         font-weight: var(--guit-sem-font-caption-large-regular-font-weight);
         line-height: var(--guit-sem-font-caption-large-regular-line-height);
+        letter-spacing: var(--guit-sem-font-caption-large-regular-letter-spacing);
     }
 
     &__helperText {

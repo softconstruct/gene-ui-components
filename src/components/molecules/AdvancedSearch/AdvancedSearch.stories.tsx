@@ -31,7 +31,7 @@ const meta: Meta<IAdvancedSearchProps> = {
         size: args({
             control: "select",
             options: ["xLarge", "medium"],
-            defaultValue: "xLarge",
+            defaultValue: "medium",
             ...propCategory.appearance
         }),
         position: args({ control: "select", options: ["bottom-left", "bottom-right"], ...propCategory.appearance }),
@@ -57,7 +57,7 @@ const meta: Meta<IAdvancedSearchProps> = {
         disabled: args({ control: "boolean", ...propCategory.states }),
         loading: args({ control: "boolean", ...propCategory.states }),
         open: args({ control: "boolean", ...propCategory.functionality }),
-        hasMore: args({ control: "boolean", ...propCategory.functionality }),
+        showMore: args({ control: "boolean", ...propCategory.functionality }),
         debounceTime: args({ control: "number", defaultValue: 300, ...propCategory.functionality }),
         onChange: args({ control: "false", ...propCategory.action }),
         onSearch: args({ control: "false", ...propCategory.action }),
@@ -67,7 +67,6 @@ const meta: Meta<IAdvancedSearchProps> = {
         onShowMore: args({ control: "false", ...propCategory.action })
     },
     args: {
-        size: "xLarge",
         placeholder: "Search",
         recentItems: advancedSearchItems.slice(0, PAGE_SIZE),
         recentTitle: "Recently Viewed",
@@ -83,7 +82,7 @@ const meta: Meta<IAdvancedSearchProps> = {
         cancelText: "Cancel",
         "aria-label": "Search",
         backAriaLabel: "Back to results",
-        hasMore: true,
+        showMore: true,
         debounceTime: 300,
         onChange: fn(),
         onSearch: fn(),
@@ -115,11 +114,12 @@ const caseStyle = { display: "flex", flexDirection: "column", gap: "0.8rem", wid
 const casesStyle = { display: "flex", flexWrap: "wrap", gap: "2rem" } as const;
 
 const SearchStory = ({ onSearch, onFilterChange, onShowMore, ...renderProps }: IAdvancedSearchProps) => {
-    const { defaultValue = "" } = renderProps;
-    const [query, setQuery] = useState(defaultValue);
+    const { value, defaultValue = "" } = renderProps;
+    const [searchedText, setSearchedText] = useState(defaultValue);
     const [filterValues, setFilterValues] = useState<AdvancedSearchFilterValues>({});
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
     const [visibleOwnersCount, setVisibleOwnersCount] = useState(OWNERS_PAGE_SIZE);
+    const query = value ?? searchedText;
 
     const results = useMemo(() => {
         const normalizedQuery = query.trim().toLowerCase();
@@ -140,7 +140,7 @@ const SearchStory = ({ onSearch, onFilterChange, onShowMore, ...renderProps }: I
             {
                 ...filters[1],
                 options: advancedSearchOwnerOptions.slice(0, visibleOwnersCount),
-                hasMore: visibleOwnersCount < advancedSearchOwnerOptions.length,
+                showMore: visibleOwnersCount < advancedSearchOwnerOptions.length,
                 onShowMore: () => setVisibleOwnersCount(advancedSearchOwnerOptions.length)
             }
         ],
@@ -152,13 +152,13 @@ const SearchStory = ({ onSearch, onFilterChange, onShowMore, ...renderProps }: I
             {...renderProps}
             items={results.slice(0, visibleCount)}
             totalCount={results.length}
-            hasMore={!!query && visibleCount < results.length}
+            showMore={!!query && visibleCount < results.length}
             filters={storyFilters}
             filterValues={filterValues}
-            onSearch={(value) => {
-                setQuery(value);
+            onSearch={(text) => {
+                setSearchedText(text);
                 setVisibleCount(PAGE_SIZE);
-                onSearch?.(value);
+                onSearch?.(text);
             }}
             onFilterChange={(nextFilterValues) => {
                 setFilterValues(nextFilterValues);
@@ -176,9 +176,9 @@ const SearchStory = ({ onSearch, onFilterChange, onShowMore, ...renderProps }: I
 const advancedSearchCases: AdvancedSearchCase[] = [
     { key: "results", label: "With search text", defaultValue: "bonus", RenderComponent: SearchStory },
     {
-        key: "medium",
-        label: "Medium size",
-        size: "medium",
+        key: "xLarge",
+        label: "XLarge size",
+        size: "xLarge",
         defaultValue: "bonus",
         RenderComponent: SearchStory
     },
@@ -188,11 +188,17 @@ const advancedSearchCases: AdvancedSearchCase[] = [
 ];
 
 export const Default: Story = {
-    render: (renderProps) => (
+    render: ({ defaultValue, ...renderProps }) => (
         <div style={caseStyle}>
-            <SearchStory {...renderProps} />
+            <SearchStory key={defaultValue} defaultValue={defaultValue} {...renderProps} />
         </div>
-    )
+    ),
+    argTypes: {
+        totalCount: args({ control: "false", ...propCategory.content }),
+        filterValues: args({ control: "false", ...propCategory.content }),
+        defaultFilterValues: args({ control: "false", ...propCategory.content }),
+        showMore: args({ control: "false", ...propCategory.functionality })
+    }
 };
 
 export const States: Story = {

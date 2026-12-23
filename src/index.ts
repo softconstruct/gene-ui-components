@@ -137,6 +137,7 @@ export {
 export {
     default as AdvancedSearch,
     AdvancedSearchFilterValues,
+    AdvancedSearchSize,
     IAdvancedSearchFilter,
     IAdvancedSearchFilterOption,
     IAdvancedSearchItem,

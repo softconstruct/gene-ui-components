@@ -19,12 +19,20 @@ export interface IAdvancedSearchStoryItem extends IAdvancedSearchItem {
     owner: string;
 }
 
+const DISABLED_ITEM_INDEX = 3;
+
 const types = [
     { label: "Segment", value: "segment", Icon: Globe },
     { label: "Template", value: "template", Icon: EmailTemplate },
     { label: "Campaign", value: "campaign", Icon: Globe },
-    { label: "Customer Journey", value: "customer-journey", Icon: Globe },
-    { label: "Reports", value: "reports", Icon: Document }
+    {
+        label: "Customer Journey",
+        value: "customer-journey",
+        Icon: Globe,
+        infoText: "A sequence of messages sent to a customer step by step"
+    },
+    { label: "Reports", value: "reports", Icon: Document },
+    { label: "Archive", value: "archive", Icon: Document, disabled: true }
 ];
 
 const owners = ["Liam Anderson", "Emma Garcia", "Noah Patel", "Lucas Kim", "James Oliveira", "Sofia Rossi"];
@@ -38,9 +46,10 @@ const titles = [
     "VIP onboarding",
     "Birthday offer",
     "Inactive players",
-    "Monthly revenue",
-    "First deposit"
+    "Year-end loyalty and reactivation programme for inactive players"
 ];
+
+const itemTypes = types.filter(({ disabled }) => !disabled);
 
 const itemActions: IAdvancedSearchItemAction[] = [
     { id: "preview", Icon: Magnifier, tooltipText: "Preview" },
@@ -49,7 +58,7 @@ const itemActions: IAdvancedSearchItemAction[] = [
 ];
 
 export const advancedSearchItems: IAdvancedSearchStoryItem[] = Array.from({ length: 40 }, (_, index) => {
-    const type = types[index % types.length];
+    const type = itemTypes[index % itemTypes.length];
     const owner = owners[index % owners.length];
     const day = String((index % 28) + 1).padStart(2, "0");
 
@@ -60,17 +69,22 @@ export const advancedSearchItems: IAdvancedSearchStoryItem[] = Array.from({ leng
         title: `${titles[index % titles.length]} ${type.label.toLowerCase()}`,
         helperText: owner,
         dateText: `Updated: ${day}/04/2023`,
+        disabled: index === DISABLED_ITEM_INDEX,
         type: type.value,
         owner,
         actions: itemActions
     };
 });
 
-export const advancedSearchTypeOptions: IAdvancedSearchFilterOption[] = types.map(({ label, value }, index) => ({
-    id: index + 1,
-    label,
-    value
-}));
+export const advancedSearchTypeOptions: IAdvancedSearchFilterOption[] = types.map(
+    ({ label, value, infoText, disabled }, index) => ({
+        id: index + 1,
+        label,
+        value,
+        infoText,
+        disabled
+    })
+);
 
 export const advancedSearchOwnerOptions: IAdvancedSearchFilterOption[] = owners.map((owner, index) => ({
     id: index + 1,

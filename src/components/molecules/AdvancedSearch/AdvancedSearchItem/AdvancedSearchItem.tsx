@@ -19,6 +19,34 @@ import "./AdvancedSearchItem.scss";
 const ICON_SIZE = 20;
 const SEPARATOR_SIZE = 16;
 
+interface IAdvancedSearchItemTextProps {
+    /**
+     * Which text of the item it is. It is the BEM element of the text.<br>
+     * Possible values: `idText | title | helperText | dateText`
+     */
+    element: "idText" | "title" | "helperText" | "dateText";
+    /**
+     * The text to display. It is also shown in the tooltip when it does not fit.
+     */
+    text: string;
+}
+
+/**
+ * A single-line text of the `AdvancedSearchItem` that shows its full content in a tooltip when it is truncated.
+ */
+const AdvancedSearchItemText: FC<IAdvancedSearchItemTextProps> = ({ element, text }) => {
+    const textRef = useRef<HTMLSpanElement | null>(null);
+    const isTruncated = useEllipsisDetection(textRef, [text]);
+
+    return (
+        <Tooltip text={text} isVisible={isTruncated}>
+            <span className={`advancedSearchItem__${element} ellipsis-text`} ref={textRef}>
+                {text}
+            </span>
+        </Tooltip>
+    );
+};
+
 interface IAdvancedSearchItemProps {
     /**
      * Additional class for the parent element.
@@ -41,44 +69,21 @@ interface IAdvancedSearchItemProps {
 const AdvancedSearchItem: FC<IAdvancedSearchItemProps> = ({ className, item, onClick }) => {
     const { Icon, idText, title, helperText, dateText, disabled, actions } = item;
 
-    const idTextRef = useRef<HTMLSpanElement | null>(null);
-    const titleRef = useRef<HTMLSpanElement | null>(null);
-    const helperTextRef = useRef<HTMLSpanElement | null>(null);
-    const isIdTextTruncated = useEllipsisDetection(idTextRef, [idText]);
-    const isTitleTruncated = useEllipsisDetection(titleRef, [title]);
-    const isHelperTextTruncated = useEllipsisDetection(helperTextRef, [helperText]);
-
     const content = (
         <>
             {Icon && <Icon className="advancedSearchItem__icon" size={ICON_SIZE} />}
             <span className="advancedSearchItem__info">
                 <span className="advancedSearchItem__heading">
-                    {idText && (
-                        <Tooltip text={idText} isVisible={isIdTextTruncated}>
-                            <span className="advancedSearchItem__idText ellipsis-text" ref={idTextRef}>
-                                {idText}
-                            </span>
-                        </Tooltip>
-                    )}
-                    <Tooltip text={title} isVisible={isTitleTruncated}>
-                        <span className="advancedSearchItem__title ellipsis-text" ref={titleRef}>
-                            {title}
-                        </span>
-                    </Tooltip>
+                    {idText && <AdvancedSearchItemText element="idText" text={idText} />}
+                    <AdvancedSearchItemText element="title" text={title} />
                 </span>
                 {(helperText || dateText) && (
                     <span className="advancedSearchItem__details">
-                        {helperText && (
-                            <Tooltip text={helperText} isVisible={isHelperTextTruncated}>
-                                <span className="advancedSearchItem__helperText ellipsis-text" ref={helperTextRef}>
-                                    {helperText}
-                                </span>
-                            </Tooltip>
-                        )}
+                        {helperText && <AdvancedSearchItemText element="helperText" text={helperText} />}
                         {helperText && dateText && (
                             <CircleSmallFilled className="advancedSearchItem__separator" size={SEPARATOR_SIZE} />
                         )}
-                        {dateText && <span className="advancedSearchItem__dateText ellipsis-text">{dateText}</span>}
+                        {dateText && <AdvancedSearchItemText element="dateText" text={dateText} />}
                     </span>
                 )}
             </span>

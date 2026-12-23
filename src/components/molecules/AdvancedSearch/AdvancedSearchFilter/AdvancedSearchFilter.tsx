@@ -61,7 +61,7 @@ const AdvancedSearchFilter: FC<IAdvancedSearchFilterProps> = ({
     isMobile,
     onChange
 }) => {
-    const { title, infoText, options, loading, hasMore, onShowMore } = filter;
+    const { title, infoText, options, loading, showMore, onShowMore } = filter;
     const titleId = useMemo(() => `advanced-search-filter-${nanoid()}`, []);
 
     const optionChangeHandler = ({ value }: IAdvancedSearchFilterOption) => {
@@ -129,7 +129,7 @@ const AdvancedSearchFilter: FC<IAdvancedSearchFilterProps> = ({
                     </Scrollbar>
                 )}
             </div>
-            {hasMore && !loading && (
+            {showMore && !loading && (
                 <div className="advancedSearchFilter__footer">
                     <Button appearance="secondary" layout="text" size="small" onClick={onShowMore}>
                         {showMoreText}

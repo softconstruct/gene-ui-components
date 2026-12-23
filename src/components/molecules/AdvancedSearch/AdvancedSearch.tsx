@@ -19,7 +19,7 @@ import Badge from "@components/atoms/Badge";
 import Button from "@components/atoms/Button";
 import Loader from "@components/atoms/Loader";
 import { IPopoverProps, Popover, PopoverBody } from "@components/atoms/Popover";
-import Scrollbar from "@components/atoms/Scrollbar";
+import Scrollbar, { ScrollbarRefType } from "@components/atoms/Scrollbar";
 import Empty from "@components/molecules/Empty";
 import TextField from "@components/molecules/TextField";
 import { ITextFieldRef } from "@components/molecules/TextField/TextField";
@@ -28,15 +28,21 @@ import { GeneUIDesignSystemContext } from "@components/providers/GeneUIProvider"
 // Hooks
 import useDebouncedCallback from "@hooks/useDebounceCallback";
 
+// Constants
+import { KEYBOARD_KEY } from "@constants";
+
 import AdvancedSearchFilter from "./AdvancedSearchFilter/AdvancedSearchFilter";
 import AdvancedSearchItem from "./AdvancedSearchItem/AdvancedSearchItem";
 // Constants
-import { DEFAULT_DEBOUNCE_TIME } from "./constants";
+import { DEFAULT_DEBOUNCE_TIME, PANEL_FALLBACK_PLACEMENTS, PANEL_OPEN_KEYS } from "./constants";
 // Types
 import { AdvancedSearchFilterValues, AdvancedSearchSize, IAdvancedSearchFilter, IAdvancedSearchItem } from "./types";
 
 // Styles
 import "./AdvancedSearch.scss";
+
+const getFilterValues = (filterValues: AdvancedSearchFilterValues, id: string): string[] =>
+    Array.isArray(filterValues[id]) ? filterValues[id] : [];
 
 interface IAdvancedSearchProps {
     /**
@@ -47,14 +53,12 @@ interface IAdvancedSearchProps {
     /**
      * Size of the search panel. On mobile devices the panel always opens as a bottom sheet.<br>
      * `xLarge` — the filters are shown next to the results.<br>
-     * `medium` — the filters are opened by the filter button, in place of the results.<br>
-     * Possible values: `xLarge | medium`
-     * @default "xLarge"
+     * `medium` — the filters are opened by the filter button, in place of the results.
+     * @default "medium"
      */
     size?: AdvancedSearchSize;
     /**
-     * Side of the search field the panel is aligned to. By default it follows the document direction.<br>
-     * Possible values: `bottom-left | bottom-right`
+     * Side of the search field the panel is aligned to. By default it follows the document direction.
      */
     position?: "bottom-left" | "bottom-right";
     /**
@@ -67,7 +71,8 @@ interface IAdvancedSearchProps {
      */
     open?: boolean;
     /**
-     * The search text. Provide it together with `onChange` to control the search field.
+     * The search text. Provide it together with `onChange` to control the search field, and update it in `onChange`
+     * without a delay: a value that arrives later than `debounceTime` counts as changed from outside.
      */
     value?: string;
     /**
@@ -79,7 +84,8 @@ interface IAdvancedSearchProps {
      */
     placeholder?: string;
     /**
-     * Accessible name of the search field. The closed field has no visible label, so screen readers rely on it.
+     * Accessible name of the closed search field. It has no visible label, so screen readers rely on it.
+     * The field inside the panel is named by its `placeholder`.
      */
     "aria-label"?: string;
     /**
@@ -118,9 +124,9 @@ interface IAdvancedSearchProps {
      * Shows the "show more" button under the visible items: the `recentItems` while the search field is empty,
      * otherwise the `items`.
      */
-    hasMore?: boolean;
+    showMore?: boolean;
     /**
-     * Text of the "show more" buttons, of the items and of the filters.
+     * Text of the "show more" buttons, of the items and of the filters. Without it the buttons are empty.
      */
     showMoreText?: string;
     /**
@@ -130,6 +136,8 @@ interface IAdvancedSearchProps {
     filters?: IAdvancedSearchFilter[];
     /**
      * Selected option values by filter `id`. Provide it together with `onFilterChange` to control the filters.
+     * Values that match none of the current options are kept as they are: remove them yourself when the options
+     * depend on the search text.
      */
     filterValues?: AdvancedSearchFilterValues;
     /**
@@ -137,11 +145,12 @@ interface IAdvancedSearchProps {
      */
     defaultFilterValues?: AdvancedSearchFilterValues;
     /**
-     * Text of the filter button and title of the filters view. Used when the filters are not shown next to the results.
+     * Text of the filter button and title of the filters view. Used when the filters are not shown next to the results:
+     * in the `medium` size and on mobile devices. Without it the button shows only its icon and has no accessible name.
      */
     filterText?: string;
     /**
-     * Text of the button that applies the selection made in the filters view.
+     * Text of the button that applies the selection made in the filters view. Without it the button is empty.
      */
     applyText?: string;
     /**
@@ -164,11 +173,15 @@ interface IAdvancedSearchProps {
     onChange?: (value: string) => void;
     /**
      * Callback fired with the search text once the user stops typing for `debounceTime`, and right away when the text
-     * is cleared. Use it to request the results.
+     * is cleared. Use it to request the results.<br>
+     * It receives the text the search field shows. It is not fired when that text is the same as the last searched
+     * one, nor when `value` changes without typing, so a controlled `value` has to follow `onChange` within
+     * `debounceTime`.
      */
     onSearch?: (value: string) => void;
     /**
-     * Callback fired when the panel opens or closes.
+     * Callback fired when the panel opens or closes. With a controlled `open` it is a request, which can be fired
+     * again while `open` stays unchanged.
      */
     onOpenChange?: (open: boolean) => void;
     /**
@@ -192,7 +205,7 @@ interface IAdvancedSearchProps {
  */
 const AdvancedSearch: FC<IAdvancedSearchProps> = ({
     className,
-    size = "xLarge",
+    size = "medium",
     position,
     disabled,
     open,
@@ -208,7 +221,7 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
     loading,
     loadingText,
     emptyText,
-    hasMore,
+    showMore,
     showMoreText,
     filters = [],
     filterValues,
@@ -229,6 +242,9 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
     const triggerRef = useRef<HTMLDivElement | null>(null);
     const searchFieldRef = useRef<ITextFieldRef | null>(null);
     const backButtonRef = useRef<HTMLButtonElement | null>(null);
+    const listScrollbarRef = useRef<ScrollbarRefType | null>(null);
+    const closeEventRef = useRef<unknown>(null);
+    const isTypedChangeRef = useRef(false);
     const onSearchRef = useRef(onSearch);
     onSearchRef.current = onSearch;
     const [popoverProps, setPopoverProps] = useState<Record<string, unknown>>({});
@@ -244,10 +260,13 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
     const searchValue = value ?? internalValue;
     const appliedFilterValues = filterValues ?? internalFilterValues;
 
-    const typedValueRef = useRef(searchValue);
     const [searchedValue, setSearchedValue] = useState(searchValue);
     const [draftFilterValues, setDraftFilterValues] = useState(appliedFilterValues);
     const [isFiltersViewOpen, setIsFiltersViewOpen] = useState(false);
+    const searchValueRef = useRef(searchValue);
+    searchValueRef.current = searchValue;
+    const searchedValueRef = useRef(searchedValue);
+    searchedValueRef.current = searchedValue;
 
     const isMobile = !!breakpoint?.isMobileBreakpoint;
     const isRtl = document.dir === "rtl";
@@ -259,7 +278,7 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
     const hasFilterButton = hasFilters && isCompact;
     const showFiltersView = hasFilterButton && isFiltersViewOpen;
     const hasAppliedFilters = filters.some(({ id, options }) =>
-        (appliedFilterValues[id] || []).some((selectedValue) =>
+        getFilterValues(appliedFilterValues, id).some((selectedValue) =>
             options.some((option) => option.value === selectedValue)
         )
     );
@@ -267,37 +286,44 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
     const hasItems = !loading && !!visibleItems.length;
     const sectionTitle = isResultsView ? resultTitle : recentTitle;
 
-    const { debouncedCallback: debouncedSearch, clearDebounce } = useDebouncedCallback((text) => {
-        setSearchedValue(text as string);
-        onSearchRef.current?.(text as string);
+    const { debouncedCallback: debouncedSearch, clearDebounce } = useDebouncedCallback(() => {
+        const text = searchValueRef.current;
+        isTypedChangeRef.current = false;
+        if (text === searchedValueRef.current) return;
+
+        setSearchedValue(text);
+        onSearchRef.current?.(text);
     }, debounceTime);
 
     useEffect(() => clearDebounce, []);
 
     useLayoutEffect(() => {
-        if (value === undefined || value === typedValueRef.current) return;
+        const isTypedChange = isTypedChangeRef.current;
+        isTypedChangeRef.current = false;
+        if (isTypedChange && searchValue) return;
 
-        clearDebounce();
-        typedValueRef.current = value;
-        setSearchedValue(value);
-    }, [value]);
+        setSearchedValue(searchValue);
+        if (isTypedChange) onSearchRef.current?.(searchValue);
+    }, [searchValue]);
 
     useLayoutEffect(() => {
-        if (isOpen) {
-            setTriggerHeight(triggerRef.current?.offsetHeight ?? 0);
-            return;
-        }
+        listScrollbarRef.current?.scrollbarRef?.scrollToTop();
+    }, [isResultsView, searchedValue]);
 
-        setIsFiltersViewOpen(false);
+    useLayoutEffect(() => {
+        if (isOpen) setTriggerHeight(triggerRef.current?.offsetHeight ?? 0);
+    }, [isOpen, fieldSize]);
+
+    useLayoutEffect(() => {
+        if (!isOpen || !hasFilterButton) setIsFiltersViewOpen(false);
+    }, [isOpen, hasFilterButton]);
+
+    useLayoutEffect(() => {
         if (!disabled || !(open ?? internalOpen)) return;
 
         if (open === undefined) setInternalOpen(false);
         onOpenChange?.(false);
-    }, [isOpen, fieldSize]);
-
-    useLayoutEffect(() => {
-        if (!hasFilterButton) setIsFiltersViewOpen(false);
-    }, [hasFilterButton]);
+    }, [disabled]);
 
     const openChangeHandler = (nextOpen: boolean) => {
         if (disabled || nextOpen === isOpen) return;
@@ -305,8 +331,6 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
         if (open === undefined) setInternalOpen(nextOpen);
         onOpenChange?.(nextOpen);
     };
-
-    const focusTrigger = () => triggerRef.current?.focus();
 
     const focusPanelControl = () => {
         const control = showFiltersView ? backButtonRef.current : searchFieldRef.current?.getInputRef();
@@ -317,37 +341,28 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
         if (panelElement) focusPanelControl();
     }, [panelElement, showFiltersView]);
 
-    const popoverCloseHandler: IPopoverProps["onClose"] = (_, reason) => {
-        openChangeHandler(false);
-        if (reason === "escape-key") focusTrigger();
-    };
+    const popoverCloseHandler: IPopoverProps["onClose"] = (event) => {
+        if (event === closeEventRef.current) return;
 
-    const cancelHandler = () => {
+        closeEventRef.current = event;
         openChangeHandler(false);
-        focusTrigger();
     };
 
     const searchChangeHandler = (text: string) => {
-        typedValueRef.current = text;
+        isTypedChangeRef.current = true;
+        debouncedSearch();
         if (value === undefined) setInternalValue(text);
         onChange?.(text);
-
-        if (text) {
-            debouncedSearch(text);
-            return;
-        }
-
-        clearDebounce();
-        setSearchedValue(text);
-        onSearchRef.current?.(text);
     };
 
     const triggerKeyDownHandler = (event: KeyboardEvent<HTMLDivElement>) => {
         if (disabled) return;
 
-        const isTyping =
-            event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey;
-        if (!isTyping && !["Enter", " ", "ArrowDown"].includes(event.key)) return;
+        const isOpenKey = PANEL_OPEN_KEYS.includes(event.key);
+        const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
+        const isTyping = !isOpenKey && !showFiltersView && event.key.length === 1 && !hasModifier;
+        const isTabToPanel = isOpen && event.key === KEYBOARD_KEY.TAB && !event.shiftKey;
+        if (!isOpenKey && !isTyping && !isTabToPanel) return;
 
         event.preventDefault();
         if (isTyping) searchChangeHandler(searchValue + event.key);
@@ -355,7 +370,12 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
         openChangeHandler(true);
     };
 
+    const firstControlKeyDownHandler = (event: KeyboardEvent<HTMLElement>) => {
+        if (event.key === KEYBOARD_KEY.TAB && event.shiftKey) openChangeHandler(false);
+    };
+
     const filterValuesChangeHandler = (nextFilterValues: AdvancedSearchFilterValues) => {
+        listScrollbarRef.current?.scrollbarRef?.scrollToTop();
         if (filterValues === undefined) setInternalFilterValues(nextFilterValues);
         onFilterChange?.(nextFilterValues);
     };
@@ -379,7 +399,7 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
                 key={filter.id}
                 className="advancedSearch__filter"
                 filter={filter}
-                values={currentValues[filter.id] || []}
+                values={getFilterValues(currentValues, filter.id)}
                 showMoreText={showMoreText}
                 loadingText={loadingText}
                 isMobile={isMobile}
@@ -411,7 +431,7 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
         }
 
         return (
-            <Scrollbar>
+            <Scrollbar ref={listScrollbarRef}>
                 <ul className="advancedSearch__list">
                     {visibleItems.map((item) => (
                         <AdvancedSearchItem key={item.id} item={item} onClick={onItemClick} />
@@ -426,6 +446,7 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
         ref: triggerMergedRef,
         role: "button",
         "aria-label": ariaLabel,
+        "aria-disabled": disabled || undefined,
         tabIndex: disabled ? -1 : 0,
         onClick: () => openChangeHandler(!isOpen),
         onKeyDown: triggerKeyDownHandler
@@ -444,11 +465,13 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
                 autoComplete="off"
             />
             <Popover
-                open={isOpen}
+                open={isOpen && !!popoverProps.ref}
                 size="fitContent"
                 position={position || (isRtl ? "bottom-right" : "bottom-left")}
+                fallbackPlacements={PANEL_FALLBACK_PLACEMENTS}
                 margin={-triggerHeight}
                 withArrow={false}
+                withFocusManagement
                 setProps={setPopoverProps}
                 onClose={popoverCloseHandler}
             >
@@ -470,6 +493,7 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
                                         layout="text"
                                         aria-label={backAriaLabel}
                                         onClick={() => setIsFiltersViewOpen(false)}
+                                        onKeyDown={firstControlKeyDownHandler}
                                     />
                                     <span className="advancedSearch__filtersTitle ellipsis-text">{filterText}</span>
                                     <Button layout="text" onClick={filtersApplyHandler}>
@@ -497,9 +521,10 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
                                             searchChangeHandler(event.target.value)
                                         }
                                         onClear={() => searchChangeHandler("")}
+                                        onKeyDown={firstControlKeyDownHandler}
                                     />
                                     {isMobile && cancelText && (
-                                        <Button layout="text" onClick={cancelHandler}>
+                                        <Button layout="text" onClick={() => openChangeHandler(false)}>
                                             {cancelText}
                                         </Button>
                                     )}
@@ -523,7 +548,7 @@ const AdvancedSearch: FC<IAdvancedSearchProps> = ({
                                             </div>
                                         )}
                                         <div className="advancedSearch__results">{resultsRenderer()}</div>
-                                        {hasMore && hasItems && (
+                                        {showMore && hasItems && (
                                             <div className="advancedSearch__footer">
                                                 <Button
                                                     appearance="secondary"
