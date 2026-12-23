@@ -65,7 +65,7 @@ const meta: Meta<ITextFieldWithAddonProps> = {
         label: "Label",
         helperText: "Helper text",
         placeholder: "Placeholder",
-        addonConfig: { options: currencyOptions, defaultValue: "usd" }
+        addonConfig: { options: currencyOptions, defaultValue: "usd", "aria-label": "Currency" }
     }
 };
 
@@ -85,6 +85,7 @@ const WithIconsStory = (renderProps: ITextFieldWithAddonProps) => {
                 position: "before",
                 options: protocolOptions,
                 value: protocol,
+                "aria-label": "Protocol",
                 onChange: (option) => {
                     if (!Array.isArray(option)) setProtocol(option?.value ?? null);
                 }
@@ -114,6 +115,7 @@ export const MultiSelect: Story = {
             options: columnOptions,
             defaultValues: ["name", "email", "country"],
             placeholder: "Columns",
+            "aria-label": "Search columns",
             selectAllLabel: "Select all",
             clearLabel: "Clear"
         }

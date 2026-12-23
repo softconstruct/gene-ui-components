@@ -267,11 +267,30 @@ describe("TextFieldWithAddon ", () => {
         }
     );
 
-    it("should remove the disabled addon from tab order", () => {
-        setup.setProps({ addonConfig: { options }, disabled: true });
+    it.each<keyof ITextFieldWithAddonProps>(["disabled", "readOnly"])(
+        "should remove the addon from tab order when %s",
+        (state) => {
+            setup.setProps({ addonConfig: { options }, [state]: true });
 
-        expect(getAddon(setup).prop("tabIndex")).toBe(-1);
-        expect(getAddon(setup).prop("aria-disabled")).toBe(true);
+            expect(getAddon(setup).prop("tabIndex")).toBe(-1);
+            expect(getAddon(setup).prop("aria-disabled")).toBe(true);
+        }
+    );
+
+    it("renders the addon aria-label before the selected option or the placeholder", () => {
+        setup.setProps({ addonConfig: { options, "aria-label": "Currency", placeholder: "Choose" } });
+        expect(getAddon(setup).prop("aria-label")).toBe("Currency, Choose");
+
+        setup.setProps({ addonConfig: { options, "aria-label": "Currency", value: "option-1" } });
+        expect(getAddon(setup).prop("aria-label")).toBe("Currency, Option 1");
+    });
+
+    it("renders emptyText prop correctly", () => {
+        setup.setProps({ addonConfig: { options: [], emptyText: "Nothing here" } });
+
+        openAddon(setup);
+
+        expect(setup.find("div.empty").text()).toBe("Nothing here");
     });
 
     it("selects an option in single variant and closes the menu", () => {

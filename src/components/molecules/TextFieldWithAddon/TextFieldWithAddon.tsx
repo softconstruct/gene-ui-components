@@ -77,6 +77,14 @@ interface ITextFieldAddonConfig {
      */
     clearLabel?: string;
     /**
+     * Text shown in the menu when `options` is empty.
+     */
+    emptyText?: string;
+    /**
+     * Accessible name of the addon, e.g. `Currency`. Screen readers announce it before the selected option or the placeholder.
+     */
+    "aria-label"?: string;
+    /**
      * Called with the selected option (`single` variant), the selected options (`multi` variant), or `null`.
      */
     onChange?: (value: IDropdownOption | IDropdownOption[] | null) => void;
@@ -258,6 +266,8 @@ const TextFieldWithAddon = forwardRef<ITextFieldRef, ITextFieldWithAddonProps>(
                 placeholder={addonConfig.placeholder}
                 selectAllLabel={addonConfig.selectAllLabel}
                 clearLabel={addonConfig.clearLabel}
+                emptyText={addonConfig.emptyText}
+                aria-label={addonConfig["aria-label"]}
                 onChange={addonConfig.onChange}
                 disabled={disabled}
                 readOnly={readOnly}

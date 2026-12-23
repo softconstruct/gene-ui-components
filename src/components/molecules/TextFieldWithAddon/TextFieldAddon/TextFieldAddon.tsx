@@ -80,6 +80,14 @@ interface ITextFieldAddonProps {
      */
     readOnly?: boolean;
     /**
+     * Text shown in the menu when `options` is empty.
+     */
+    emptyText?: string;
+    /**
+     * Accessible name of the addon, e.g. `Currency`. Screen readers announce it before the selected option or the placeholder.
+     */
+    "aria-label"?: string;
+    /**
      * Called with the selected option (`single` variant), the selected options (`multi` variant), or `null`.
      */
     onChange?: (value: IDropdownOption | IDropdownOption[] | null) => void;
@@ -100,6 +108,8 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
     placeholder,
     selectAllLabel = DEFAULT_SELECT_ALL_LABEL,
     clearLabel = DEFAULT_CLEAR_LABEL,
+    emptyText,
+    "aria-label": ariaLabel,
     disabled,
     readOnly,
     onChange
@@ -154,6 +164,7 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
     }, [isMulti, selectedMultiOptions, selectedSingleOption, contentWidth]);
 
     const selectedLabel = [selectedView.visibleText, selectedView.suffixText].filter(Boolean).join(" ");
+    const accessibleName = [ariaLabel, selectedLabel || placeholder].filter(Boolean).join(", ") || undefined;
     const isInteractive = !disabled && !readOnly;
     const isRtl = typeof document !== "undefined" && document.dir === "rtl";
     const isMenuAlignedRight = (position === "after") !== isRtl;
@@ -199,9 +210,9 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
                     }
                 )}
                 role="button"
-                tabIndex={disabled ? -1 : 0}
-                aria-label={selectedLabel || placeholder}
-                aria-disabled={disabled}
+                tabIndex={isInteractive ? 0 : -1}
+                aria-label={accessibleName}
+                aria-disabled={!isInteractive}
                 onClick={toggleOpen}
                 onKeyDown={handleKeyDown}
             >
@@ -245,6 +256,7 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
                 clearLabel={clearLabel}
                 clearDisabled={clearDisabled}
                 onClear={clear}
+                emptyText={emptyText}
             />
         </>
     );
