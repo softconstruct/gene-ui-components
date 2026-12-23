@@ -28,7 +28,7 @@ import {
 import OTPFieldInput, { IOTPFieldInputProps } from "@components/molecules/OTPField/OTPFieldInput/OTPFieldInput";
 
 // Constants
-import { DIGITS_ONLY_OR_EMPTY, KEYBOARD_KEY } from "@constants";
+import { DIGITS_ONLY, KEYBOARD_KEY } from "@constants";
 
 // Styles
 import "./OTPField.scss";
@@ -226,7 +226,7 @@ const OTPField: FC<IOTPFieldProps> = ({
             }
 
             const digit = inputValue.slice(-1);
-            if (!DIGITS_ONLY_OR_EMPTY.test(digit)) return;
+            if (!DIGITS_ONLY.test(digit)) return;
 
             nextDigits[index] = digit;
             emitValueChange(nextDigits);
