@@ -134,6 +134,12 @@ export {
     DatePickerRangePreset,
     DatePickerRangePresetValue
 } from "./components/molecules/DatePicker";
+export {
+    default as TextFieldWithAddon,
+    ITextFieldWithAddonProps,
+    ITextFieldAddonConfig
+} from "./components/molecules/TextFieldWithAddon";
+export { default as PillGroup, IPillGroupProps } from "./components/molecules/PillGroup";
 
 // Organisms
 export {
