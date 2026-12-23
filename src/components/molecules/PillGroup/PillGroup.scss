@@ -1,0 +1,58 @@
+.pillGroup {
+    $this: &;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--guit-ref-spacing-xsmall);
+    min-width: 0;
+    max-width: 100%;
+
+    &__list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--guit-ref-spacing-xsmall);
+        list-style: none;
+
+        &_collapsible {
+            position: relative;
+            overflow: hidden;
+            box-sizing: content-box;
+            margin: calc(-1 * var(--guit-ref-spacing-4xsmall));
+            padding: var(--guit-ref-spacing-4xsmall);
+        }
+
+        &_size {
+            &_small {
+                height: var(--guit-sem-dimension-height-small);
+            }
+
+            &_medium {
+                height: var(--guit-sem-dimension-height-medium);
+            }
+        }
+    }
+
+    &__item {
+        display: inline-flex;
+        max-width: 100%;
+
+        &_value {
+            overflow: hidden;
+        }
+
+        &_hidden {
+            order: 1;
+            visibility: hidden;
+        }
+
+        &_sizer {
+            position: absolute;
+            visibility: hidden;
+        }
+    }
+
+    &__item #{ $this }__moreButton#{ $this }__moreButton {
+        min-width: var(--guit-sem-dimension-width-large);
+        padding-inline: var(--guit-ref-spacing-xsmall);
+    }
+}
