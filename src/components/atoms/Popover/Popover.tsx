@@ -80,7 +80,7 @@ type Positions =
     | "top-end"
     | "auto";
 
-export const correctPosition: Record<string, Positions> = {
+export const correctPosition = {
     "bottom-center": "bottom",
     "bottom-left": "bottom-start",
     "bottom-right": "bottom-end",
@@ -94,7 +94,7 @@ export const correctPosition: Record<string, Positions> = {
     "top-left": "top-start",
     "top-right": "top-end",
     auto: "auto"
-} as const;
+} as const satisfies Record<string, Positions>;
 
 type ArrowPositions = "left" | "right";
 
@@ -411,7 +411,6 @@ const Popover = forwardRef<IPopoverRef, IPopoverProps>(
             let bestPosition = correctPosition[position] as Placement;
             let leastOverlap = Infinity;
             let hasOverlap = false;
-            const preventPosition: Positions = correctPosition[currentPosition];
 
             const updatePopoverPosition = () => {
                 positions.forEach((possiblePositions) => {
@@ -431,7 +430,7 @@ const Popover = forwardRef<IPopoverRef, IPopoverProps>(
 
                 hasOverlap = leastOverlap > 0;
 
-                if (preventPosition !== bestPosition && !hasOverlap && !wosPosed.current.has(bestPosition)) {
+                if (currentPosition !== bestPosition && !hasOverlap && !wosPosed.current.has(bestPosition)) {
                     wosPosed.current.set(bestPosition, true);
 
                     setCurrentPosition(bestPosition);
