@@ -15,7 +15,7 @@ import Tooltip from "@components/molecules/Tooltip";
 import useEllipsisDetection from "@hooks/useEllipsisDetection";
 
 import { EXPANDER_COLUMN_ID, SELECTION_COLUMN_ID } from "../../constants";
-import { useDataTableContext, useDirMode } from "../../context";
+import { useDataTableContext } from "../../context";
 import { getCellContentStyle, getCellStyle } from "../../helper";
 import SelectionHeaderCell from "../SelectionHeaderCell/SelectionHeaderCell";
 
@@ -54,12 +54,10 @@ const ariaSortValues = { asc: "ascending", desc: "descending" } as const;
  * @returns A table header cell element containing the rendered column header, or an empty cell if it's a placeholder.
  */
 const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProps<TData, TValue>) => {
-    const dirMode = useDirMode();
     const { column } = header;
     const isExpanderHeader = column.id === EXPANDER_COLUMN_ID;
     const isSelectionHeader = column.id === SELECTION_COLUMN_ID;
     const isPinned = column.getIsPinned();
-    const isRTL = dirMode === "rtl";
     const explicitSize = column.columnDef.meta?.explicitSize;
     const label = flexRender(column.columnDef.header, header.getContext()) as string;
     const { isTableLoading, isSortingDisabled } = useDataTableContext<TData>();
@@ -82,7 +80,7 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
                 tableHeaderCell_selection: isSelectionHeader,
                 tableHeaderCell_pinned: isPinned
             })}
-            style={getCellStyle(explicitSize, offset, isPinned, isRTL)}
+            style={getCellStyle(explicitSize, offset, isPinned)}
         >
             {isSelectionHeader && (
                 <div className="tableHeaderCell__content" style={getCellContentStyle(explicitSize)}>

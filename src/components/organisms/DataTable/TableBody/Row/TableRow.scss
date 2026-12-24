@@ -86,18 +86,17 @@
             content: "";
             position: absolute;
             inset-block: 0;
+            inset-inline-end: 100%;
             width: 0.4rem;
             pointer-events: none;
             opacity: 0.4;
         }
 
-        [dir="ltr"] &::after {
-            right: 100%;
+        &_ltr::after {
             background: linear-gradient(to left, var(--guit-sem-color-raised-top-rgba), transparent);
         }
 
-        [dir="rtl"] &::after {
-            left: 100%;
+        &_rtl::after {
             background: linear-gradient(to right, var(--guit-sem-color-raised-top-rgba), transparent);
         }
     }
