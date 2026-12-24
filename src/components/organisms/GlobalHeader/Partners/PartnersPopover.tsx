@@ -230,7 +230,12 @@ const PartnersPopover: FC<IPartnersPopoverProps> = ({
                             <Text as="span" className="partnersPopover__nameTitle ellipsis-text">
                                 {title}
                             </Text>
-                            <Text as="span" className="partnersPopover__idTitle">
+                            <Text
+                                as="span"
+                                className={classNames("partnersPopover__idTitle", {
+                                    partnersPopover__idTitle_rtl: isRTL
+                                })}
+                            >
                                 {idName}
                             </Text>
                         </div>

@@ -118,17 +118,19 @@
         }
 
         #{ $this }__button {
-            [dir="ltr"] & {
-                &_large {
-                    border-top-left-radius: var(--guit-ref-radius-2xsmall);
-                    border-bottom-left-radius: var(--guit-ref-radius-2xsmall);
-                }
+            &_large {
+                border-start-start-radius: var(--guit-ref-radius-2xsmall);
+                border-end-start-radius: var(--guit-ref-radius-2xsmall);
+            }
 
-                &_medium {
-                    border-top-left-radius: var(--guit-ref-radius-3xsmall);
-                    border-bottom-left-radius: var(--guit-ref-radius-3xsmall);
-                }
+            &_medium {
+                border-start-start-radius: var(--guit-ref-radius-3xsmall);
+                border-end-start-radius: var(--guit-ref-radius-3xsmall);
+            }
+        }
 
+        &#{ $this }_ltr {
+            #{ $this }__button {
                 &:not(&#{ $this }__button_selected):not(&#{ $this }__button_error) {
                     box-shadow: calc(-1 * var(--guit-ref-border-width-thin)) 0 0 0
                         var(--guit-sem-color-border-neutral-2) inset;
@@ -144,18 +146,10 @@
                         inset;
                 }
             }
+        }
 
-            [dir="rtl"] & {
-                &_large {
-                    border-top-right-radius: var(--guit-ref-radius-2xsmall);
-                    border-bottom-right-radius: var(--guit-ref-radius-2xsmall);
-                }
-
-                &_medium {
-                    border-top-right-radius: var(--guit-ref-radius-3xsmall);
-                    border-bottom-right-radius: var(--guit-ref-radius-3xsmall);
-                }
-
+        &#{ $this }_rtl {
+            #{ $this }__button {
                 &:not(&#{ $this }__button_selected):not(&#{ $this }__button_error) {
                     box-shadow: var(--guit-ref-border-width-thin) 0 0 0 var(--guit-sem-color-border-neutral-2) inset;
                 }
@@ -201,7 +195,7 @@
         &_before::before {
             inset-inline-start: -0.2rem;
 
-            [dir="ltr"] & {
+            #{ $this }_ltr & {
                 background: linear-gradient(
                     90deg,
                     var(--guit-sem-color-background-neutral-1) 0%,
@@ -209,7 +203,7 @@
                 );
             }
 
-            [dir="rtl"] & {
+            #{ $this }_rtl & {
                 background: linear-gradient(
                     -90deg,
                     var(--guit-sem-color-background-neutral-1) 0%,
@@ -221,7 +215,7 @@
         &_after::after {
             inset-inline-end: -0.2rem;
 
-            [dir="ltr"] & {
+            #{ $this }_ltr & {
                 background: linear-gradient(
                     -90deg,
                     var(--guit-sem-color-background-neutral-1) 0%,
@@ -229,7 +223,7 @@
                 );
             }
 
-            [dir="rtl"] & {
+            #{ $this }_rtl & {
                 background: linear-gradient(
                     90deg,
                     var(--guit-sem-color-background-neutral-1) 0%,

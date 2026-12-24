@@ -1426,8 +1426,10 @@ describe("Table Component - column sizing", () => {
             await resizeObservedHeader(observed[0], 120);
             wrapper.update();
 
-            expect(wrapper.find("thead th").at(1).prop("style")).toEqual({ left: "120px" });
-            expect(wrapper.find("tbody tr.tableRow").first().find("td").at(1).prop("style")).toEqual({ left: "120px" });
+            expect(wrapper.find("thead th").at(1).prop("style")).toEqual({ insetInlineStart: "120px" });
+            expect(wrapper.find("tbody tr.tableRow").first().find("td").at(1).prop("style")).toEqual({
+                insetInlineStart: "120px"
+            });
 
             wrapper.unmount();
         } finally {
@@ -1449,7 +1451,7 @@ describe("Table Component - column sizing", () => {
 
             await resizeObservedHeader(observed[0], 120);
             wrapper.update();
-            expect(wrapper.find("thead th").at(1).prop("style")).toEqual({ left: "120px" });
+            expect(wrapper.find("thead th").at(1).prop("style")).toEqual({ insetInlineStart: "120px" });
 
             // "Id" gets an explicit size: it is no longer observed and its measured width stops overriding the size
             observed.length = 0;
@@ -1464,7 +1466,7 @@ describe("Table Component - column sizing", () => {
             });
             wrapper.update();
 
-            expect(wrapper.find("thead th").at(1).prop("style")).toEqual({ left: "80px" });
+            expect(wrapper.find("thead th").at(1).prop("style")).toEqual({ insetInlineStart: "80px" });
             // "Name" lost its explicit size, so it is observed now
             expect(observed.map(({ target }) => target.textContent)).toEqual(["Email", "Name"]);
 
