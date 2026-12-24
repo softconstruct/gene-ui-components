@@ -323,6 +323,7 @@ const TextField = forwardRef<ITextFieldRef, ITextFieldProps>(
         const paddedClassesForIcon = {
             textField__wrapper_readOnly: readOnly && !disabled,
             textField__wrapper_trigger: isTriggerInput,
+            textField__wrapper_trigger_disabled: isTriggerInput && mergedPopoverProps["aria-disabled"] === true,
             textField__wrapper_disabled: disabled,
             textField__wrapper_error: status === "error",
             textField__wrapper_withIcons: IconBefore && iconAfter,

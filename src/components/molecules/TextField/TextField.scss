@@ -159,6 +159,10 @@
 
         &_trigger {
             user-select: none;
+
+            &_disabled {
+                cursor: default;
+            }
         }
 
         &_error {

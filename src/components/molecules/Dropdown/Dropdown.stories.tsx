@@ -225,6 +225,21 @@ const dropdownCases: DropdownCase[] = [
         searchable: true,
         helperText: "Custom filter: starts-with match on label.",
         RenderComponent: CustomFilterStory
+    },
+    { key: "readOnly", label: "Read only", readOnly: true, defaultValue: "product-design" },
+    {
+        key: "readOnlyMultiSelect",
+        label: "Read only multi select",
+        readOnly: true,
+        variant: "multi",
+        defaultValues: ["product-design", "frontend-engineering"]
+    },
+    { key: "readOnlyEmpty", label: "Read only without value", readOnly: true },
+    {
+        key: "readOnlyMultiSelectEmpty",
+        label: "Read only multi select without value",
+        readOnly: true,
+        variant: "multi"
     }
 ];
 

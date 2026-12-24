@@ -87,6 +87,14 @@
         }
     }
 
+    &_readOnly {
+        cursor: default;
+
+        #{ $this }__action {
+            cursor: default;
+        }
+    }
+
     &__action {
         flex: 1;
         min-width: 0;

@@ -19,6 +19,7 @@ export interface IDropdownItemProps {
     variant: DropdownVariant;
     selected?: boolean;
     disabled?: boolean;
+    readOnly?: boolean;
     Icon?: FC<IconProps>;
     size?: DropdownSize;
     infoText?: string;
@@ -34,6 +35,7 @@ const DropdownItem: FC<IDropdownItemProps> = ({
     variant,
     selected,
     disabled,
+    readOnly,
     Icon,
     size = "medium",
     infoText,
@@ -50,6 +52,7 @@ const DropdownItem: FC<IDropdownItemProps> = ({
                 {
                     dropdownItem_single_selected: variant === "single" && selected,
                     dropdownItem_disabled: disabled,
+                    dropdownItem_readOnly: readOnly,
                     dropdownItem_multi: variant === "multi",
                     dropdownItem_single: variant === "single"
                 },
@@ -67,7 +70,7 @@ const DropdownItem: FC<IDropdownItemProps> = ({
                 ref={buttonRef}
             >
                 <span className="dropdownItem__main">
-                    {variant === "multi" && (
+                    {variant === "multi" && !readOnly && (
                         <Checkbox checked={selected} disabled={disabled} className="dropdownItem__checkbox" />
                     )}
                     {Icon ? (
