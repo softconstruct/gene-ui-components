@@ -55,10 +55,6 @@ export interface ITableBodyCellProps<TData, TValue> {
      */
     width: number;
     /**
-     * Actual rtl/ltr mode.
-     */
-    dirMode: string;
-    /**
      * Snapshot of `cell.getValue()` captured by the parent at render time.
      * Not read during render (the live `cell` context is used instead) — it exists
      * so the memo invalidates when a data value changes in place.
@@ -121,7 +117,6 @@ const TableBodyCell = <TData, TValue>({
     isPinned,
     offset,
     width,
-    dirMode,
     copyValue,
     isCellEditing,
     isEditDisabled,
@@ -131,7 +126,6 @@ const TableBodyCell = <TData, TValue>({
 }: ITableBodyCellProps<TData, TValue>) => {
     const isExpanderCell = cell.column.id === EXPANDER_COLUMN_ID;
     const isSelectionCell = cell.column.id === SELECTION_COLUMN_ID;
-    const isRTL = dirMode === "rtl";
     const explicitSize = cell.column.columnDef.meta?.explicitSize;
 
     const handleEditValueChange = (value: unknown) =>
@@ -151,7 +145,7 @@ const TableBodyCell = <TData, TValue>({
                 tableBodyCell_pinned: isPinned,
                 tableBodyCell_editing: isCellEditing
             })}
-            style={getCellStyle(explicitSize, offset, isPinned, isRTL)}
+            style={getCellStyle(explicitSize, offset, isPinned)}
         >
             <CellWidthContext.Provider value={width}>
                 <div className="tableBodyCell__content" style={getCellContentStyle(explicitSize)}>

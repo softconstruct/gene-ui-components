@@ -117,18 +117,20 @@
             padding: 0.2rem;
         }
 
+        #{ $this }__button {
+            &_large {
+                border-start-start-radius: var(--guit-ref-radius-2xsmall);
+                border-end-start-radius: var(--guit-ref-radius-2xsmall);
+            }
+
+            &_medium {
+                border-start-start-radius: var(--guit-ref-radius-3xsmall);
+                border-end-start-radius: var(--guit-ref-radius-3xsmall);
+            }
+        }
+
         &#{ $this }_ltr {
             #{ $this }__button {
-                &_large {
-                    border-top-left-radius: var(--guit-ref-radius-2xsmall);
-                    border-bottom-left-radius: var(--guit-ref-radius-2xsmall);
-                }
-
-                &_medium {
-                    border-top-left-radius: var(--guit-ref-radius-3xsmall);
-                    border-bottom-left-radius: var(--guit-ref-radius-3xsmall);
-                }
-
                 &:not(&#{ $this }__button_selected):not(&#{ $this }__button_error) {
                     box-shadow: calc(-1 * var(--guit-ref-border-width-thin)) 0 0 0
                         var(--guit-sem-color-border-neutral-2) inset;
@@ -148,16 +150,6 @@
 
         &#{ $this }_rtl {
             #{ $this }__button {
-                &_large {
-                    border-top-right-radius: var(--guit-ref-radius-2xsmall);
-                    border-bottom-right-radius: var(--guit-ref-radius-2xsmall);
-                }
-
-                &_medium {
-                    border-top-right-radius: var(--guit-ref-radius-3xsmall);
-                    border-bottom-right-radius: var(--guit-ref-radius-3xsmall);
-                }
-
                 &:not(&#{ $this }__button_selected):not(&#{ $this }__button_error) {
                     box-shadow: var(--guit-ref-border-width-thin) 0 0 0 var(--guit-sem-color-border-neutral-2) inset;
                 }

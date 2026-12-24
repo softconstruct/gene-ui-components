@@ -123,7 +123,6 @@ const TableRow = <TData,>({
                             isPinned={isPinned}
                             offset={offset}
                             width={cell.column.getSize()}
-                            dirMode={dirMode}
                             value={value}
                             rowData={row.original}
                             copyValue={copyValue}
