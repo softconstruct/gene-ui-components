@@ -140,6 +140,17 @@ export {
     ITextFieldAddonConfig
 } from "./components/molecules/TextFieldWithAddon";
 export { default as PillGroup, IPillGroupProps } from "./components/molecules/PillGroup";
+export {
+    default as AdvancedSearch,
+    AdvancedSearchFilterValues,
+    AdvancedSearchSize,
+    IAdvancedSearchFilter,
+    IAdvancedSearchFilterOption,
+    IAdvancedSearchItem,
+    IAdvancedSearchItemAction,
+    IAdvancedSearchItemContent,
+    IAdvancedSearchProps
+} from "./components/molecules/AdvancedSearch";
 
 // Organisms
 export {
