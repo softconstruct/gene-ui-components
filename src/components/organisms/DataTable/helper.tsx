@@ -38,7 +38,6 @@ export interface ICellProps<TData, TValue> {
      * Rendered width (px) of the cell's column, as measured by its header cell.
      */
     width: number;
-    dirMode: string;
     /**
      * Snapshot of `cell.getValue()` captured by the parent at render time.
      * Keeps memoized cells from going stale when data values change in place.
@@ -84,14 +83,13 @@ export interface ICellProps<TData, TValue> {
 export const getCellStyle = (
     explicitSize: number | undefined,
     offset: number,
-    isPinned: boolean | string | undefined,
-    isRTL: boolean
+    isPinned: boolean | string | undefined
 ): CSSProperties | undefined => {
     const roundedOffset = `${Math.round(offset)}px`;
 
     const style: CSSProperties = {
         ...(explicitSize !== undefined && { width: `${explicitSize}px` }),
-        ...(isPinned && (isRTL ? { right: roundedOffset } : { left: roundedOffset }))
+        ...(isPinned && { insetInlineStart: roundedOffset })
     };
 
     return Object.keys(style).length ? style : undefined;
@@ -134,7 +132,6 @@ export const areCellsEqual = <TData, TValue>(prev: ICellProps<TData, TValue>, ne
     prev.isPinned === next.isPinned &&
     prev.offset === next.offset &&
     prev.width === next.width &&
-    prev.dirMode === next.dirMode &&
     prev.value === next.value &&
     prev.rowData === next.rowData &&
     prev.copyValue === next.copyValue &&

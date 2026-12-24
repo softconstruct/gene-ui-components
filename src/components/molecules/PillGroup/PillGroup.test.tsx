@@ -16,6 +16,12 @@ const MORE_BUTTON = "li:not(.pillGroup__item_sizer) button";
 
 const ITEM_WIDTH = 50;
 
+const getPopoverPillTexts = (wrapper: ReactWrapper<IPillGroupProps>) =>
+    wrapper
+        .find("div.popover")
+        .find(VISIBLE_PILL)
+        .map((pill) => pill.text());
+
 /**
  * jsdom has no layout: gives every list item the same width and the list the given one.
  */
@@ -64,15 +70,37 @@ describe("PillGroup", () => {
         expect(setup.find(MORE_BUTTON).exists()).toBeFalsy();
     });
 
-    it("opens a popover with all the pills", () => {
+    it("opens a popover with the collapsed pills only", () => {
         setup.setProps({ maxVisible: 3 });
         expect(setup.find("div.popover").exists()).toBeFalsy();
 
         setup.find(MORE_BUTTON).simulate("click");
 
-        const popover = setup.find("div.popover");
-        expect(popover.find(VISIBLE_PILL).map((pill) => pill.text())).toEqual(currencies);
-        expect(popover.find(".popover__header").exists()).toBeFalsy();
+        expect(getPopoverPillTexts(setup)).toEqual(["GBP", "CHF"]);
+        expect(setup.find("div.popover .popover__header").exists()).toBeFalsy();
+    });
+
+    it("opens a popover with the pills that don't fit", () => {
+        const rectSpy = mockListWidth(() => 150);
+        const group = mount(<PillGroup>{pills}</PillGroup>, { wrappingComponent: GeneUIProvider });
+
+        group.find(MORE_BUTTON).simulate("click");
+
+        expect(getPopoverPillTexts(group)).toEqual(["EUR", "GBP", "CHF"]);
+
+        group.unmount();
+        rectSpy.mockRestore();
+    });
+
+    it("updates the opened popover when the collapsed pills change", () => {
+        setup.setProps({ maxVisible: 3 });
+        setup.find(MORE_BUTTON).simulate("click");
+
+        setup.setProps({ maxVisible: 1 });
+        expect(getPopoverPillTexts(setup)).toEqual(["USD", "EUR", "GBP", "CHF"]);
+
+        setup.setProps({ maxVisible: currencies.length });
+        expect(setup.find("div.popover").exists()).toBeFalsy();
     });
 
     it.each([

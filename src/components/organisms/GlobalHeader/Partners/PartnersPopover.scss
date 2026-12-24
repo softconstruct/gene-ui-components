@@ -40,7 +40,7 @@
         flex: none;
         color: var(--guit-sem-color-foreground-neutral-1);
 
-        [dir="rtl"] & {
+        &_rtl {
             font-weight: var(--guit-sem-font-label-medium-default-semibold-font-weight);
             color: var(--guit-sem-color-foreground-disabled);
         }

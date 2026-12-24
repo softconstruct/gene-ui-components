@@ -91,6 +91,7 @@ const TableRow = <TData,>({
     onCellChange
 }: ITableRowProps<TData>) => {
     const dirMode = useDirMode();
+    const isRTL = dirMode === "rtl";
     const drafts = rowEditValues as Record<string, unknown> | undefined;
     const rowStatus = getRowStatus?.(row.original);
     const isRowExpanded = row.getIsExpanded();
@@ -122,7 +123,6 @@ const TableRow = <TData,>({
                             isPinned={isPinned}
                             offset={offset}
                             width={cell.column.getSize()}
-                            dirMode={dirMode}
                             value={value}
                             rowData={row.original}
                             copyValue={copyValue}
@@ -137,7 +137,12 @@ const TableRow = <TData,>({
 
                 {rowActions?.length ? (
                     <td className="tableRow__actionsWrapper">
-                        <div className="tableRow__actions">
+                        <div
+                            className={classNames("tableRow__actions", {
+                                tableRow__actions_rtl: isRTL,
+                                tableRow__actions_ltr: !isRTL
+                            })}
+                        >
                             {rowActions.map(({ Icon, title, onClick, disabled }, index) => {
                                 const resolvedDisabled =
                                     typeof disabled === "function" ? disabled(row.original) : disabled;
