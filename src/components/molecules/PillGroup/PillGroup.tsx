@@ -34,7 +34,7 @@ interface IPillGroupProps {
     children: ReactNode;
     /**
      * The maximum number of visible pills, even when there is space for more.
-     * The pills always stay in one line: the ones that don't fit are collapsed into the `+N...` button, which opens a popover with all the pills.
+     * The pills always stay in one line: the ones that don't fit are collapsed into the `+N...` button, which opens a popover with the collapsed pills.
      * At least one pill is always visible.
      */
     maxVisible?: number;
@@ -133,7 +133,7 @@ const PillGroup: FC<IPillGroupProps> = ({
                     >
                         <PopoverBody>
                             <ul className="pillGroup__list" aria-label={label}>
-                                {renderPills(pills)}
+                                {renderPills(pills.slice(visibleCount))}
                             </ul>
                         </PopoverBody>
                     </Popover>
