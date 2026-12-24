@@ -10,7 +10,7 @@ import PaginationButton from "@components/molecules/Pagination/PaginationButton"
 import TextField from "@components/molecules/TextField";
 
 // Helpers
-import { allowOnlyDigits } from "../../../helpers";
+import { allowOnlyDigitsOrEmpty } from "../../../helpers";
 
 // Styles
 import "./Pagination.scss";
@@ -222,7 +222,7 @@ const Pagination: FC<IPaginationProps> = ({
         if (disabled) return;
 
         const inputValue = e.currentTarget.value;
-        const isNumericValue = allowOnlyDigits(inputValue);
+        const isNumericValue = allowOnlyDigitsOrEmpty(inputValue);
         if (!isNumericValue) return;
 
         setGoToPageValue(+inputValue);
