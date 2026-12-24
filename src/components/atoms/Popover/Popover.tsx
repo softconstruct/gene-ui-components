@@ -411,7 +411,6 @@ const Popover = forwardRef<IPopoverRef, IPopoverProps>(
             let bestPosition = correctPosition[position] as Placement;
             let leastOverlap = Infinity;
             let hasOverlap = false;
-            const preventPosition: Positions = correctPosition[currentPosition as keyof typeof correctPosition];
 
             const updatePopoverPosition = () => {
                 positions.forEach((possiblePositions) => {
@@ -431,7 +430,7 @@ const Popover = forwardRef<IPopoverRef, IPopoverProps>(
 
                 hasOverlap = leastOverlap > 0;
 
-                if (preventPosition !== bestPosition && !hasOverlap && !wosPosed.current.has(bestPosition)) {
+                if (currentPosition !== bestPosition && !hasOverlap && !wosPosed.current.has(bestPosition)) {
                     wosPosed.current.set(bestPosition, true);
 
                     setCurrentPosition(bestPosition);
