@@ -934,6 +934,8 @@ describe("Table Component - Manage Columns Integration", () => {
 
         const selectAll = setup.find(".manageColumnsPopover__selectAll").find(Checkbox);
         expect(selectAll.prop("disabled")).toBe(true);
+        expect(selectAll.prop("checked")).toBe(true);
+        expect(selectAll.prop("indeterminate")).toBe(false);
     });
 
     it("disables the checkbox, pin and drag handle of a disabled column", async () => {
@@ -1025,6 +1027,39 @@ describe("Table Component - Manage Columns Integration", () => {
         const selectAll = setup.find(".manageColumnsPopover__selectAll").find(Checkbox);
         expect(selectAll.prop("disabled")).toBe(true);
     });
+
+    it.each([
+        { state: "checked", hiddenCount: 0, checked: true, indeterminate: false },
+        { state: "indeterminate", hiddenCount: 1, checked: false, indeterminate: true },
+        { state: "unchecked", hiddenCount: mockColumns.length, checked: false, indeterminate: false }
+    ])(
+        "renders the disabled select-all $state when $hiddenCount of the disabled columns are hidden",
+        async ({ hiddenCount, checked, indeterminate }) => {
+            await act(async () => {
+                setup.setProps({
+                    columns: mockColumns.map((column, index) => ({ ...column, defaultVisible: index >= hiddenCount })),
+                    manageColumnsConfig: {
+                        visible: true,
+                        disabledColumns: mockColumns.map((column) => (column.id ?? column.accessorKey) as string)
+                    }
+                });
+            });
+            setup.update();
+
+            await act(async () => {
+                setup
+                    .find(Button)
+                    .filterWhere((b) => b.text().includes("Manage columns"))
+                    .simulate("click");
+            });
+            setup.update();
+
+            const selectAll = setup.find(".manageColumnsPopover__selectAll").find(Checkbox);
+            expect(selectAll.prop("disabled")).toBe(true);
+            expect(selectAll.prop("checked")).toBe(checked);
+            expect(selectAll.prop("indeterminate")).toBe(indeterminate);
+        }
+    );
 
     it("renders a disabled non-hideable column with a lock and disabled actions", async () => {
         const firstColId = mockColumns[0].accessorKey as string;
