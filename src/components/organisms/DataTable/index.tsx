@@ -4,6 +4,7 @@ export {
     DataTableColumn,
     DataTableColumnType,
     DataTableEditValues,
+    DataTableGetRowActions,
     DataTableGetRowStatus,
     DataTableRenderCellArgs,
     DataTableRenderEditCellArgs,
