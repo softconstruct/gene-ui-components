@@ -12,6 +12,7 @@ import Empty from "@components/molecules/Empty";
 import { IMenuItemProps, Menu } from "@components/molecules/Menu";
 import Pagination from "@components/molecules/Pagination";
 import TextField from "@components/molecules/TextField";
+import Tooltip from "@components/molecules/Tooltip";
 import { INITIAL_PAGE_SIZE } from "@components/organisms/DataTable/constants";
 import Toolbar from "@components/organisms/DataTable/Toolbar/Toolbar";
 import {
@@ -597,6 +598,9 @@ describe("Table Component - body cell memoization", () => {
 
 describe("Table Component - Manage Columns Integration", () => {
     let setup: ReactWrapper<IDataTableProps<MockDataType>>;
+    const withNonHideableFirstColumn = mockColumns.map((column, index) =>
+        index === 0 ? { ...column, hideable: false } : column
+    );
 
     beforeEach(async () => {
         await act(async () => {
@@ -732,12 +736,215 @@ describe("Table Component - Manage Columns Integration", () => {
         expect(headerCells.first().hasClass("tableHeaderCell_expander")).toBeTruthy();
     });
 
-    it("locks only the visibility of a disabled column, it can still be pinned", async () => {
+    it("replaces the checkbox of a non-hideable column with a lock, it can still be pinned", async () => {
+        await act(async () => {
+            setup.setProps({ columns: withNonHideableFirstColumn });
+        });
+        setup.update();
+
+        await act(async () => {
+            setup
+                .find(Button)
+                .filterWhere((b) => b.text().includes("Manage columns"))
+                .simulate("click");
+        });
+        setup.update();
+
+        const firstItem = setup.find(".manageColumnListItem").first();
+        expect(firstItem.find(".manageColumnListItem__lock").exists()).toBe(true);
+        expect(firstItem.find("input[type='checkbox']").exists()).toBe(false);
+        expect(firstItem.text()).toContain(mockColumns[0].header);
+        expect(firstItem.hasClass("manageColumnListItem_disabled")).toBe(false);
+
+        const firstPinAction = setup.find(".manageColumnListItem__pinAction").first();
+        await act(async () => {
+            firstPinAction.simulate("click");
+        });
+        setup.update();
+
+        const saveButton = setup.find(Button).filterWhere((b) => b.text().includes("Save"));
+        expect(saveButton.prop("disabled")).toBe(false);
+    });
+
+    it("renders nonHideableColumnTooltip prop correctly", async () => {
+        await act(async () => {
+            setup.setProps({
+                columns: withNonHideableFirstColumn,
+                manageColumnsConfig: { visible: true, texts: { nonHideableColumnTooltip: "Always shown" } }
+            });
+        });
+        setup.update();
+
+        await act(async () => {
+            setup
+                .find(Button)
+                .filterWhere((b) => b.text().includes("Manage columns"))
+                .simulate("click");
+        });
+        setup.update();
+
+        const lock = setup.find(".manageColumnListItem__lock").first();
+        expect(lock.prop("role")).toBe("img");
+        expect(lock.prop("aria-label")).toBe("Always shown");
+
+        const lockTooltip = setup.find(".manageColumnListItem").first().find(Tooltip).first();
+        expect(lockTooltip.prop("text")).toBe("Always shown");
+        expect(lockTooltip.prop("isVisible")).toBe(true);
+        expect(lockTooltip.find(".manageColumnListItem__locked").text()).toContain(mockColumns[0].header);
+    });
+
+    it("hides the lock from assistive technology without nonHideableColumnTooltip", async () => {
+        await act(async () => {
+            setup.setProps({ columns: withNonHideableFirstColumn });
+        });
+        setup.update();
+
+        await act(async () => {
+            setup
+                .find(Button)
+                .filterWhere((b) => b.text().includes("Manage columns"))
+                .simulate("click");
+        });
+        setup.update();
+
+        const lock = setup.find(".manageColumnListItem__lock").first();
+        expect(lock.prop("aria-hidden")).toBe(true);
+        expect(lock.prop("role")).toBeUndefined();
+        expect(setup.find(".manageColumnListItem").first().find(Tooltip).first().prop("isVisible")).toBe(false);
+    });
+
+    it("always shows a non-hideable column, even with defaultVisible=false", async () => {
+        await act(async () => {
+            setup.setProps({
+                columns: mockColumns.map((column, index) =>
+                    index === 0 ? { ...column, hideable: false, defaultVisible: false } : column
+                )
+            });
+        });
+        setup.update();
+
+        expect(setup.find("thead th").length).toBe(mockColumns.length);
+
+        await act(async () => {
+            setup
+                .find(Button)
+                .filterWhere((b) => b.text().includes("Manage columns"))
+                .simulate("click");
+        });
+        setup.update();
+
+        const selectAll = setup.find(".manageColumnsPopover__selectAll").find(Checkbox);
+        expect(selectAll.prop("checked")).toBe(true);
+        expect(selectAll.prop("indeterminate")).toBe(false);
+        expect(selectAll.prop("disabled")).toBe(false);
+    });
+
+    it("shows a column again once it stops being hideable", async () => {
+        const firstColId = mockColumns[0].accessorKey as string;
+
+        await act(async () => {
+            setup
+                .find(Button)
+                .filterWhere((b) => b.text().includes("Manage columns"))
+                .simulate("click");
+        });
+        setup.update();
+
+        const checkbox = setup.find(Checkbox).filterWhere((c) => `${c.prop("id")}`.endsWith(`-${firstColId}`));
+        await act(async () => {
+            checkbox.prop("onChange")();
+        });
+        setup.update();
+
+        await act(async () => {
+            setup
+                .find(Button)
+                .filterWhere((b) => b.text().includes("Save"))
+                .simulate("click");
+        });
+        setup.update();
+
+        expect(setup.find("thead th").length).toBe(mockColumns.length - 1);
+
+        await act(async () => {
+            setup.setProps({ columns: withNonHideableFirstColumn });
+        });
+        setup.update();
+
+        expect(setup.find("thead th").length).toBe(mockColumns.length);
+    });
+
+    it("keeps a non-hideable column when 'All Columns' is unchecked and saved", async () => {
+        const onSelectAllColumnsVisibility = jest.fn();
+        const onSave = jest.fn();
         const firstColId = mockColumns[0].accessorKey as string;
 
         await act(async () => {
             setup.setProps({
-                manageColumnsConfig: { visible: true, disabledColumns: [firstColId] }
+                columns: withNonHideableFirstColumn,
+                manageColumnsConfig: { visible: true, onSelectAllColumnsVisibility, onSave }
+            });
+        });
+        setup.update();
+
+        await act(async () => {
+            setup
+                .find(Button)
+                .filterWhere((b) => b.text().includes("Manage columns"))
+                .simulate("click");
+        });
+        setup.update();
+
+        const selectAll = setup.find(Checkbox).filterWhere((c) => `${c.prop("id")}`.endsWith("-selectAll"));
+        const onSelectAllChange = selectAll.prop("onChange") as (e: { target: { checked: boolean } }) => void;
+        await act(async () => {
+            onSelectAllChange({ target: { checked: false } });
+        });
+        setup.update();
+
+        const [, toggledColumnIds] = onSelectAllColumnsVisibility.mock.calls[0];
+        expect(toggledColumnIds).not.toContain(firstColId);
+        expect(toggledColumnIds.length).toBe(mockColumns.length - 1);
+
+        await act(async () => {
+            setup
+                .find(Button)
+                .filterWhere((b) => b.text().includes("Save"))
+                .simulate("click");
+        });
+        setup.update();
+
+        expect(setup.find("thead th").length).toBe(1);
+        expect(onSave.mock.calls[0][0].visibilityChanges).not.toHaveProperty(firstColId);
+    });
+
+    it("disables select-all when no listed column is hideable", async () => {
+        await act(async () => {
+            setup.setProps({ columns: mockColumns.map((column) => ({ ...column, hideable: false })) });
+        });
+        setup.update();
+
+        await act(async () => {
+            setup
+                .find(Button)
+                .filterWhere((b) => b.text().includes("Manage columns"))
+                .simulate("click");
+        });
+        setup.update();
+
+        const selectAll = setup.find(".manageColumnsPopover__selectAll").find(Checkbox);
+        expect(selectAll.prop("disabled")).toBe(true);
+        expect(selectAll.prop("checked")).toBe(true);
+        expect(selectAll.prop("indeterminate")).toBe(false);
+    });
+
+    it("disables the checkbox, pin and drag handle of a disabled column", async () => {
+        const firstColId = mockColumns[0].accessorKey as string;
+        const onColumnPin = jest.fn();
+
+        await act(async () => {
+            setup.setProps({
+                manageColumnsConfig: { visible: true, disabledColumns: [firstColId], onColumnPin }
             });
         });
         setup.update();
@@ -751,20 +958,25 @@ describe("Table Component - Manage Columns Integration", () => {
         setup.update();
 
         const firstItem = setup.find(".manageColumnListItem").first();
+        expect(firstItem.hasClass("manageColumnListItem_disabled")).toBe(true);
         expect(firstItem.find("input[type='checkbox']").prop("disabled")).toBe(true);
-        expect(firstItem.hasClass("manageColumnListItem_disabled")).toBe(false);
+        expect(firstItem.find(".manageColumnListItem__pinAction").prop("aria-disabled")).toBe(true);
+        expect(firstItem.find(".manageColumnListItem__dragHandle").prop("aria-disabled")).toBe(true);
 
-        const firstPinAction = setup.find(".manageColumnListItem__pinAction").first();
+        const secondItem = setup.find(".manageColumnListItem").at(1);
+        expect(secondItem.hasClass("manageColumnListItem_disabled")).toBe(false);
+
         await act(async () => {
-            firstPinAction.simulate("click");
+            firstItem.find(".manageColumnListItem__pinAction").simulate("click");
         });
         setup.update();
 
+        expect(onColumnPin).not.toHaveBeenCalled();
         const saveButton = setup.find(Button).filterWhere((b) => b.text().includes("Save"));
-        expect(saveButton.prop("disabled")).toBe(false);
+        expect(saveButton.prop("disabled")).toBe(true);
     });
 
-    it("keeps select-all fully checked when a disabled column is hidden", async () => {
+    it("keeps a disabled column hidden and select-all fully checked", async () => {
         const firstColId = mockColumns[0].accessorKey as string;
 
         await act(async () => {
@@ -776,6 +988,8 @@ describe("Table Component - Manage Columns Integration", () => {
             });
         });
         setup.update();
+
+        expect(setup.find("thead th").length).toBe(mockColumns.length - 1);
 
         await act(async () => {
             setup
@@ -812,6 +1026,64 @@ describe("Table Component - Manage Columns Integration", () => {
 
         const selectAll = setup.find(".manageColumnsPopover__selectAll").find(Checkbox);
         expect(selectAll.prop("disabled")).toBe(true);
+    });
+
+    it.each([
+        { state: "checked", hiddenCount: 0, checked: true, indeterminate: false },
+        { state: "indeterminate", hiddenCount: 1, checked: false, indeterminate: true },
+        { state: "unchecked", hiddenCount: mockColumns.length, checked: false, indeterminate: false }
+    ])(
+        "renders the disabled select-all $state when $hiddenCount of the disabled columns are hidden",
+        async ({ hiddenCount, checked, indeterminate }) => {
+            await act(async () => {
+                setup.setProps({
+                    columns: mockColumns.map((column, index) => ({ ...column, defaultVisible: index >= hiddenCount })),
+                    manageColumnsConfig: {
+                        visible: true,
+                        disabledColumns: mockColumns.map((column) => (column.id ?? column.accessorKey) as string)
+                    }
+                });
+            });
+            setup.update();
+
+            await act(async () => {
+                setup
+                    .find(Button)
+                    .filterWhere((b) => b.text().includes("Manage columns"))
+                    .simulate("click");
+            });
+            setup.update();
+
+            const selectAll = setup.find(".manageColumnsPopover__selectAll").find(Checkbox);
+            expect(selectAll.prop("disabled")).toBe(true);
+            expect(selectAll.prop("checked")).toBe(checked);
+            expect(selectAll.prop("indeterminate")).toBe(indeterminate);
+        }
+    );
+
+    it("renders a disabled non-hideable column with a lock and disabled actions", async () => {
+        const firstColId = mockColumns[0].accessorKey as string;
+
+        await act(async () => {
+            setup.setProps({
+                columns: withNonHideableFirstColumn,
+                manageColumnsConfig: { visible: true, disabledColumns: [firstColId] }
+            });
+        });
+        setup.update();
+
+        await act(async () => {
+            setup
+                .find(Button)
+                .filterWhere((b) => b.text().includes("Manage columns"))
+                .simulate("click");
+        });
+        setup.update();
+
+        const firstItem = setup.find(".manageColumnListItem").first();
+        expect(firstItem.find(".manageColumnListItem__lock").exists()).toBe(true);
+        expect(firstItem.hasClass("manageColumnListItem_disabled")).toBe(true);
+        expect(firstItem.find(".manageColumnListItem__pinAction").prop("aria-disabled")).toBe(true);
     });
 
     it("passes the changed column and its new state to the manage-columns callbacks", async () => {
@@ -1186,6 +1458,75 @@ describe("Table Component - Manage Columns review fixes", () => {
                 <DataTable
                     getRowId={(row) => String(row.Id)}
                     columns={simpleColumns}
+                    data={simpleData}
+                    manageColumnsConfig={{ visible: true }}
+                />
+            );
+        });
+        wrapper!.update();
+        await openManageColumns(wrapper!);
+
+        await act(async () => {
+            getListItemDragTargetHandler(wrapper!, "Name")("bottom");
+        });
+        await simulateDrop("Id", getListId(wrapper!), [
+            { type: "manageColumnsItem", listId: getListId(wrapper!), id: "Name" },
+            { type: "manageColumnsList", listId: getListId(wrapper!) }
+        ]);
+        wrapper!.update();
+
+        await act(async () => {
+            getSaveButton(wrapper!).simulate("click");
+        });
+        wrapper!.update();
+
+        expect(wrapper!.find("thead th").map((th) => th.text())).toEqual(["Email", "Name", "Id"]);
+
+        wrapper!.unmount();
+    });
+
+    it("does not reorder a disabled column", async () => {
+        let wrapper: ReactWrapper<IDataTableProps<SimpleRow>>;
+        await act(async () => {
+            wrapper = mount(
+                <DataTable
+                    getRowId={(row) => String(row.Id)}
+                    columns={simpleColumns}
+                    data={simpleData}
+                    manageColumnsConfig={{ visible: true, disabledColumns: ["Id"] }}
+                />
+            );
+        });
+        wrapper!.update();
+        await openManageColumns(wrapper!);
+
+        await act(async () => {
+            getListItemDragTargetHandler(wrapper!, "Name")("bottom");
+        });
+        await simulateDrop("Id", getListId(wrapper!), [
+            { type: "manageColumnsItem", listId: getListId(wrapper!), id: "Name" },
+            { type: "manageColumnsList", listId: getListId(wrapper!) }
+        ]);
+        wrapper!.update();
+
+        expect(getSaveButton(wrapper!).prop("disabled")).toBe(true);
+        const listedColumnIds = wrapper!
+            .find("ManageColumnListItem")
+            .map((item) => (item.prop("column") as { id: string }).id);
+        expect(listedColumnIds).toEqual(["Id", "Email", "Name"]);
+
+        wrapper!.unmount();
+    });
+
+    it("reorders a non-hideable column", async () => {
+        let wrapper: ReactWrapper<IDataTableProps<SimpleRow>>;
+        await act(async () => {
+            wrapper = mount(
+                <DataTable
+                    getRowId={(row) => String(row.Id)}
+                    columns={simpleColumns.map((column) =>
+                        column.accessorKey === "Id" ? { ...column, hideable: false } : column
+                    )}
                     data={simpleData}
                     manageColumnsConfig={{ visible: true }}
                 />

@@ -2,10 +2,12 @@ import React, { KeyboardEvent } from "react";
 import { Column } from "@tanstack/react-table";
 import classNames from "classnames";
 
-import { GripDots, Pin, PinFilled } from "@geneui/icons";
+import { GripDots, Lock, Pin, PinFilled } from "@geneui/icons";
 
 // Components
+import Label from "@components/atoms/Label";
 import Checkbox from "@components/molecules/Checkbox";
+import Tooltip from "@components/molecules/Tooltip";
 
 // Constants
 import { KEYBOARD_KEY } from "@constants";
@@ -36,9 +38,15 @@ interface IManageColumnListItemProps<TData> {
      */
     disabled?: boolean;
     /**
-     * Locks only the visibility checkbox; the column can still be pinned and reordered.
+     * Whether the user can hide the column. When `false` the checkbox is replaced by a lock icon;
+     * the column can still be pinned and reordered, unless the item is `disabled`.
+     * @default true
      */
-    visibilityDisabled?: boolean;
+    isHideable?: boolean;
+    /**
+     * Text of the tooltip shown over the lock icon and the column name, also used as the icon's accessible name.
+     */
+    lockTooltip?: string;
     /**
      * Callback function triggered when the checkbox state is toggled.
      * @param column - The column instance whose visibility state is being changed.
@@ -75,7 +83,8 @@ const ManageColumnListItem = <TData,>({
     listId,
     checked,
     disabled,
-    visibilityDisabled,
+    isHideable = true,
+    lockTooltip,
     onChange,
     isPinnedDraft,
     onPinToggle,
@@ -86,6 +95,7 @@ const ManageColumnListItem = <TData,>({
     const { header } = column.columnDef;
     const headerText = typeof header === "string" && header ? header : column.id;
     const PinIconElement = isPinnedDraft ? PinFilled : Pin;
+    const lockA11yProps = lockTooltip ? { role: "img", "aria-label": lockTooltip } : { "aria-hidden": true };
 
     const { itemRef, dragHandleRef, isDragging } = useColumnListItemDnD({
         columnId: column.id,
@@ -118,14 +128,25 @@ const ManageColumnListItem = <TData,>({
             })}
         >
             <div className="manageColumnListItem__content">
-                <Checkbox
-                    id={`${listId}-${column.id}`}
-                    checked={checked}
-                    disabled={disabled || visibilityDisabled}
-                    onChange={() => onChange(column)}
-                    className="manageColumnListItem__checkbox"
-                    label={headerText}
-                />
+                {isHideable ? (
+                    <Checkbox
+                        id={`${listId}-${column.id}`}
+                        checked={checked}
+                        disabled={disabled}
+                        onChange={() => onChange(column)}
+                        className="manageColumnListItem__checkbox"
+                        label={headerText}
+                    />
+                ) : (
+                    <Tooltip text={lockTooltip} isVisible={Boolean(lockTooltip)} position="bottom-left">
+                        <div className="manageColumnListItem__locked">
+                            <span className="manageColumnListItem__lock" {...lockA11yProps}>
+                                <Lock size={16} />
+                            </span>
+                            <Label text={headerText} disabled={disabled} />
+                        </div>
+                    </Tooltip>
+                )}
             </div>
             <div className="manageColumnListItem__actions">
                 <div

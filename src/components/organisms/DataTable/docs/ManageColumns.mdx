@@ -34,8 +34,12 @@ with the list of columns.
 - **Defaults come from the columns.** `defaultVisible` and `defaultPinned` on a column set its initial state, and
   **Restore defaults** returns to it. Pinned columns stay at the start of the table while it scrolls horizontally,
   and move to the top of the list on Save.
-- **Some columns can't be hidden.** Columns listed in `disabledColumns` keep their checkbox disabled and are left
-  out of **All Columns**.
+- **Some columns can't be hidden.** A column with `hideable: false` is always shown: it has a lock icon in place of
+  the checkbox, `defaultVisible` has no effect on it and **All Columns** leaves it alone. It can still be pinned and
+  reordered. Pass `texts.nonHideableColumnTooltip` to explain the lock in a tooltip.
+- **Some columns can't be changed at all.** Columns listed in `disabledColumns` keep their checkbox, pin and drag
+  handle disabled and are left out of **All Columns**. This is separate from `hideable`: a disabled column keeps
+  its state, visible or hidden, and only **Restore defaults** returns it to its defaults.
 - **The popover can be controlled.** Pass `open` and update it from `onOpenChange` to open or close it yourself;
   without `open` the table handles it.
 
@@ -45,7 +49,7 @@ with the list of columns.
 import { DataTable, DataTableColumn } from "@geneui/components";
 
 const columns: DataTableColumn<User>[] = [
-    { accessorKey: "id", header: "Id", defaultPinned: true },
+    { accessorKey: "id", header: "Id", defaultPinned: true, hideable: false },
     { accessorKey: "name", header: "Name" },
     { accessorKey: "email", header: "Email" },
     { accessorKey: "createdAt", header: "Created", defaultVisible: false }
@@ -58,7 +62,8 @@ const UsersTable = ({ users }: { users: User[] }) => (
         getRowId={(user) => String(user.id)}
         manageColumnsConfig={{
             visible: true,
-            disabledColumns: ["id"],
+            disabledColumns: ["email"],
+            texts: { nonHideableColumnTooltip: "Always shown" },
             // Persist the user's layout, e.g. in their settings
             onSave: ({ visibilityChanges, pinningChanges, orderChanges }) =>
                 api.saveTableLayout({ visibilityChanges, pinningChanges, orderChanges })
@@ -75,7 +80,8 @@ const UsersTable = ({ users }: { users: User[] }) => (
 
 ### `manageColumnsConfig.texts`
 
-Every text except `noResultsFoundDescription` has a default; pass only the ones you want to change or translate.
+Every text except `noResultsFoundDescription` and `nonHideableColumnTooltip` has a default; pass only the ones you
+want to change or translate.
 
 <ArgTypes of={ManageColumnsTextsDocs} />
 

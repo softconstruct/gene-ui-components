@@ -267,8 +267,10 @@ export const useManageColumns = <TData>({
         manageColumnsConfig?.onSearch?.("");
     };
 
+    const isColumnDisabled = (columnId: string) => Boolean(manageColumnsConfig?.disabledColumns?.includes(columnId));
+
     const handleToggleColumnVisibility = (column: Column<TData>) => {
-        if (manageColumnsConfig?.disabledColumns?.includes(column.id)) return;
+        if (!column.getCanHide() || isColumnDisabled(column.id)) return;
 
         const nextVal = !(draftVisibility[column.id] ?? true);
         const originalVal = columnVisibility[column.id] ?? true;
@@ -285,6 +287,8 @@ export const useManageColumns = <TData>({
     };
 
     const handleToggleColumnPinning = (column: Column<TData>) => {
+        if (isColumnDisabled(column.id)) return;
+
         const leftPinned = draftPinning.left || [];
         const isPinnedNext = !leftPinned.includes(column.id);
         const originalPinned = (columnPinning.left || []).includes(column.id);
@@ -315,7 +319,7 @@ export const useManageColumns = <TData>({
         const toggledColumnIds: string[] = [];
 
         columnsToToggle.forEach((col) => {
-            if (manageColumnsConfig?.disabledColumns?.includes(col.id)) return;
+            if (!col.getCanHide() || isColumnDisabled(col.id)) return;
 
             toggledColumnIds.push(col.id);
             const originalVal = columnVisibility[col.id] ?? true;
@@ -335,6 +339,8 @@ export const useManageColumns = <TData>({
     };
 
     const handleColumnReorder = (sourceId: string, destinationId: string, edge: string | null) => {
+        if (isColumnDisabled(sourceId)) return;
+
         const currentOrder = completeOrder(draftColumnOrder, defaultColumnOrder);
         const sourceIndex = currentOrder.indexOf(sourceId);
         const destIndex = currentOrder.indexOf(destinationId);
@@ -381,15 +387,16 @@ export const useManageColumns = <TData>({
         }
     }, [draftColumnOrder, popoverOpen, defaultColumnOrder]);
 
-    const columnsInScope = (isSearchActive ? columnsToRender : columns).filter(
-        (col) => !manageColumnsConfig?.disabledColumns?.includes(col.id)
-    );
+    const listedColumns = isSearchActive ? columnsToRender : columns;
+    const toggleableColumns = listedColumns.filter((col) => col.getCanHide() && !isColumnDisabled(col.id));
+    const canToggleAllColumns = toggleableColumns.length > 0;
+
+    // With nothing to toggle, the disabled "All Columns" still shows whether the listed columns are visible
+    const columnsInScope = canToggleAllColumns ? toggleableColumns : listedColumns;
     const visibleColumnsInScopeCount = columnsInScope.filter((col) => draftVisibility[col.id] ?? true).length;
     const allColumnsChecked = columnsInScope.length > 0 && visibleColumnsInScopeCount === columnsInScope.length;
     const allColumnsIndeterminate =
         visibleColumnsInScopeCount > 0 && visibleColumnsInScopeCount < columnsInScope.length;
-
-    const canToggleAllColumns = columnsInScope.length > 0;
 
     return {
         popoverOpen,
@@ -405,6 +412,7 @@ export const useManageColumns = <TData>({
         isDefaultState,
         searchValue,
         isSearchActive,
+        isColumnDisabled,
         openPopover,
         closePopover,
         handleCancel,
