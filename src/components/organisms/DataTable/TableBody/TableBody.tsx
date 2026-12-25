@@ -8,10 +8,10 @@ import Empty from "@components/molecules/Empty";
 
 import {
     DataTableEditValues,
+    DataTableGetRowActions,
     DataTableGetRowStatus,
     DataTableRenderExpandedRow,
     IDataTableCellChangePayload,
-    IDataTableRowAction,
     ITableNoDataTexts
 } from "../types";
 import TableRow from "./Row/TableRow";
@@ -53,9 +53,9 @@ interface ITableBody<TData> {
      */
     noDataAvailableActions?: IButtonProps[];
     /**
-     * An array of action button objects to display in the row's action menu.
+     * Returns the actions of a row from its data.
      */
-    rowActions?: IDataTableRowAction<TData>[];
+    getRowActions?: DataTableGetRowActions<TData>;
     /**
      * Resolves the visual status variant for a row from its data.
      */
@@ -115,7 +115,7 @@ const TableBody = <TData,>({
     loadingText,
     noDataTexts,
     noDataAvailableActions,
-    rowActions,
+    getRowActions,
     getRowStatus,
     renderExpandedRow,
     isEditing,
@@ -150,7 +150,7 @@ const TableBody = <TData,>({
                 <TableRow
                     key={row.id}
                     row={row}
-                    rowActions={rowActions}
+                    getRowActions={getRowActions}
                     getRowStatus={getRowStatus}
                     renderExpandedRow={renderExpandedRow}
                     isEditing={isEditing}

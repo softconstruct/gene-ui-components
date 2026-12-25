@@ -3,9 +3,10 @@ import { Meta, StoryObj } from "@storybook/react";
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { fn } from "@storybook/test";
 
-import { Pencil, RecycleBin } from "@geneui/icons";
+import { Lock, LockOpen, Pencil } from "@geneui/icons";
 
 // Components
+import Button from "@components/atoms/Button";
 import Dropdown, { IDropdownOption } from "@components/molecules/Dropdown";
 import NumberField from "@components/molecules/NumberField";
 import Pagination from "@components/molecules/Pagination";
@@ -16,37 +17,20 @@ import { args, propCategory } from "../../../../stories/assets/storybook.globals
 import { mockColumns, mockData, renderMockExpandedRow } from "../../../../stories/data/__dataTable";
 import DataTable, {
     DataTableEditValues,
+    DataTableGetRowActions,
     DataTableRowStatus,
     IDataTableEditConfig,
     IDataTableProps,
-    IDataTableRowAction,
     IDataTableSort
 } from "./index";
 
 type MockRowType = (typeof mockData)[0];
 
-/** Row index in `mockData` (stable across pages for demo disabled rules). */
-const rowIndexInMockData = (row: MockRowType) => mockData.findIndex((r) => r.Id === row.Id);
-
-const defaultRowActions: IDataTableRowAction<MockRowType>[] = [
-    {
-        Icon: Pencil,
-        title: "Edit",
-        disabled: (row) => {
-            const i = rowIndexInMockData(row);
-            return i >= 0 && i % 4 === 2;
-        },
-        onClick: () => {}
-    },
-    {
-        Icon: RecycleBin,
-        title: "delete",
-        disabled: (row) => {
-            const i = rowIndexInMockData(row);
-            return i >= 0 && i % 4 === 0;
-        },
-        onClick: () => {}
-    }
+const getDefaultRowActions: DataTableGetRowActions<MockRowType> = (row) => [
+    row.IsLocked
+        ? { id: "block", Icon: LockOpen, title: "Unblock", onClick: () => {} }
+        : { id: "block", Icon: Lock, title: "Block", onClick: () => {} },
+    { id: "edit", Icon: Pencil, title: "Edit", disabled: row.IsLocked, onClick: () => {} }
 ];
 
 const meta: Meta<IDataTableProps<MockRowType>> = {
@@ -66,8 +50,9 @@ const meta: Meta<IDataTableProps<MockRowType>> = {
         sticky: args({ control: "boolean", ...propCategory.appearance }),
         renderExpandedRow: args({ control: "false", ...propCategory.content }),
         onRowExpandChange: args({ control: "false", ...propCategory.functionality }),
-        rowActions: args({ control: "object", ...propCategory.functionality }),
+        getRowActions: args({ control: "false", ...propCategory.functionality }),
         getRowStatus: args({ control: "false", ...propCategory.appearance }),
+        swappableElement: args({ control: "false", ...propCategory.content }),
         manageColumnsConfig: args({ control: "object", ...propCategory.functionality }),
         editConfig: args({ control: "object", ...propCategory.functionality }),
         editValues: args({ control: "false", ...propCategory.content }),
@@ -107,7 +92,7 @@ export const Default: Story = {
             showInputPageField: true,
             pageSizeSuffixLabel: "Page"
         },
-        rowActions: defaultRowActions
+        getRowActions: getDefaultRowActions
     }
 };
 
@@ -248,7 +233,7 @@ export const ColumnSizing: Story = {
     args: {
         columns: sizingColumns,
         data: mockData,
-        rowActions: defaultRowActions,
+        getRowActions: getDefaultRowActions,
         pagination: { pageSize: 10, rowsPerPageOptions: [2, 10, 20, 50, 100], showInputPageField: true }
     }
 };
@@ -405,12 +390,18 @@ export const WithUncontrolledEditMode: Story = {
 };
 
 /**
- * The full-featured table: edit mode, bulk actions, Manage Columns, expandable rows and pagination together.
+ * The full-featured table: edit mode, bulk actions, a custom toolbar element, Manage Columns, expandable rows
+ * and pagination together.
  */
 export const WithEditMode: Story = {
     render: (props) => <EditModeTableWrapper {...props} />,
     args: {
         columns: editableColumns,
+        swappableElement: (
+            <Button appearance="secondary" layout="outline">
+                Swappable Element
+            </Button>
+        ),
         renderExpandedRow: (row) => renderMockExpandedRow(row),
         pagination: { pageSize: 10, rowsPerPageOptions: [2, 10, 20, 50, 100], showInputPageField: true },
         manageColumnsConfig: {

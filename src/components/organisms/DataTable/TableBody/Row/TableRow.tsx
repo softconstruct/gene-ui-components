@@ -1,4 +1,4 @@
-import React, { FC, JSX, MouseEvent } from "react";
+import React from "react";
 import { Row } from "@tanstack/table-core";
 import classNames from "classnames";
 
@@ -11,10 +11,10 @@ import { resolveCopyValue } from "../../helper";
 import TableBodyCell from "../../TableBody/Cell/TableBodyCell";
 import {
     DataTableEditValues,
+    DataTableGetRowActions,
     DataTableGetRowStatus,
     DataTableRenderExpandedRow,
-    IDataTableCellChangePayload,
-    IDataTableRowAction
+    IDataTableCellChangePayload
 } from "../../types";
 import TableExpandedRow from "../Row/TableExpandedRow";
 
@@ -33,9 +33,9 @@ interface ITableRowProps<TData> {
      */
     row: Row<TData>;
     /**
-     * An array of action button objects to display in the row's actions section.
+     * Returns the actions of the current row.
      */
-    rowActions?: IDataTableRowAction<TData>[];
+    getRowActions?: DataTableGetRowActions<TData>;
     /**
      * Resolves the visual status variant for the current row.
      */
@@ -62,15 +62,6 @@ interface ITableRowProps<TData> {
     onCellChange?: (payload: IDataTableCellChangePayload<TData>) => void;
 }
 
-interface IRowActionsWrapperProps {
-    title?: string;
-    children: JSX.Element;
-}
-
-const RowActionsWrapper: FC<IRowActionsWrapperProps> = ({ title, children }) => {
-    return title ? <Tooltip text={title}>{children}</Tooltip> : children;
-};
-
 /**
  * Renders an individual table row (`<tr>`).
  * * This component iterates through all visible cells for the provided row instance
@@ -82,7 +73,7 @@ const RowActionsWrapper: FC<IRowActionsWrapperProps> = ({ title, children }) => 
  */
 const TableRow = <TData,>({
     row,
-    rowActions,
+    getRowActions,
     getRowStatus,
     renderExpandedRow,
     isEditing,
@@ -94,6 +85,9 @@ const TableRow = <TData,>({
     const isRTL = dirMode === "rtl";
     const drafts = rowEditValues as Record<string, unknown> | undefined;
     const rowStatus = getRowStatus?.(row.original);
+    const rowActions = getRowActions?.(row.original);
+    // Rendered even for a row without actions, to keep header and body cell counts equal
+    const hasRowActionsCell = Boolean(getRowActions);
     const isRowExpanded = row.getIsExpanded();
     const expandedRow = isRowExpanded ? renderExpandedRow?.(row.original) : null;
     const hasExpandedRow = expandedRow != null;
@@ -135,41 +129,35 @@ const TableRow = <TData,>({
                     );
                 })}
 
-                {rowActions?.length ? (
+                {hasRowActionsCell && (
                     <td className="tableRow__actionsWrapper">
-                        <div
-                            className={classNames("tableRow__actions", {
-                                tableRow__actions_rtl: isRTL,
-                                tableRow__actions_ltr: !isRTL
-                            })}
-                        >
-                            {rowActions.map(({ Icon, title, onClick, disabled }, index) => {
-                                const resolvedDisabled =
-                                    typeof disabled === "function" ? disabled(row.original) : disabled;
-
-                                const handleActionClick = (e: MouseEvent) => {
-                                    onClick(row.original, e);
-                                };
-
-                                return (
-                                    <RowActionsWrapper key={`action-${title ?? index}`} title={title}>
+                        {!!rowActions?.length && (
+                            <div
+                                className={classNames("tableRow__actions", {
+                                    tableRow__actions_rtl: isRTL,
+                                    tableRow__actions_ltr: !isRTL
+                                })}
+                            >
+                                {rowActions.map(({ id, Icon, title, onClick, disabled }) => (
+                                    <Tooltip key={id} text={title}>
                                         <Button
                                             appearance="secondary"
                                             layout="text"
                                             size="small"
                                             Icon={Icon}
-                                            disabled={resolvedDisabled}
-                                            onClick={handleActionClick}
+                                            aria-label={title}
+                                            disabled={disabled}
+                                            onClick={onClick}
                                         />
-                                    </RowActionsWrapper>
-                                );
-                            })}
-                        </div>
+                                    </Tooltip>
+                                ))}
+                            </div>
+                        )}
                     </td>
-                ) : null}
+                )}
             </tr>
             {isRowExpanded && hasExpandedRow && (
-                <TableExpandedRow colspan={row.getVisibleCells().length + (rowActions?.length ? 1 : 0)}>
+                <TableExpandedRow colspan={row.getVisibleCells().length + (hasRowActionsCell ? 1 : 0)}>
                     {expandedRow}
                 </TableExpandedRow>
             )}

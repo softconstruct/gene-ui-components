@@ -1,4 +1,4 @@
-import React, { MouseEvent } from "react";
+import React from "react";
 import { Row } from "@tanstack/react-table";
 import { mount, ReactWrapper } from "enzyme";
 import { act } from "react-dom/test-utils";
@@ -177,26 +177,26 @@ describe("Table Component", () => {
         expect(thead.hasClass("tableHeader__sticky")).toBeFalsy();
     });
 
-    it("renders row actions when rowActions prop is provided", async () => {
-        const rowActions = [{ Icon: TestIcon, title: "Edit", onClick: jest.fn(() => undefined) }];
-
+    it("renders getRowActions prop correctly", async () => {
         await act(async () => {
-            setup.setProps({ rowActions });
+            setup.setProps({
+                getRowActions: () => [
+                    { id: "edit", Icon: TestIcon, title: "Edit", onClick: jest.fn() },
+                    { id: "delete", Icon: TestIcon, title: "Delete", onClick: jest.fn() }
+                ]
+            });
         });
         setup.update();
 
-        const actionWrappers = setup.find(".tableRow__actionsWrapper");
-        expect(actionWrappers.length).toBe(INITIAL_PAGE_SIZE);
-
-        const actionButtons = setup.find(".tableRow__actionsWrapper button");
-        expect(actionButtons.length).toBe(INITIAL_PAGE_SIZE * rowActions.length);
+        expect(setup.find(".tableRow__actionsWrapper")).toHaveLength(INITIAL_PAGE_SIZE);
+        expect(setup.find(".tableRow__actionsWrapper button")).toHaveLength(INITIAL_PAGE_SIZE * 2);
     });
 
     it("shows the row action title in a tooltip on hover", async () => {
-        const rowActions = [{ Icon: TestIcon, title: "Edit", onClick: jest.fn(() => undefined) }];
-
         await act(async () => {
-            setup.setProps({ rowActions });
+            setup.setProps({
+                getRowActions: () => [{ id: "edit", Icon: TestIcon, title: "Edit", onClick: jest.fn() }]
+            });
         });
         setup.update();
 
@@ -214,65 +214,145 @@ describe("Table Component", () => {
         expect(setup.find(".tooltip__text").text()).toBe("Edit");
     });
 
-    it("calls row action onClick with current row data", async () => {
-        const onEdit = jest.fn((row: MockDataType, event: MouseEvent) => ({ row, event }));
-        const rowActions = [{ Icon: TestIcon, title: "Edit", onClick: onEdit }];
-
+    it("uses the row action title as the accessible name of the button", async () => {
         await act(async () => {
-            setup.setProps({ rowActions });
+            setup.setProps({
+                getRowActions: () => [{ id: "edit", Icon: TestIcon, title: "Edit", onClick: jest.fn() }]
+            });
         });
         setup.update();
 
-        const firstActionButton = setup.find(".tableRow__actionsWrapper button").first();
+        expect(setup.find(".tableRow__actionsWrapper button").first().prop("aria-label")).toBe("Edit");
+    });
+
+    it("calls the row action onClick of the clicked row", async () => {
+        const onEdit = jest.fn();
+
         await act(async () => {
-            firstActionButton.simulate("click", { type: "click" });
+            setup.setProps({
+                getRowActions: (row) => [
+                    { id: "edit", Icon: TestIcon, title: "Edit", onClick: (event) => onEdit(row.Id, event) }
+                ]
+            });
         });
         setup.update();
+
+        await act(async () => {
+            setup.find(".tableRow__actionsWrapper button").at(1).simulate("click");
+        });
 
         expect(onEdit).toHaveBeenCalledTimes(1);
-        const [rowData, event] = onEdit.mock.calls[0];
-        expect(rowData.Id).toBe(mockData[0].Id);
-        expect(rowData.Email).toBe(mockData[0].Email);
-        expect(event).toBeDefined();
+        expect(onEdit).toHaveBeenCalledWith(mockData[1].Id, expect.objectContaining({ type: "click" }));
     });
 
-    it("applies row action disabled state from row-based callback", async () => {
-        const rowActions = [
-            {
-                Icon: TestIcon,
-                title: "Delete",
-                disabled: (row: MockDataType) => row.IsLocked,
-                onClick: jest.fn(() => undefined)
-            }
-        ];
+    it("resolves the row action icon, title and disabled state from the row data", async () => {
+        const LockedIcon = () => <svg className="lockedIcon" />;
+        const UnlockedIcon = () => <svg className="unlockedIcon" />;
 
         await act(async () => {
-            setup.setProps({ rowActions });
+            setup.setProps({
+                getRowActions: (row) => [
+                    {
+                        id: "block",
+                        Icon: row.IsLocked ? LockedIcon : UnlockedIcon,
+                        title: row.IsLocked ? "Unblock" : "Block",
+                        disabled: row.IsLocked,
+                        onClick: jest.fn()
+                    }
+                ]
+            });
         });
         setup.update();
 
-        const actionButtons = setup.find(".tableRow__actionsWrapper button");
-        expect(actionButtons.at(0).prop("disabled")).toBe(Boolean(mockData[0].IsLocked));
-        expect(actionButtons.at(1).prop("disabled")).toBe(Boolean(mockData[1].IsLocked));
+        const visibleRows = mockData.slice(0, INITIAL_PAGE_SIZE);
+        expect(new Set(visibleRows.map(({ IsLocked }) => IsLocked)).size).toBe(2);
+
+        const buttons = setup.find(".tableRow__actionsWrapper button");
+        visibleRows.forEach(({ IsLocked }, index) => {
+            const button = buttons.at(index);
+
+            expect(button.find(".lockedIcon").exists()).toBe(IsLocked);
+            expect(button.find(".unlockedIcon").exists()).toBe(!IsLocked);
+            expect(button.prop("aria-label")).toBe(IsLocked ? "Unblock" : "Block");
+            expect(button.prop("disabled")).toBe(IsLocked);
+        });
     });
 
-    it("applies row action boolean disabled state", async () => {
-        const rowActions = [
-            {
-                Icon: TestIcon,
-                title: "Edit",
-                disabled: true,
-                onClick: jest.fn(() => undefined)
-            }
-        ];
+    it("updates the row action in place when the row data changes", async () => {
+        const getFirstButton = () => setup.find(".tableRow__actionsWrapper button").first();
 
         await act(async () => {
-            setup.setProps({ rowActions });
+            setup.setProps({
+                data: [{ ...mockData[0], IsLocked: false }],
+                getRowActions: (row) => [
+                    { id: "block", Icon: TestIcon, title: row.IsLocked ? "Unblock" : "Block", onClick: jest.fn() }
+                ]
+            });
         });
         setup.update();
 
-        const actionButtons = setup.find(".tableRow__actionsWrapper button");
-        expect(actionButtons.first().prop("disabled")).toBe(true);
+        const buttonNode = getFirstButton().getDOMNode();
+        expect(getFirstButton().prop("aria-label")).toBe("Block");
+
+        await act(async () => {
+            setup.setProps({ data: [{ ...mockData[0], IsLocked: true }] });
+        });
+        setup.update();
+
+        expect(getFirstButton().prop("aria-label")).toBe("Unblock");
+        // The same DOM node keeps the keyboard focus on the button
+        expect(getFirstButton().getDOMNode()).toBe(buttonNode);
+    });
+
+    it("keeps the button of a row action when the one before it is hidden", async () => {
+        const getEditNode = () => setup.find("button[aria-label='Edit']").first().getDOMNode();
+
+        await act(async () => {
+            setup.setProps({
+                data: [{ ...mockData[0], IsLocked: false }],
+                getRowActions: (row) => [
+                    ...(row.IsLocked ? [] : [{ id: "block", Icon: TestIcon, title: "Block", onClick: jest.fn() }]),
+                    { id: "edit", Icon: TestIcon, title: "Edit", onClick: jest.fn() }
+                ]
+            });
+        });
+        setup.update();
+
+        const editNode = getEditNode();
+
+        await act(async () => {
+            setup.setProps({ data: [{ ...mockData[0], IsLocked: true }] });
+        });
+        setup.update();
+
+        expect(setup.find(".tableRow__actionsWrapper button")).toHaveLength(1);
+        expect(getEditNode()).toBe(editNode);
+    });
+
+    it("keeps the actions cell empty for a row without actions", async () => {
+        await act(async () => {
+            setup.setProps({
+                renderExpandedRow: () => <div>Expanded Content</div>,
+                getRowActions: (row) =>
+                    row.Id === mockData[0].Id ? [] : [{ id: "edit", Icon: TestIcon, title: "Edit", onClick: jest.fn() }]
+            });
+        });
+        setup.update();
+
+        const rows = setup.find("tbody tr.tableRow");
+        expect(rows.at(0).find(".tableRow__actions").exists()).toBeFalsy();
+        expect(rows.at(1).find(".tableRow__actions").exists()).toBeTruthy();
+
+        const headerCellCount = setup.find("thead th").length;
+        expect(rows.at(0).find("td")).toHaveLength(headerCellCount);
+        expect(rows.at(1).find("td")).toHaveLength(headerCellCount);
+
+        await act(async () => {
+            rows.at(0).find("button").first().simulate("click");
+        });
+        setup.update();
+
+        expect(setup.find("td.tableExpandedCell").prop("colSpan")).toBe(headerCellCount);
     });
 
     it("resolves row status from getRowStatus callback", async () => {
@@ -310,14 +390,12 @@ describe("Table Component", () => {
     });
 
     it("keeps row actions rendered with pagination and expanded rows", async () => {
-        const onActionClick = jest.fn(() => undefined);
-
         await act(async () => {
             setup.setProps({
                 data: mockData,
                 pagination: true,
                 renderExpandedRow: () => <div>Expanded Content</div>,
-                rowActions: [{ Icon: TestIcon, title: "Action", onClick: onActionClick }]
+                getRowActions: () => [{ id: "action", Icon: TestIcon, title: "Action", onClick: jest.fn() }]
             });
         });
         setup.update();
@@ -1220,7 +1298,7 @@ describe("Table Component - column defaults, row identity and structure", () => 
                     columns={simpleColumns}
                     data={simpleData}
                     renderExpandedRow={(row) => <div>{row.Email}</div>}
-                    rowActions={[{ Icon: TestIcon, title: "Edit", onClick: jest.fn(() => undefined) }]}
+                    getRowActions={() => [{ id: "edit", Icon: TestIcon, title: "Edit", onClick: jest.fn() }]}
                 />
             );
         });
@@ -1245,7 +1323,7 @@ describe("Table Component - column defaults, row identity and structure", () => 
                     getRowId={(row) => String(row.Id)}
                     columns={simpleColumns}
                     data={simpleData}
-                    rowActions={[{ Icon: TestIcon, title: "Edit", onClick: jest.fn(() => undefined) }]}
+                    getRowActions={() => [{ id: "edit", Icon: TestIcon, title: "Edit", onClick: jest.fn() }]}
                 />
             );
         });
@@ -3182,6 +3260,59 @@ describe("Table Component - bulk actions toolbar", () => {
         expect(wrapper.find(".bulkActions__count").first().hasClass("bulkActions__count_disabled")).toBe(true);
         expect(getButton(wrapper, "Deselect").prop("disabled")).toBe(true);
         expect(getButton(wrapper, "Bulk Actions").prop("disabled")).toBe(true);
+        wrapper.unmount();
+    });
+});
+
+describe("Table Component - toolbar swappable element", () => {
+    const editConfig: IDataTableEditConfig<MockDataType> = {
+        editing: false,
+        onEditStart: jest.fn(),
+        onSave: jest.fn(),
+        onCancel: jest.fn(),
+        texts: { editButton: "Edit" }
+    };
+
+    const mountTable = (props: Partial<IDataTableProps<MockDataType>> = {}) =>
+        mount(<DataTable getRowId={(row) => String(row.Id)} columns={mockColumns} data={mockData} {...props} />);
+
+    it("renders swappableElement before the Edit and Manage Columns buttons", () => {
+        const wrapper = mountTable({
+            swappableElement: <button type="button">Refresh</button>,
+            editConfig,
+            manageColumnsConfig: { visible: true }
+        });
+
+        expect(wrapper.find(".tableToolbar__swappable").text()).toBe("Refresh");
+
+        const buttons = wrapper.find(".tableToolbar__actions button");
+        expect(buttons).toHaveLength(3);
+        expect(buttons.at(0).text()).toBe("Refresh");
+        expect(buttons.at(1).text()).toBe("Edit");
+
+        wrapper.unmount();
+    });
+
+    it("hides swappableElement in edit mode and shows it again afterwards", () => {
+        const wrapper = mountTable({ swappableElement: <span>Custom</span>, editConfig });
+        expect(wrapper.find(".tableToolbar__swappable").exists()).toBeTruthy();
+
+        wrapper.setProps({ editConfig: { ...editConfig, editing: true } });
+        expect(wrapper.find(".tableToolbar__swappable").exists()).toBeFalsy();
+
+        wrapper.setProps({ editConfig });
+        expect(wrapper.find(".tableToolbar__swappable").exists()).toBeTruthy();
+
+        wrapper.unmount();
+    });
+
+    it("renders the toolbar when it has only swappableElement", () => {
+        const wrapper = mountTable();
+        expect(wrapper.find(".tableToolbar").exists()).toBeFalsy();
+
+        wrapper.setProps({ swappableElement: <span>Custom</span> });
+        expect(wrapper.find(".tableToolbar__swappable").text()).toBe("Custom");
+
         wrapper.unmount();
     });
 });
