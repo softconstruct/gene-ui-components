@@ -1,9 +1,13 @@
-import React, { useRef } from "react";
+import React, { useMemo, useRef } from "react";
 import { flexRender } from "@tanstack/react-table";
 import { Header } from "@tanstack/table-core";
 import classNames from "classnames";
+import { nanoid } from "nanoid/non-secure";
+
+import { ArrowDown, ArrowUp, ArrowUpDown } from "@geneui/icons";
 
 // Components
+import Button from "@components/atoms/Button";
 import Text from "@components/atoms/Text";
 import Tooltip from "@components/molecules/Tooltip";
 
@@ -11,7 +15,7 @@ import Tooltip from "@components/molecules/Tooltip";
 import useEllipsisDetection from "@hooks/useEllipsisDetection";
 
 import { EXPANDER_COLUMN_ID, SELECTION_COLUMN_ID } from "../../constants";
-import { useDirMode } from "../../context";
+import { useDataTableContext } from "../../context";
 import { getCellContentStyle, getCellStyle } from "../../helper";
 import SelectionHeaderCell from "../SelectionHeaderCell/SelectionHeaderCell";
 
@@ -33,6 +37,10 @@ interface ITableHeaderCellProps<TData, TValue> {
     offset: number;
 }
 
+const sortIcons = { none: ArrowUpDown, asc: ArrowUp, desc: ArrowDown } as const;
+
+const ariaSortValues = { asc: "ascending", desc: "descending" } as const;
+
 /**
  * Renders an individual table header cell (`<th>`).
  * * This component checks if the header is a structural placeholder (used in complex,
@@ -46,21 +54,25 @@ interface ITableHeaderCellProps<TData, TValue> {
  * @returns A table header cell element containing the rendered column header, or an empty cell if it's a placeholder.
  */
 const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProps<TData, TValue>) => {
-    const dirMode = useDirMode();
     const { column } = header;
     const isExpanderHeader = column.id === EXPANDER_COLUMN_ID;
     const isSelectionHeader = column.id === SELECTION_COLUMN_ID;
     const isPinned = column.getIsPinned();
-    const isRTL = dirMode === "rtl";
     const explicitSize = column.columnDef.meta?.explicitSize;
     const label = flexRender(column.columnDef.header, header.getContext()) as string;
+    const { isTableLoading, isSortingDisabled } = useDataTableContext<TData>();
+    const canSort = column.getCanSort();
+    const sortDirection = column.getIsSorted();
+    const SortIcon = sortIcons[sortDirection || "none"];
 
     const labelRef = useRef<HTMLSpanElement | null>(null);
+    const labelId = useMemo(() => `tableHeaderCell-label-${nanoid()}`, []);
 
     const isTruncated = useEllipsisDetection(labelRef, [column.getSize()]);
 
     return (
         <th
+            aria-sort={sortDirection ? ariaSortValues[sortDirection] : undefined}
             // Auto-sized columns are measured by the TableHeader, which mirrors their rendered width into TanStack
             data-column-id={explicitSize === undefined ? column.id : undefined}
             className={classNames("tableHeaderCell", {
@@ -68,7 +80,7 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
                 tableHeaderCell_selection: isSelectionHeader,
                 tableHeaderCell_pinned: isPinned
             })}
-            style={getCellStyle(explicitSize, offset, isPinned, isRTL)}
+            style={getCellStyle(explicitSize, offset, isPinned)}
         >
             {isSelectionHeader && (
                 <div className="tableHeaderCell__content" style={getCellContentStyle(explicitSize)}>
@@ -78,10 +90,30 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
             {!isExpanderHeader && !isSelectionHeader ? (
                 <div className="tableHeaderCell__content" style={getCellContentStyle(explicitSize)}>
                     <Tooltip text={label} isVisible={isTruncated}>
-                        <Text ref={labelRef} className="tableHeaderCell__text" as="span" variant="labelMediumSemibold">
+                        <Text
+                            ref={labelRef}
+                            id={labelId}
+                            className="tableHeaderCell__text"
+                            as="span"
+                            variant="labelMediumSemibold"
+                        >
                             {label}
                         </Text>
                     </Tooltip>
+                    {canSort && (
+                        <Button
+                            className="tableHeaderCell__sort"
+                            layout="text"
+                            appearance="secondary"
+                            size="small"
+                            Icon={SortIcon}
+                            aria-labelledby={labelId}
+                            disabled={isSortingDisabled}
+                            // The native `disabled` would drop the focus of a button that has just started a server-side sort
+                            aria-disabled={isTableLoading}
+                            onClick={isTableLoading ? undefined : column.getToggleSortingHandler()}
+                        />
+                    )}
                 </div>
             ) : null}
         </th>

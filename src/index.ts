@@ -134,6 +134,12 @@ export {
     DatePickerRangePreset,
     DatePickerRangePresetValue
 } from "./components/molecules/DatePicker";
+export {
+    default as TextFieldWithAddon,
+    ITextFieldWithAddonProps,
+    ITextFieldAddonConfig
+} from "./components/molecules/TextFieldWithAddon";
+export { default as PillGroup, IPillGroupProps } from "./components/molecules/PillGroup";
 
 // Organisms
 export {
@@ -149,6 +155,7 @@ export {
     DataTableRowExpandChangeHandler,
     DataTableRowExpandChangePayload,
     DataTableRowStatus,
+    DataTableSortDirection,
     IDataTableBulkAction,
     IDataTableBulkActionPayload,
     IDataTableBulkActionsConfig,
@@ -158,7 +165,9 @@ export {
     IDataTableEditTexts,
     IDataTableProps,
     IDataTableRowAction,
-    IDataTableRowSelection
+    IDataTableRowSelection,
+    IDataTableSort,
+    IDataTableSortingConfig
 } from "@components/organisms/DataTable";
 export {
     default as GlobalHeader,

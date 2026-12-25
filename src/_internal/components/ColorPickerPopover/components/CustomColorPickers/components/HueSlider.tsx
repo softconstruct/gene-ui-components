@@ -1,5 +1,7 @@
 import React, { FC, KeyboardEvent, useRef } from "react";
 
+import { KEYBOARD_KEY } from "@constants";
+
 import { SLIDER_POINTER_RADIUS_PX } from "../constants";
 import { useElementDimensions } from "../hooks/useElementDimensions";
 import { usePointerDrag } from "../hooks/usePointerDrag";
@@ -25,11 +27,11 @@ export const HueSlider: FC<IHueSliderProps> = ({ hueDegree, onChange, isColorEmp
         let handled = false;
 
         switch (e.key) {
-            case "ArrowRight":
+            case KEYBOARD_KEY.ARROW_RIGHT:
                 newHue = (hueDegree + KEYBOARD_STEP_DEGREES) % 360;
                 handled = true;
                 break;
-            case "ArrowLeft":
+            case KEYBOARD_KEY.ARROW_LEFT:
                 newHue = (hueDegree - KEYBOARD_STEP_DEGREES + 360) % 360;
                 handled = true;
                 break;

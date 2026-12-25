@@ -70,7 +70,7 @@ stories/                  mdx pages + storybook.globals (args, propCategory)
 tests/                    jest setup and mocks
 ```
 
-Path aliases: `@components/*`, `@internal/*`, `@hooks/*`, `@assets/*`, `@types`. Use them instead of deep relative
+Path aliases: `@components/*`, `@internal/*`, `@hooks/*`, `@constants`, `@assets/*`, `@types`. Use them instead of deep relative
 imports (except SCSS `@use` of `assets/styles/mixins`, which is relative).
 
 ## Component anatomy
@@ -135,7 +135,7 @@ Otherwise the theme (`color-scheme`) and tokens set on `.gene-ui-provider` don't
 ### Imports
 
 Order is enforced by `simple-import-sort`: react → third-party → `@geneui/*` → `@components` → `@internal` → `@hooks` →
-`@types` → `@assets` → relative → `.scss` → images. Section comments (`// Components`, `// Types`, `// Styles`) follow
+`@constants` → `@types` → `@assets` → relative → `.scss` → images. Section comments (`// Components`, `// Types`, `// Styles`) follow
 existing files.
 
 ## Styling — design system rules
@@ -164,6 +164,9 @@ existing files.
   `margin-left`, `padding-right`, `border-left`, `text-align: left` and the like; use `inset-inline-start` /
   `inset-inline-end` / `inset-block-start` / `inset-block-end`, `margin-inline-*`, `padding-block-*`,
   `border-inline-start`, `text-align: start`. Physical values in existing files are debt, not precedent.
+- **Direction-specific styles use a modifier class** — where logical properties are not enough, style a `_rtl` /
+  `_ltr` BEM modifier (`.textArea__resizeHandle_rtl`, `.tabs_ltr`), never `[dir="rtl"] &` or `:dir()`. Declare the
+  flag as a variable above `return` (`const isRTL = dirMode === "rtl"`) and add the class with `classnames`.
 - `html { font-size: 10px }` is set by the provider, so `1rem = 10px` in any unavoidable literal.
 - Responsive behavior reads `breakpoint` from `GeneUIDesignSystemContext` (`useBreakpoint`), breakpoints come from
   tokens — don't hardcode media query widths.

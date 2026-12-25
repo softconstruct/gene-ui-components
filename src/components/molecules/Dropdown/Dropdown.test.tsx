@@ -211,7 +211,7 @@ describe("Dropdown ", () => {
         setup.update();
 
         expect(getTriggerInput(setup).prop("value")).toBe("Option 1, Option 2");
-        expect(getTriggerField(setup).find(".textField__suffix").text()).toBe("+1...");
+        expect(getTriggerField(setup).find(".textField__suffix").text()).toBe("+1");
     });
 
     it("calls onSearchChange in debounced mode when search is uncontrolled", () => {
@@ -506,5 +506,64 @@ describe("Dropdown ", () => {
 
         const firstOption = setup.find(".dropdownItem__action").at(0).getDOMNode() as HTMLButtonElement;
         expect(document.activeElement).toBe(firstOption);
+    });
+
+    describe("focus after closing", () => {
+        let container: HTMLDivElement;
+        let attached: ReactWrapper<IDropdownProps>;
+
+        const focusFirstOption = () => {
+            const firstOption = attached.find(".dropdownItem__action").at(0);
+            (firstOption.getDOMNode() as HTMLButtonElement).focus();
+            return firstOption;
+        };
+
+        beforeEach(() => {
+            container = document.createElement("div");
+            document.body.appendChild(container);
+            attached = mount(<Dropdown options={options} label="Label" />, { attachTo: container });
+        });
+
+        afterEach(() => {
+            attached.unmount();
+            container.remove();
+        });
+
+        it("returns focus to the trigger after selecting an option in single mode", async () => {
+            openDropdown(attached);
+            const firstOption = focusFirstOption();
+
+            await act(async () => {
+                firstOption.simulate("click");
+            });
+            attached.update();
+
+            expect(attached.find(".dropdownItem").exists()).toBeFalsy();
+            expect(document.activeElement).toBe(getTriggerWrapper(attached).getDOMNode());
+        });
+
+        it("returns focus to the trigger when closed with Escape", async () => {
+            openDropdown(attached);
+            focusFirstOption();
+
+            await act(async () => {
+                document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+            });
+            attached.update();
+
+            expect(attached.find(".dropdownItem").exists()).toBeFalsy();
+            expect(document.activeElement).toBe(getTriggerWrapper(attached).getDOMNode());
+        });
+
+        it("keeps focus on the option after selecting in multi mode", () => {
+            attached.setProps({ variant: "multi" });
+            openDropdown(attached);
+            const firstOption = focusFirstOption();
+            firstOption.simulate("click");
+            attached.update();
+
+            expect(attached.find(".dropdownItem").exists()).toBeTruthy();
+            expect(document.activeElement).toBe(attached.find(".dropdownItem__action").at(0).getDOMNode());
+        });
     });
 });

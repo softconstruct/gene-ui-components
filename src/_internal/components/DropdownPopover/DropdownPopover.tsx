@@ -31,6 +31,9 @@ import {
 import Empty from "@components/molecules/Empty";
 import TextField from "@components/molecules/TextField";
 
+// Constants
+import { KEYBOARD_KEY } from "@constants";
+
 // Styles
 import "./DropdownPopover.scss";
 
@@ -64,7 +67,7 @@ interface IDropdownPopoverProps {
      */
     position?: IPopoverProps["position"];
     /**
-     * When `true`, the popover width matches the trigger width. Otherwise the popover fits its content.
+     * When `true`, the popover width matches the trigger width. Otherwise, the width follows `size`.
      */
     fitReference?: boolean;
     /**
@@ -75,6 +78,12 @@ interface IDropdownPopoverProps {
      * Forces the regular popover rendering on mobile devices instead of Spreadsheet.
      */
     disableMobileSpreadsheet?: boolean;
+    /**
+     * Height of the Spreadsheet the options open in on mobile devices.<br>
+     * Possible values: `full | fit | compact`
+     * @default "full"
+     */
+    mobileHeightMode?: IPopoverProps["mobileHeightMode"];
     /**
      * Additional class for the popover content.
      */
@@ -201,6 +210,7 @@ const DropdownPopover = forwardRef<IDropdownPopoverRef, IDropdownPopoverProps>(
             fitReference,
             popoverRef,
             disableMobileSpreadsheet,
+            mobileHeightMode,
             className,
             size = "medium",
             variant = "single",
@@ -274,13 +284,18 @@ const DropdownPopover = forwardRef<IDropdownPopoverRef, IDropdownPopoverProps>(
         }));
 
         const searchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-            if (event.key !== "ArrowDown") return;
+            if (event.key !== KEYBOARD_KEY.ARROW_DOWN) return;
             event.preventDefault();
             focusOptionByIndex(0);
         };
 
         const optionKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-            if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+            if (
+                !(
+                    [KEYBOARD_KEY.ARROW_DOWN, KEYBOARD_KEY.ARROW_UP, KEYBOARD_KEY.HOME, KEYBOARD_KEY.END] as string[]
+                ).includes(event.key)
+            )
+                return;
 
             const focusableOptions = getFocusableOptionButtons();
             if (!focusableOptions.length) return;
@@ -290,17 +305,17 @@ const DropdownPopover = forwardRef<IDropdownPopoverRef, IDropdownPopoverProps>(
 
             event.preventDefault();
 
-            if (event.key === "Home") {
+            if (event.key === KEYBOARD_KEY.HOME) {
                 focusableOptions[0].focus();
                 return;
             }
 
-            if (event.key === "End") {
+            if (event.key === KEYBOARD_KEY.END) {
                 focusableOptions[focusableOptions.length - 1].focus();
                 return;
             }
 
-            if (event.key === "ArrowDown") {
+            if (event.key === KEYBOARD_KEY.ARROW_DOWN) {
                 focusableOptions[Math.min(currentIndex + 1, focusableOptions.length - 1)].focus();
                 return;
             }
@@ -337,9 +352,11 @@ const DropdownPopover = forwardRef<IDropdownPopoverRef, IDropdownPopoverProps>(
                 position={position}
                 withArrow={false}
                 fitReference={fitReference}
-                size={fitReference ? undefined : "fitContent"}
+                size={fitReference ? undefined : size}
                 margin={MENU_GAP_FROM_TARGET}
                 disableMobileSpreadsheet={disableMobileSpreadsheet}
+                mobileHeightMode={mobileHeightMode}
+                withFocusManagement
             >
                 <PopoverBody
                     withPadding={false}

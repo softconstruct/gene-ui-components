@@ -18,8 +18,12 @@ import DropdownPopover, {
 import { useWindowSize } from "@hooks/index";
 
 // Constants
+import { KEYBOARD_KEY } from "@constants";
+
+// Helpers
+import { getCompactSelectedView } from "../../../helpers";
+// Constants
 import { DEFAULT_CLEAR_LABEL, DEFAULT_SEARCH_PLACEHOLDER, DEFAULT_SELECT_ALL_LABEL } from "./constants";
-import { getCompactSelectedView } from "./helpers";
 // Types
 import { DropdownStatus, DropdownVariant, IDropdownFooterActions, IDropdownOption } from "./types";
 
@@ -301,12 +305,12 @@ const Dropdown: FC<IDropdownProps> = ({
     };
 
     const triggerKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key === "Enter" || event.key === " ") {
+        if (event.key === KEYBOARD_KEY.ENTER || event.key === KEYBOARD_KEY.SPACE) {
             event.preventDefault();
             toggleOpen();
         }
 
-        if (event.key === "ArrowDown") {
+        if (event.key === KEYBOARD_KEY.ARROW_DOWN) {
             event.preventDefault();
             dropdownPopoverRef.current?.focusOption(0);
             if (!isOpen) setIsOpen(true);

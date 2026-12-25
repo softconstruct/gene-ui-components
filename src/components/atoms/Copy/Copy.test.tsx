@@ -64,6 +64,47 @@ describe("Copy Component", () => {
         Object.defineProperty(navigator, "clipboard", { value: clipboard, configurable: true });
     });
 
+    it("should restore the copy state after the delay and clear the timer on unmount", async () => {
+        jest.useFakeTimers();
+        const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
+        const { clipboard } = navigator;
+        Object.defineProperty(navigator, "clipboard", {
+            value: { writeText: jest.fn().mockResolvedValue(undefined) },
+            configurable: true
+        });
+
+        try {
+            const copyWrapper = mount(<CopyComponent {...defaultProps} value="test-value" />, {
+                wrappingComponent: GeneUIProvider
+            });
+            const copy = async () => {
+                await act(async () => {
+                    copyWrapper.find("button").simulate("click");
+                });
+                copyWrapper.update();
+            };
+
+            await copy();
+            expect(copyWrapper.find("button").prop("aria-label")).toBe(defaultProps.copiedTooltipText);
+
+            act(() => {
+                jest.advanceTimersByTime(2000);
+            });
+            copyWrapper.update();
+            expect(copyWrapper.find("button").prop("aria-label")).toBe(defaultProps.copyTooltipText);
+
+            await copy();
+            copyWrapper.unmount();
+            consoleError.mockClear();
+            jest.advanceTimersByTime(2000);
+            expect(consoleError).not.toHaveBeenCalled();
+        } finally {
+            Object.defineProperty(navigator, "clipboard", { value: clipboard, configurable: true });
+            consoleError.mockRestore();
+            jest.useRealTimers();
+        }
+    });
+
     it.each<ICopyProps["size"]>(["small", "medium", "large", "smallNudge"])("should have %s size", (size) => {
         const copyWrapper = wrapper.setProps({ size });
         expect(copyWrapper.find(Button).props().size).toBe(size);

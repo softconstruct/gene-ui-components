@@ -1,4 +1,4 @@
-import React, { FC, MouseEvent, RefObject, useState } from "react";
+import React, { FC, MouseEvent, RefObject, useEffect, useState } from "react";
 
 import { CheckMark, Copy as CopyIcon } from "@geneui/icons";
 
@@ -63,6 +63,14 @@ const Copy: FC<ICopyProps> = ({
 
     const tooltipText = isCopied ? copiedTooltipText : copyTooltipText;
 
+    useEffect(() => {
+        if (!isCopied) return undefined;
+
+        const timeoutId = setTimeout(() => setIsCopied(false), 2000);
+
+        return () => clearTimeout(timeoutId);
+    }, [isCopied]);
+
     const copyContent = (e: MouseEvent<HTMLButtonElement>): void => {
         e.stopPropagation();
 
@@ -74,14 +82,7 @@ const Copy: FC<ICopyProps> = ({
 
         navigator.clipboard
             .writeText(content)
-            .then(() => {
-                setIsCopied(true);
-
-                const id = setTimeout(() => {
-                    setIsCopied(false);
-                    clearTimeout(id);
-                }, 2000);
-            })
+            .then(() => setIsCopied(true))
             .catch(() => {});
     };
 

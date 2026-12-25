@@ -5,13 +5,23 @@
 
 /**
  * Matches strings containing only digits (0-9)
- * Allows empty string
+ * Does not allow empty string
  * @example
  * DIGITS_ONLY.test("123") // true
  * DIGITS_ONLY.test("12a") // false
- * DIGITS_ONLY.test("")    // true
+ * DIGITS_ONLY.test("")    // false
  */
-export const DIGITS_ONLY = /^\d*$/;
+export const DIGITS_ONLY = /^\d+$/;
+
+/**
+ * Matches strings containing only digits (0-9)
+ * Allows empty string
+ * @example
+ * DIGITS_ONLY_OR_EMPTY.test("123") // true
+ * DIGITS_ONLY_OR_EMPTY.test("12a") // false
+ * DIGITS_ONLY_OR_EMPTY.test("")    // true
+ */
+export const DIGITS_ONLY_OR_EMPTY = /^\d*$/;
 
 /**
  * Matches strings that represent a valid, optional negative, integer or decimal number.
