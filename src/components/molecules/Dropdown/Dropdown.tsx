@@ -303,6 +303,9 @@ const Dropdown: FC<IDropdownProps> = ({
     const selectedLabel = [selectedView.visibleText, selectedView.suffixText].filter(Boolean).join(" ");
     const accessibleName = [label, selectedLabel || placeholder].filter(Boolean).join(", ") || undefined;
     const isInteractive = !disabled && (!readOnly || (isMulti && selectedMultiOptions.length > 1));
+    const optionsToShow = readOnly
+        ? filteredOptions.filter((option) => selectedValues.includes(option.value))
+        : filteredOptions;
 
     const toggleOpen = () => {
         if (!isInteractive) return;
@@ -380,10 +383,10 @@ const Dropdown: FC<IDropdownProps> = ({
                 status={status}
                 disabled={disabled}
                 readOnly={readOnly}
-                options={readOnly ? selectedMultiOptions : filteredOptions}
+                options={optionsToShow}
                 selectedValues={selectedValues}
                 onOptionSelect={optionSelectHandler}
-                searchable={searchable && !readOnly}
+                searchable={searchable}
                 searchValue={searchTerm}
                 searchPlaceholder={searchPlaceholder}
                 searchAutoFocus={searchAutoFocus}
