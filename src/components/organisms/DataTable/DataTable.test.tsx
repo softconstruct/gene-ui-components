@@ -2946,6 +2946,59 @@ describe("Table Component - bulk actions toolbar", () => {
     });
 });
 
+describe("Table Component - toolbar swappable element", () => {
+    const editConfig: IDataTableEditConfig<MockDataType> = {
+        editing: false,
+        onEditStart: jest.fn(),
+        onSave: jest.fn(),
+        onCancel: jest.fn(),
+        texts: { editButton: "Edit" }
+    };
+
+    const mountTable = (props: Partial<IDataTableProps<MockDataType>> = {}) =>
+        mount(<DataTable getRowId={(row) => String(row.Id)} columns={mockColumns} data={mockData} {...props} />);
+
+    it("renders swappableElement before the Edit and Manage Columns buttons", () => {
+        const wrapper = mountTable({
+            swappableElement: <button type="button">Refresh</button>,
+            editConfig,
+            manageColumnsConfig: { visible: true }
+        });
+
+        expect(wrapper.find(".tableToolbar__swappable").text()).toBe("Refresh");
+
+        const buttons = wrapper.find(".tableToolbar__actions button");
+        expect(buttons).toHaveLength(3);
+        expect(buttons.at(0).text()).toBe("Refresh");
+        expect(buttons.at(1).text()).toBe("Edit");
+
+        wrapper.unmount();
+    });
+
+    it("hides swappableElement in edit mode and shows it again afterwards", () => {
+        const wrapper = mountTable({ swappableElement: <span>Custom</span>, editConfig });
+        expect(wrapper.find(".tableToolbar__swappable").exists()).toBeTruthy();
+
+        wrapper.setProps({ editConfig: { ...editConfig, editing: true } });
+        expect(wrapper.find(".tableToolbar__swappable").exists()).toBeFalsy();
+
+        wrapper.setProps({ editConfig });
+        expect(wrapper.find(".tableToolbar__swappable").exists()).toBeTruthy();
+
+        wrapper.unmount();
+    });
+
+    it("renders the toolbar when it has only swappableElement", () => {
+        const wrapper = mountTable();
+        expect(wrapper.find(".tableToolbar").exists()).toBeFalsy();
+
+        wrapper.setProps({ swappableElement: <span>Custom</span> });
+        expect(wrapper.find(".tableToolbar__swappable").text()).toBe("Custom");
+
+        wrapper.unmount();
+    });
+});
+
 describe("Table Component - column sorting", () => {
     type SortRow = { id: string; name: string | null; age: number };
 

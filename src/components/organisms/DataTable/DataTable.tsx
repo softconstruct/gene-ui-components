@@ -206,6 +206,11 @@ interface IDataTableProps<TData> {
      */
     getRowStatus?: DataTableGetRowStatus<TData>;
     /**
+     * Custom content displayed in the toolbar, before the Edit and Manage Columns buttons.
+     * Hidden in edit mode.
+     */
+    swappableElement?: ReactNode;
+    /**
      * Configuration object for managing columns.
      * This object allows fine-grained control over the visibility, order, and position of columns.
      */
@@ -369,6 +374,7 @@ const DataTable = <TData,>({
     onRowExpandChange,
     getRowActions,
     getRowStatus,
+    swappableElement,
     manageColumnsConfig = DEFAULT_MANAGE_COLUMNS_CONFIG,
     editConfig,
     editValues,
@@ -740,7 +746,7 @@ const DataTable = <TData,>({
         <DataTableProvider value={contextValue}>
             <DirModeContext.Provider value={dirMode}>
                 <div className={classNames("dataTable", className)}>
-                    <Toolbar isTableLoading={isTableLoading} />
+                    <Toolbar isTableLoading={isTableLoading} swappableElement={swappableElement} />
                     <Scrollbar>
                         <table
                             className={classNames("dataTable__table", {

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { ReactNode } from "react";
 
 import { Pencil } from "@geneui/icons";
 
@@ -18,13 +18,17 @@ interface IToolbarProps {
      * Whether the table is in loading state.
      */
     isTableLoading: boolean;
+    /**
+     * Custom content displayed before the Edit and Manage Columns buttons.
+     */
+    swappableElement?: ReactNode;
 }
 
-const Toolbar = <TData,>({ isTableLoading }: IToolbarProps) => {
+const Toolbar = <TData,>({ isTableLoading, swappableElement }: IToolbarProps) => {
     const { table, manageColumnsConfig, editConfig, bulkActionsConfig } = useDataTableContext<TData>();
     const { visible: isManageColumnsVisible } = manageColumnsConfig;
 
-    if (!isManageColumnsVisible && !editConfig && !bulkActionsConfig) return null;
+    if (!isManageColumnsVisible && !editConfig && !bulkActionsConfig && !swappableElement) return null;
 
     const isEditing = editConfig?.editing;
     const isSaveDisabled = editConfig?.loading || editConfig?.saveDisabled;
@@ -34,6 +38,7 @@ const Toolbar = <TData,>({ isTableLoading }: IToolbarProps) => {
         <div className="tableToolbar">
             {bulkActionsConfig && <BulkActions />}
             <div className="tableToolbar__actions">
+                {swappableElement && !isEditing && <div className="tableToolbar__swappable">{swappableElement}</div>}
                 {editConfig &&
                     (isEditing ? (
                         <>

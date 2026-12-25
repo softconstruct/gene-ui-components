@@ -6,6 +6,7 @@ import { fn } from "@storybook/test";
 import { Lock, LockOpen, Pencil } from "@geneui/icons";
 
 // Components
+import Button from "@components/atoms/Button";
 import Dropdown, { IDropdownOption } from "@components/molecules/Dropdown";
 import NumberField from "@components/molecules/NumberField";
 import Pagination from "@components/molecules/Pagination";
@@ -51,6 +52,7 @@ const meta: Meta<IDataTableProps<MockRowType>> = {
         onRowExpandChange: args({ control: "false", ...propCategory.functionality }),
         getRowActions: args({ control: "false", ...propCategory.functionality }),
         getRowStatus: args({ control: "false", ...propCategory.appearance }),
+        swappableElement: args({ control: "false", ...propCategory.content }),
         manageColumnsConfig: args({ control: "object", ...propCategory.functionality }),
         editConfig: args({ control: "object", ...propCategory.functionality }),
         editValues: args({ control: "false", ...propCategory.content }),
@@ -388,12 +390,18 @@ export const WithUncontrolledEditMode: Story = {
 };
 
 /**
- * The full-featured table: edit mode, bulk actions, Manage Columns, expandable rows and pagination together.
+ * The full-featured table: edit mode, bulk actions, a custom toolbar element, Manage Columns, expandable rows
+ * and pagination together.
  */
 export const WithEditMode: Story = {
     render: (props) => <EditModeTableWrapper {...props} />,
     args: {
         columns: editableColumns,
+        swappableElement: (
+            <Button appearance="secondary" layout="outline">
+                Swappable Element
+            </Button>
+        ),
         renderExpandedRow: (row) => renderMockExpandedRow(row),
         pagination: { pageSize: 10, rowsPerPageOptions: [2, 10, 20, 50, 100], showInputPageField: true },
         manageColumnsConfig: {
