@@ -168,16 +168,69 @@ describe("Dropdown ", () => {
         expect(infoButton.closest("button.dropdownItem__action").exists()).toBeFalsy();
     });
 
-    it("opens in readOnly mode but does not change value", () => {
+    it("should not open in readOnly mode when variant is single", () => {
         setup.setProps({ readOnly: true, value: "option-1" });
         openDropdown(setup);
 
-        expect(setup.find(".dropdownItem").exists()).toBeTruthy();
+        expect(setup.find(".dropdownItem").exists()).toBeFalsy();
+        expect(getTriggerInput(setup).prop("value")).toBe("Option 1");
+        expect(getTriggerWrapper(setup).prop("aria-disabled")).toBe(true);
+        expect(getTriggerWrapper(setup).prop("aria-label")).toBe("Label, Option 1");
+        expect(getTriggerWrapper(setup).hasClass("textField__wrapper_trigger_disabled")).toBe(true);
+    });
 
-        setup.find(".dropdownItem__action").at(1).simulate("click");
+    it("should not open in readOnly mode when variant is multi and one value is selected", () => {
+        setup.setProps({ readOnly: true, variant: "multi", values: ["option-1"] });
+        openDropdown(setup);
+
+        expect(setup.find(".dropdownItem").exists()).toBeFalsy();
+        expect(getTriggerInput(setup).prop("value")).toBe("Option 1");
+    });
+
+    it("should show all selected labels separated by commas in readOnly mode when variant is multi", () => {
+        setup.setProps({ readOnly: true, variant: "multi", values: ["option-1", "option-2", "option-3"] });
         setup.update();
 
-        expect(getTriggerInput(setup).prop("value")).toBe("Option 1");
+        expect(getTriggerInput(setup).prop("value")).toBe("Option 1, Option 2, Option 3");
+        expect(getTriggerField(setup).find(".textField__suffix").exists()).toBeFalsy();
+    });
+
+    it("should open only the selected options as plain labels in readOnly mode when variant is multi and several values are selected", () => {
+        setup.setProps({ readOnly: true, variant: "multi", searchable: true, values: ["option-1", "option-3"] });
+        openDropdown(setup);
+
+        expect(setup.find(".dropdownItem")).toHaveLength(2);
+        expect(getTriggerWrapper(setup).prop("aria-disabled")).toBe(false);
+        expect(getTriggerWrapper(setup).prop("aria-label")).toBe("Label, Option 1, Option 3");
+        expect(setup.find('[role="listbox"]').prop("aria-readonly")).toBe(true);
+        expect(setup.find(".dropdownPopover__actions").exists()).toBeFalsy();
+        expect(setup.find(".dropdownItem").find(Checkbox).exists()).toBeFalsy();
+        expect(setup.find(".dropdownItem").at(0).hasClass("dropdownItem_readOnly")).toBe(true);
+
+        setup.find(".dropdownItem__action").at(0).simulate("click");
+        setup.update();
+
+        expect(getTriggerInput(setup).prop("value")).toBe("Option 1, Option 3");
+    });
+
+    it("should search within the selected options in readOnly mode when searchable", () => {
+        setup.setProps({ readOnly: true, variant: "multi", searchable: true, values: ["option-1", "option-3"] });
+        openDropdown(setup);
+
+        setup
+            .find(".dropdownPopover__search input.textField__input")
+            .simulate("change", { target: { value: "Option 3" } } as React.ChangeEvent<HTMLInputElement>);
+        setup.update();
+
+        expect(setup.find(".dropdownItem")).toHaveLength(1);
+        expect(setup.find(".dropdownItem__label").text()).toBe("Option 3");
+
+        setup
+            .find(".dropdownPopover__search input.textField__input")
+            .simulate("change", { target: { value: "Option 2" } } as React.ChangeEvent<HTMLInputElement>);
+        setup.update();
+
+        expect(setup.find(".dropdownItem").exists()).toBeFalsy();
     });
 
     it("renders a presentational trigger input when search is disabled", () => {

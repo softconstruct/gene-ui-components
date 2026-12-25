@@ -76,7 +76,8 @@ interface ITextFieldAddonProps {
      */
     disabled?: boolean;
     /**
-     * Shows the addon as read-only.
+     * Shows the addon as read-only. The menu opens only in `multi` variant with more than one selected option
+     * and lists the selected options.
      */
     readOnly?: boolean;
     /**
@@ -165,7 +166,7 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
 
     const selectedLabel = [selectedView.visibleText, selectedView.suffixText].filter(Boolean).join(" ");
     const accessibleName = [ariaLabel, selectedLabel || placeholder].filter(Boolean).join(", ") || undefined;
-    const isInteractive = !disabled && !readOnly;
+    const isInteractive = !disabled && (!readOnly || (isMulti && selectedMultiOptions.length > 1));
     const isRtl = typeof document !== "undefined" && document.dir === "rtl";
     const isMenuAlignedRight = (position === "after") !== isRtl;
 
@@ -206,7 +207,8 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
                     `textFieldAddon_position_${position}`,
                     {
                         textFieldAddon_disabled: disabled,
-                        textFieldAddon_readOnly: readOnly && !disabled
+                        textFieldAddon_readOnly: readOnly && !disabled,
+                        textFieldAddon_readOnly_disabled: readOnly && !disabled && !isInteractive
                     }
                 )}
                 role="button"
@@ -246,7 +248,8 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
                 size="medium"
                 mobileHeightMode="compact"
                 variant={variant}
-                options={options}
+                readOnly={readOnly}
+                options={readOnly ? selectedMultiOptions : options}
                 selectedValues={selectedValues}
                 onOptionSelect={handleOptionSelect}
                 selectAllLabel={selectAllLabel}

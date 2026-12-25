@@ -120,8 +120,11 @@
     &_readOnly {
         border-color: transparent;
         background-color: var(--guit-sem-color-background-neutral-3);
-        cursor: default;
-        pointer-events: none;
+
+        &_disabled {
+            cursor: default;
+            pointer-events: none;
+        }
     }
 
     &_disabled {

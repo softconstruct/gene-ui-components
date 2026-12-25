@@ -292,19 +292,29 @@ const Dropdown: FC<IDropdownProps> = ({
     const selectedView = useMemo(() => {
         if (isMulti) {
             const selectedLabels = selectedMultiOptions.map((option) => option.label);
+            if (readOnly) return { visibleText: selectedLabels.join(", "), suffixText: "" };
             const inputNode = triggerTextFieldRef.current?.getInputRef() || null;
             return getCompactSelectedView(selectedLabels, triggerInputWidth, inputNode);
         }
 
         return { visibleText: selectedSingleOption?.label || "", suffixText: "" };
-    }, [isMulti, selectedMultiOptions, selectedSingleOption, triggerInputWidth]);
+    }, [isMulti, readOnly, selectedMultiOptions, selectedSingleOption, triggerInputWidth]);
+
+    const selectedLabel = [selectedView.visibleText, selectedView.suffixText].filter(Boolean).join(" ");
+    const accessibleName = [label, selectedLabel || placeholder].filter(Boolean).join(", ") || undefined;
+    const isInteractive = !disabled && (!readOnly || (isMulti && selectedMultiOptions.length > 1));
+    const optionsToShow = readOnly
+        ? filteredOptions.filter((option) => selectedValues.includes(option.value))
+        : filteredOptions;
 
     const toggleOpen = () => {
-        if (disabled) return;
+        if (!isInteractive) return;
         setIsOpen((prev) => !prev);
     };
 
     const triggerKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (!isInteractive) return;
+
         if (event.key === KEYBOARD_KEY.ENTER || event.key === KEYBOARD_KEY.SPACE) {
             event.preventDefault();
             toggleOpen();
@@ -331,7 +341,9 @@ const Dropdown: FC<IDropdownProps> = ({
     const triggerPopoverProps = {
         ...popoverProps,
         role: "button",
-        tabIndex: disabled ? -1 : 0,
+        tabIndex: isInteractive ? 0 : -1,
+        "aria-label": accessibleName,
+        "aria-disabled": !isInteractive,
         onClick: toggleOpen,
         onKeyDown: triggerKeyDown
     };
@@ -371,7 +383,7 @@ const Dropdown: FC<IDropdownProps> = ({
                 status={status}
                 disabled={disabled}
                 readOnly={readOnly}
-                options={filteredOptions}
+                options={optionsToShow}
                 selectedValues={selectedValues}
                 onOptionSelect={optionSelectHandler}
                 searchable={searchable}

@@ -277,6 +277,50 @@ describe("TextFieldWithAddon ", () => {
         }
     );
 
+    it("should not open the addon menu in multi variant when readOnly and one option is selected", () => {
+        setup.setProps({ addonConfig: { options, variant: "multi", defaultValues: ["option-1"] }, readOnly: true });
+
+        openAddon(setup);
+
+        expect(getOptions(setup).exists()).toBeFalsy();
+        expect(getAddonInput(setup).prop("value")).toBe("Option 1");
+        expect(getAddon(setup).prop("aria-disabled")).toBe(true);
+        expect(getAddon(setup).hasClass("textFieldAddon_readOnly_disabled")).toBeTruthy();
+    });
+
+    it("should open only the selected options as plain labels in multi variant when readOnly and several options are selected", () => {
+        const multiOptions: IDropdownOption[] = [
+            ...options,
+            { id: 4, label: "Option 4", value: "option-4" },
+            { id: 5, label: "Option 5", value: "option-5" }
+        ];
+        setup.setProps({
+            addonConfig: {
+                options: multiOptions,
+                variant: "multi",
+                defaultValues: ["option-1", "option-2", "option-4", "option-5"]
+            },
+            readOnly: true
+        });
+
+        expect(getAddonInput(setup).prop("value")).toBe("Option 1, Option 2");
+        expect(setup.find(".textFieldAddon__suffix").text()).toBe("+2");
+        expect(getAddon(setup).prop("aria-disabled")).toBe(false);
+        expect(getAddon(setup).hasClass("textFieldAddon_readOnly_disabled")).toBeFalsy();
+
+        openAddon(setup);
+
+        expect(getOptions(setup)).toHaveLength(4);
+        expect(setup.find(".dropdownPopover__actions").exists()).toBeFalsy();
+        expect(setup.find(".dropdownItem__checkbox").exists()).toBeFalsy();
+        expect(setup.find('[role="listbox"]').prop("aria-readonly")).toBe(true);
+
+        selectOption(setup, 0);
+
+        expect(getAddonInput(setup).prop("value")).toBe("Option 1, Option 2");
+        expect(setup.find(".textFieldAddon__suffix").text()).toBe("+2");
+    });
+
     it("renders the addon aria-label before the selected option or the placeholder", () => {
         setup.setProps({ addonConfig: { options, "aria-label": "Currency", placeholder: "Choose" } });
         expect(getAddon(setup).prop("aria-label")).toBe("Currency, Choose");
