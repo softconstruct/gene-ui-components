@@ -48,15 +48,31 @@ export type DataTableRenderEditCellArgs<TData, TValue> = {
     onChange: (value: TValue) => void;
 };
 
-export interface IDataTableRowAction<TData> {
-    Icon: FC<IconProps>;
-    title?: string;
-    disabled?: boolean | ((row: TData) => boolean);
+export interface IDataTableRowAction {
     /**
-     * Row-aware click handler: receives the row data and the originating mouse event.
+     * Unique id of the action within the row.
+     * Use the same id for the states of one action (e.g. Block / Unblock), so its button keeps the focus.
      */
-    onClick: (row: TData, e: MouseEvent) => void;
+    id: string;
+    /**
+     * Icon of the action button.
+     */
+    Icon: FC<IconProps>;
+    /**
+     * Tooltip and accessible name of the action button.
+     */
+    title: string;
+    /**
+     * Whether the action is disabled.
+     */
+    disabled?: boolean;
+    /**
+     * Fires when the action is clicked.
+     */
+    onClick: (event: MouseEvent) => void;
 }
+
+export type DataTableGetRowActions<TData> = (row: TData) => IDataTableRowAction[];
 
 /**
  * Public DataTable column type (Gene UI).

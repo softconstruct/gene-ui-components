@@ -49,13 +49,13 @@ import {
     DataTableColumn,
     DataTableEditDefaults,
     DataTableEditValues,
+    DataTableGetRowActions,
     DataTableGetRowStatus,
     DataTableRenderExpandedRow,
     DataTableRowExpandChangeHandler,
     IDataTableBulkActionsConfig,
     IDataTableCellChangePayload,
     IDataTableEditConfig,
-    IDataTableRowAction,
     IDataTableRowSelection,
     IDataTableSort,
     IDataTableSortingConfig,
@@ -181,14 +181,17 @@ interface IDataTableProps<TData> {
      */
     onRowExpandChange?: DataTableRowExpandChangeHandler<TData>;
     /**
-     * An array of action button objects to display in the row's action menu.
+     * Returns the actions of a row, displayed as icon buttons at the end of the row.
+     * Return an empty array to show no actions for that row.
      * @example
-     * rowActions={[
-     * { Icon: Edit, title: 'Edit', disabled: false, onClick: (row, e) => handleEdit(row, e) },
-     * { Icon: Delete, title: 'Delete', disabled: true, onClick: (row, e) => handleDelete(row, e) }
+     * getRowActions={(row) => [
+     * row.isBlocked
+     *     ? { id: 'block', Icon: LockOpen, title: 'Unblock', onClick: () => handleUnblock(row) }
+     *     : { id: 'block', Icon: Lock, title: 'Block', onClick: () => handleBlock(row) },
+     * { id: 'edit', Icon: Pencil, title: 'Edit', disabled: row.isLocked, onClick: () => handleEdit(row) }
      * ]}
      */
-    rowActions?: IDataTableRowAction<TData>[];
+    getRowActions?: DataTableGetRowActions<TData>;
     /**
      * Resolves the visual status variant for a row from its data.
      * Use this when row styling should be derived from business fields such as `status`, `isLocked`, or similar flags,
@@ -364,7 +367,7 @@ const DataTable = <TData,>({
     manualPagination = false,
     renderExpandedRow,
     onRowExpandChange,
-    rowActions,
+    getRowActions,
     getRowStatus,
     manageColumnsConfig = DEFAULT_MANAGE_COLUMNS_CONFIG,
     editConfig,
@@ -757,7 +760,7 @@ const DataTable = <TData,>({
                             <TableHeader
                                 sticky={sticky}
                                 headerGroups={headerGroups}
-                                hasRowActions={Boolean(rowActions?.length)}
+                                hasRowActions={Boolean(getRowActions)}
                                 isLayoutFixed={isLayoutFixed}
                             />
                             <TableBody
@@ -766,7 +769,7 @@ const DataTable = <TData,>({
                                 rows={table.getRowModel().rows}
                                 noDataTexts={noDataTexts}
                                 noDataAvailableActions={noDataAvailableActions}
-                                rowActions={rowActions}
+                                getRowActions={getRowActions}
                                 getRowStatus={getRowStatus}
                                 renderExpandedRow={renderExpandedRow}
                                 isEditing={isEditing}
