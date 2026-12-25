@@ -6,7 +6,6 @@
     display: flex;
     align-items: center;
     border: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid) var(--guit-sem-color-border-neutral-2);
-    background-color: var(--guit-sem-color-background-neutral-1);
     cursor: pointer;
 
     @include mixins.media-hover {

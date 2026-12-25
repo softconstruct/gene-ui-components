@@ -294,6 +294,7 @@ export const adaptColumns = <TData,>(
             renderEditCell,
             defaultVisible,
             defaultPinned,
+            hideable = true,
             editable,
             sortable,
             sortComparator
@@ -315,6 +316,7 @@ export const adaptColumns = <TData,>(
                 getCopyValue: isCopyable ? getCopyValue : undefined,
                 renderEditCell: editable ? (renderEditCell ?? typeDefaults.renderEditControl) : undefined
             },
+            enableHiding: hideable,
             enableSorting: Boolean(sortable),
             ...(sortable && {
                 sortDescFirst: false,

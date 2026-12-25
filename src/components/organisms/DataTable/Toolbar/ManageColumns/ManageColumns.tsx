@@ -41,12 +41,7 @@ const ManageColumns = <TData,>() => {
         referenceElement: { current: null }
     });
 
-    const {
-        texts: manageColumnsTexts,
-        disabled: isManageColumnsDisabled,
-        loading,
-        disabledColumns
-    } = manageColumnsConfig;
+    const { texts: manageColumnsTexts, disabled: isManageColumnsDisabled, loading } = manageColumnsConfig;
 
     const manageColumnsData = useManageColumns<TData>({
         table,
@@ -74,6 +69,7 @@ const ManageColumns = <TData,>() => {
         handleToggleAllColumnsVisibility: onToggleAllColumns,
         searchValue,
         isSearchActive,
+        isColumnDisabled,
         isDefaultState,
         hasChanges,
         propsForPopover,
@@ -219,8 +215,9 @@ const ManageColumns = <TData,>() => {
                                                 column={column}
                                                 listId={listId}
                                                 checked={draftVisibility[column.id] ?? true}
-                                                disabled={loading}
-                                                visibilityDisabled={disabledColumns?.includes(column.id)}
+                                                disabled={loading || isColumnDisabled(column.id)}
+                                                isHideable={column.getCanHide()}
+                                                lockTooltip={manageColumnsTexts.nonHideableColumnTooltip}
                                                 isPinnedDraft={isPinnedDraft}
                                                 onPinToggle={onColumnPinningChange}
                                                 onChange={onColumnVisibilityChange}

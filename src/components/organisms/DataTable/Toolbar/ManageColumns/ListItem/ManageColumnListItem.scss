@@ -60,6 +60,24 @@
         padding: var(--guit-ref-spacing-3xsmall);
     }
 
+    &__locked {
+        display: flex;
+        align-items: center;
+        gap: var(--guit-ref-spacing-medium);
+        min-width: 0;
+        padding: var(--guit-ref-spacing-3xsmall);
+    }
+
+    &__lock {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--guit-sem-dimension-width-xsmall);
+        height: var(--guit-sem-dimension-height-xsmall);
+        color: var(--guit-sem-color-foreground-neutral-2);
+    }
+
     &__actions {
         flex: 0 0 auto;
         display: flex;
@@ -110,6 +128,10 @@
     }
 
     &_disabled {
+        .manageColumnListItem__lock {
+            color: var(--guit-sem-color-foreground-disabled);
+        }
+
         .manageColumnListItem__pinAction,
         .manageColumnListItem__dragHandle,
         .manageColumnListItem__dragIcon {

@@ -63,8 +63,9 @@ export const ManageColumnsDiffDocs: FC<IManageColumnsDiffPayload> = () => null;
 /**
  * Column fields read by Manage Columns.
  */
-export const ManageColumnsColumnDocs: FC<Pick<DataTableColumn<unknown>, "id" | "header" | "defaultVisible" | "defaultPinned">> =
-    () => null;
+export const ManageColumnsColumnDocs: FC<
+    Pick<DataTableColumn<unknown>, "id" | "header" | "defaultVisible" | "defaultPinned" | "hideable">
+> = () => null;
 
 // Edit mode
 
