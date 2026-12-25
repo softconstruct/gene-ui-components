@@ -261,7 +261,7 @@ const statusOptions: IDropdownOption[] = [
 ];
 
 const editableColumns: IDataTableProps<MockRowType>["columns"] = [
-    { accessorKey: "Id", header: "Id", copyable: true, sortable: true },
+    { accessorKey: "Id", header: "Id", copyable: true, sortable: true, hideable: false },
     { accessorKey: "FirstName", header: "First name", type: "text", editable: true },
     { accessorKey: "LastName", header: "Last name", editable: true },
     {
@@ -400,7 +400,7 @@ export const WithUncontrolledEditMode: Story = {
     args: {
         columns: editableColumns,
         pagination: { pageSize: 10, rowsPerPageOptions: [2, 10, 20, 50, 100], showInputPageField: true },
-        manageColumnsConfig: { visible: true }
+        manageColumnsConfig: { visible: true, texts: { nonHideableColumnTooltip: "Always shown" } }
     }
 };
 
@@ -434,7 +434,8 @@ export const WithEditMode: Story = {
                 restoreDefaultsButton: "Restore defaults",
                 label: "Manage columns",
                 noResultsFound: "No results found",
-                noResultsFoundDescription: undefined
+                noResultsFoundDescription: undefined,
+                nonHideableColumnTooltip: "Always shown"
             }
         }
     }

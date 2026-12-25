@@ -493,7 +493,7 @@ const DataTable = <TData,>({
         return tableColumns.reduce<ColumnVisibilityState>((acc, column) => {
             if (!column.id) return acc;
 
-            acc[column.id] = column.meta?.defaultVisible ?? true;
+            acc[column.id] = column.enableHiding === false || (column.meta?.defaultVisible ?? true);
             return acc;
         }, {});
     }, [tableColumns]);
@@ -511,10 +511,15 @@ const DataTable = <TData,>({
     const [columnVisibilityOverrides, setColumnVisibilityOverrides] = useState<ColumnVisibilityState>({});
     const [userColumnPinning, setUserColumnPinning] = useState<ColumnPinningState | null>(null);
 
-    const columnVisibility = useMemo<ColumnVisibilityState>(
-        () => ({ ...initialColumnVisibility, ...columnVisibilityOverrides }),
-        [initialColumnVisibility, columnVisibilityOverrides]
-    );
+    const columnVisibility = useMemo<ColumnVisibilityState>(() => {
+        const visibility = { ...initialColumnVisibility, ...columnVisibilityOverrides };
+
+        tableColumns.forEach((column) => {
+            if (column.id && column.enableHiding === false) visibility[column.id] = true;
+        });
+
+        return visibility;
+    }, [initialColumnVisibility, columnVisibilityOverrides, tableColumns]);
 
     const builtInColumnIds = useMemo(
         () => tableColumns.map((column) => column.id).filter((id): id is string => !!id && isBuiltInColumn(id)),

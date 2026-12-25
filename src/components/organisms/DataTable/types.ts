@@ -96,6 +96,13 @@ export type DataTableColumn<TData> = {
      */
     defaultPinned?: boolean;
     /**
+     * Whether the user can hide the column in Manage columns.
+     * A column with `hideable: false` is always shown: `defaultVisible` has no effect on it, its checkbox
+     * is replaced by a lock icon and "All Columns" leaves it alone. It can still be pinned and reordered.
+     * @default true
+     */
+    hideable?: boolean;
+    /**
      * Whether the column's cells become editable while the table is in edit mode.
      * Has no effect when `editConfig` is not provided.
      * @default false
@@ -255,6 +262,11 @@ export interface IManageColumnsTexts {
      * Description text to display when there are no results after search.
      */
     noResultsFoundDescription?: string;
+    /**
+     * Text of the tooltip shown over the lock icon and the name of a column that can't be hidden
+     * (`hideable: false`), also used as the icon's accessible name. Without it there is no tooltip.
+     */
+    nonHideableColumnTooltip?: string;
 }
 
 export type ManageColumnsConfig = {
@@ -329,11 +341,13 @@ export type ManageColumnsConfig = {
      * The change is a draft: it is applied to the table (and reported by `onSave`) only on Save.
      * @param isVisible - Whether the columns are visible after the toggle.
      * @param columnIds - Ids of the columns the toggle applied to: the listed (search-matched) columns,
-     * without the `disabledColumns`.
+     * without the `disabledColumns` and the columns that are not `hideable`.
      */
     onSelectAllColumnsVisibility?: (isVisible: boolean, columnIds: string[]) => void;
     /**
-     * List of column ids that should be disabled for hiding.
+     * Ids of the columns the user can't change in Manage columns: their checkbox, pin and drag handle
+     * are disabled, and "All Columns" leaves them alone. "Restore defaults" still returns them to their
+     * defaults. To only keep a column from being hidden, set `hideable: false` on the column instead.
      */
     disabledColumns?: string[];
 };
@@ -344,8 +358,8 @@ export type ManageColumnsConfig = {
  */
 export type ResolvedManageColumnsConfig = Omit<ManageColumnsConfig, "disabled" | "visible" | "texts"> &
     Required<Pick<ManageColumnsConfig, "disabled" | "visible">> & {
-        texts: Required<Omit<IManageColumnsTexts, "noResultsFoundDescription">> &
-            Pick<IManageColumnsTexts, "noResultsFoundDescription">;
+        texts: Required<Omit<IManageColumnsTexts, "noResultsFoundDescription" | "nonHideableColumnTooltip">> &
+            Pick<IManageColumnsTexts, "noResultsFoundDescription" | "nonHideableColumnTooltip">;
     };
 
 /**
