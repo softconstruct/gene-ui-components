@@ -210,6 +210,12 @@ export { default as PieChart, IPieChartProps, IPieChartSeries } from "./componen
 export { default as DonutChart, IDonutChartProps, IDonutChartSeries } from "./components/charts/DonutChart";
 export { default as HeatMap, IHeatMapProps, IHeatMapSeries } from "./components/charts/HeatMap";
 export { default as TreeMap, ITreeMapProps, ITreeMapSeries } from "./components/charts/TreeMap";
+export {
+    default as FunnelChart,
+    IFunnelChartProps,
+    IFunnelChartSeries,
+    IFunnelChartSubChannel
+} from "./components/charts/FunnelChart";
 
 // Providers
 export {
