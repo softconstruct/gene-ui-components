@@ -328,9 +328,10 @@ describe("Table Component", () => {
         expect(getEditNode()).toBe(editNode);
     });
 
-    it("does not render the actions cell for a row without actions", async () => {
+    it("keeps the actions cell empty for a row without actions", async () => {
         await act(async () => {
             setup.setProps({
+                renderExpandedRow: () => <div>Expanded Content</div>,
                 getRowActions: (row) =>
                     row.Id === mockData[0].Id ? [] : [{ id: "edit", Icon: TestIcon, title: "Edit", onClick: jest.fn() }]
             });
@@ -338,8 +339,19 @@ describe("Table Component", () => {
         setup.update();
 
         const rows = setup.find("tbody tr.tableRow");
-        expect(rows.at(0).find(".tableRow__actionsWrapper").exists()).toBeFalsy();
-        expect(rows.at(1).find(".tableRow__actionsWrapper").exists()).toBeTruthy();
+        expect(rows.at(0).find(".tableRow__actions").exists()).toBeFalsy();
+        expect(rows.at(1).find(".tableRow__actions").exists()).toBeTruthy();
+
+        const headerCellCount = setup.find("thead th").length;
+        expect(rows.at(0).find("td")).toHaveLength(headerCellCount);
+        expect(rows.at(1).find("td")).toHaveLength(headerCellCount);
+
+        await act(async () => {
+            rows.at(0).find("button").first().simulate("click");
+        });
+        setup.update();
+
+        expect(setup.find("td.tableExpandedCell").prop("colSpan")).toBe(headerCellCount);
     });
 
     it("resolves row status from getRowStatus callback", async () => {

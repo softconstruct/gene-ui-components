@@ -86,6 +86,8 @@ const TableRow = <TData,>({
     const drafts = rowEditValues as Record<string, unknown> | undefined;
     const rowStatus = getRowStatus?.(row.original);
     const rowActions = getRowActions?.(row.original);
+    // Rendered even for a row without actions, to keep header and body cell counts equal
+    const hasRowActionsCell = Boolean(getRowActions);
     const isRowExpanded = row.getIsExpanded();
     const expandedRow = isRowExpanded ? renderExpandedRow?.(row.original) : null;
     const hasExpandedRow = expandedRow != null;
@@ -127,33 +129,35 @@ const TableRow = <TData,>({
                     );
                 })}
 
-                {rowActions?.length ? (
+                {hasRowActionsCell && (
                     <td className="tableRow__actionsWrapper">
-                        <div
-                            className={classNames("tableRow__actions", {
-                                tableRow__actions_rtl: isRTL,
-                                tableRow__actions_ltr: !isRTL
-                            })}
-                        >
-                            {rowActions.map(({ id, Icon, title, onClick, disabled }) => (
-                                <Tooltip key={id} text={title}>
-                                    <Button
-                                        appearance="secondary"
-                                        layout="text"
-                                        size="small"
-                                        Icon={Icon}
-                                        aria-label={title}
-                                        disabled={disabled}
-                                        onClick={onClick}
-                                    />
-                                </Tooltip>
-                            ))}
-                        </div>
+                        {!!rowActions?.length && (
+                            <div
+                                className={classNames("tableRow__actions", {
+                                    tableRow__actions_rtl: isRTL,
+                                    tableRow__actions_ltr: !isRTL
+                                })}
+                            >
+                                {rowActions.map(({ id, Icon, title, onClick, disabled }) => (
+                                    <Tooltip key={id} text={title}>
+                                        <Button
+                                            appearance="secondary"
+                                            layout="text"
+                                            size="small"
+                                            Icon={Icon}
+                                            aria-label={title}
+                                            disabled={disabled}
+                                            onClick={onClick}
+                                        />
+                                    </Tooltip>
+                                ))}
+                            </div>
+                        )}
                     </td>
-                ) : null}
+                )}
             </tr>
             {isRowExpanded && hasExpandedRow && (
-                <TableExpandedRow colspan={row.getVisibleCells().length + (rowActions?.length ? 1 : 0)}>
+                <TableExpandedRow colspan={row.getVisibleCells().length + (hasRowActionsCell ? 1 : 0)}>
                     {expandedRow}
                 </TableExpandedRow>
             )}
