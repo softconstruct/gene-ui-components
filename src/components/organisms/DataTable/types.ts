@@ -102,6 +102,7 @@ export type DataTableColumn<TData> = {
     type?: DataTableColumnType;
     /**
      * Whether the column is visible by default.
+     * Has no effect on a column with `hideable: false`, which is always shown.
      * @default true
      */
     defaultVisible?: boolean;
