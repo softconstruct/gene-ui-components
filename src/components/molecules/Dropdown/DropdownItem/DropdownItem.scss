@@ -17,7 +17,7 @@
         }
     }
 
-    &:active {
+    &:not(#{ $this }_readOnly):active {
         background-color: var(--guit-sem-color-background-neutral-1-nudge-pressed);
     }
 
@@ -84,6 +84,14 @@
 
         #{ $this }__info {
             color: var(--guit-sem-color-foreground-disabled);
+        }
+    }
+
+    &_readOnly {
+        cursor: default;
+
+        #{ $this }__action {
+            cursor: default;
         }
     }
 

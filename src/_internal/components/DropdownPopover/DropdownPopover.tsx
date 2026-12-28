@@ -111,7 +111,7 @@ interface IDropdownPopoverProps {
      */
     disabled?: boolean;
     /**
-     * Makes the options and actions non-interactive.
+     * Renders the options as a non-editable list, without checkboxes, `Select all` and the clear action.
      */
     readOnly?: boolean;
     /**
@@ -244,13 +244,13 @@ const DropdownPopover = forwardRef<IDropdownPopoverRef, IDropdownPopoverProps>(
         const optionRefs = useRef<Record<string, HTMLButtonElement | null>>({});
         const pendingFocusIndexRef = useRef<number | null>(null);
 
-        const showMultiSelectActions = isMulti && !loading && !!options.length;
+        const showMultiSelectActions = isMulti && !readOnly && !loading && !!options.length;
         const multiSelectActionsDisabled = loading || disabled || readOnly;
         const showHeader = searchable || showMultiSelectActions;
 
         const getFocusableOptionButtons = (): HTMLButtonElement[] => {
             return options
-                .filter((option) => !(disabled || readOnly || option.disabled))
+                .filter((option) => !(disabled || option.disabled))
                 .map((option) => optionRefs.current[option.value])
                 .filter((node): node is HTMLButtonElement => !!node);
         };
@@ -426,6 +426,7 @@ const DropdownPopover = forwardRef<IDropdownPopoverRef, IDropdownPopoverProps>(
                                             <div
                                                 role="listbox"
                                                 aria-multiselectable={isMulti}
+                                                aria-readonly={readOnly}
                                                 className="dropdownPopover__list"
                                             >
                                                 {options.map((option) => (
@@ -434,7 +435,8 @@ const DropdownPopover = forwardRef<IDropdownPopoverRef, IDropdownPopoverProps>(
                                                         label={option.label}
                                                         variant={variant}
                                                         selected={selectedValues.includes(option.value)}
-                                                        disabled={disabled || readOnly || option.disabled}
+                                                        disabled={disabled || option.disabled}
+                                                        readOnly={readOnly}
                                                         Icon={option.Icon}
                                                         infoText={option.infoText}
                                                         textAfter={option.textAfter}
