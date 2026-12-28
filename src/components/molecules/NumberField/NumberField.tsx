@@ -166,7 +166,8 @@ const NumberField: FC<INumberFieldProps> = ({
     const currentStringValue = getCurrentStringValue();
 
     const numericValue = Number(currentStringValue);
-    const validNumericValue = Number.isFinite(numericValue) ? numericValue : 0;
+    const hasNumericValue = currentStringValue !== "" && Number.isFinite(numericValue);
+    const validNumericValue = hasNumericValue ? numericValue : Number(clampValue(0, min, max));
 
     const handleValueChange = (stepValue: number, event: MouseEvent<HTMLButtonElement>) => {
         const nextValue = validNumericValue + stepValue;
