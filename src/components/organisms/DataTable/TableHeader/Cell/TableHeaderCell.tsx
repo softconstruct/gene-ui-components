@@ -35,10 +35,6 @@ interface ITableHeaderCellProps<TData, TValue> {
      */
     header: Header<TData, TValue>;
     offset: number;
-    /**
-     * Accessible name of the "more" button of the header actions.
-     */
-    moreActionsLabel?: string;
 }
 
 const MAX_VISIBLE_HEADER_ACTIONS = 3;
@@ -59,7 +55,7 @@ const ariaSortValues = { asc: "ascending", desc: "descending" } as const;
  * @param props - The properties for the component.
  * @returns A table header cell element containing the rendered column header, or an empty cell if it's a placeholder.
  */
-const TableHeaderCell = <TData, TValue>({ header, offset, moreActionsLabel }: ITableHeaderCellProps<TData, TValue>) => {
+const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProps<TData, TValue>) => {
     const { column } = header;
     const isExpanderHeader = column.id === EXPANDER_COLUMN_ID;
     const isSelectionHeader = column.id === SELECTION_COLUMN_ID;
@@ -127,7 +123,7 @@ const TableHeaderCell = <TData, TValue>({ header, offset, moreActionsLabel }: IT
                     <OverflowActions
                         actions={headerActions}
                         maxVisible={MAX_VISIBLE_HEADER_ACTIONS}
-                        moreLabel={moreActionsLabel}
+                        moreLabel={column.columnDef.meta?.headerActionsMoreLabel}
                         type="column"
                     />
                 </div>

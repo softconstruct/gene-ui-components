@@ -195,17 +195,10 @@ interface IDataTableProps<TData> {
     getRowActions?: DataTableGetRowActions<TData>;
     /**
      * Tooltip and accessible name of the "more" button of a row, which opens the menu with the row actions
-     * that do not fit.
+     * that do not fit. The same for every row.
      * Needed when a row can have more than 3 actions: the button has no name without it.
      */
-    moreActionsLabel?: string;
-    /**
-     * Tooltip and accessible name of the "more" button of a column header, which opens the menu with the
-     * `headerActions` that do not fit.
-     * Needed when a header can have more than 3 buttons, the sort button included: the button has no name
-     * without it.
-     */
-    moreHeaderActionsLabel?: string;
+    rowActionsMoreLabel?: string;
     /**
      * Resolves the visual status variant for a row from its data.
      * Use this when row styling should be derived from business fields such as `status`, `isLocked`, or similar flags,
@@ -387,8 +380,7 @@ const DataTable = <TData,>({
     renderExpandedRow,
     onRowExpandChange,
     getRowActions,
-    moreActionsLabel,
-    moreHeaderActionsLabel,
+    rowActionsMoreLabel,
     getRowStatus,
     swappableElement,
     manageColumnsConfig = DEFAULT_MANAGE_COLUMNS_CONFIG,
@@ -788,7 +780,6 @@ const DataTable = <TData,>({
                                 sticky={sticky}
                                 headerGroups={headerGroups}
                                 hasRowActions={Boolean(getRowActions)}
-                                moreActionsLabel={moreHeaderActionsLabel}
                                 isLayoutFixed={isLayoutFixed}
                             />
                             <TableBody
@@ -798,7 +789,7 @@ const DataTable = <TData,>({
                                 noDataTexts={noDataTexts}
                                 noDataAvailableActions={noDataAvailableActions}
                                 getRowActions={getRowActions}
-                                moreActionsLabel={moreActionsLabel}
+                                rowActionsMoreLabel={rowActionsMoreLabel}
                                 getRowStatus={getRowStatus}
                                 renderExpandedRow={renderExpandedRow}
                                 isEditing={isEditing}

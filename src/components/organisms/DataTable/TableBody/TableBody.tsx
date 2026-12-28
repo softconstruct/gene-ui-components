@@ -59,7 +59,7 @@ interface ITableBody<TData> {
     /**
      * Accessible name of the "more" button of the row actions.
      */
-    moreActionsLabel?: string;
+    rowActionsMoreLabel?: string;
     /**
      * Resolves the visual status variant for a row from its data.
      */
@@ -120,7 +120,7 @@ const TableBody = <TData,>({
     noDataTexts,
     noDataAvailableActions,
     getRowActions,
-    moreActionsLabel,
+    rowActionsMoreLabel,
     getRowStatus,
     renderExpandedRow,
     isEditing,
@@ -156,7 +156,7 @@ const TableBody = <TData,>({
                     key={row.id}
                     row={row}
                     getRowActions={getRowActions}
-                    moreActionsLabel={moreActionsLabel}
+                    rowActionsMoreLabel={rowActionsMoreLabel}
                     getRowStatus={getRowStatus}
                     renderExpandedRow={renderExpandedRow}
                     isEditing={isEditing}

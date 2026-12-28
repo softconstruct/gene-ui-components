@@ -203,6 +203,13 @@ export type DataTableColumn<TData> = {
      * headerActions: [{ id: 'pin', Icon: Pin, title: 'Pin', onClick: handlePin }]
      */
     headerActions?: IDataTableAction[];
+    /**
+     * Tooltip and accessible name of the "more" button of the column header, which opens the menu with the
+     * `headerActions` that do not fit.
+     * Needed when the header can have more than 3 buttons, the sort button included: the button has no name
+     * without it.
+     */
+    headerActionsMoreLabel?: string;
 };
 
 /**
@@ -653,6 +660,7 @@ declare module "@tanstack/react-table" {
         copyable?: boolean;
         getCopyValue?: (args: DataTableRenderCellArgs<TData, DataTableCellValue<TData>>) => string;
         headerActions?: IDataTableAction[];
+        headerActionsMoreLabel?: string;
         renderEditCell?: (args: DataTableRenderEditCellArgs<TData, unknown>) => ReactNode;
     }
 }

@@ -59,8 +59,7 @@ const meta: Meta<IDataTableProps<MockRowType>> = {
         renderExpandedRow: args({ control: "false", ...propCategory.content }),
         onRowExpandChange: args({ control: "false", ...propCategory.functionality }),
         getRowActions: args({ control: "false", ...propCategory.functionality }),
-        moreActionsLabel: args({ control: "text", ...propCategory.content }),
-        moreHeaderActionsLabel: args({ control: "text", ...propCategory.content }),
+        rowActionsMoreLabel: args({ control: "text", ...propCategory.content }),
         getRowStatus: args({ control: "false", ...propCategory.appearance }),
         swappableElement: args({ control: "false", ...propCategory.content }),
         manageColumnsConfig: args({ control: "object", ...propCategory.functionality }),
@@ -72,8 +71,7 @@ const meta: Meta<IDataTableProps<MockRowType>> = {
     },
     args: {
         getRowId: (row) => String(row.Id),
-        moreActionsLabel: "More row actions",
-        moreHeaderActionsLabel: "More column actions"
+        rowActionsMoreLabel: "More actions"
     }
 };
 
@@ -98,7 +96,8 @@ const headerActionsByColumn: Record<string, IDataTableAction[]> = {
 const sortableColumns = mockColumns.map((column) => ({
     ...column,
     sortable: sortableColumnKeys.includes(String(column.accessorKey)),
-    headerActions: headerActionsByColumn[String(column.accessorKey)]
+    headerActions: headerActionsByColumn[String(column.accessorKey)],
+    headerActionsMoreLabel: `More ${column.header} actions`
 }));
 
 export const Default: Story = {

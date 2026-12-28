@@ -364,7 +364,7 @@ describe("Table Component", () => {
 
         await act(async () => {
             setup.setProps({
-                moreActionsLabel: "More actions",
+                rowActionsMoreLabel: "More actions",
                 getRowActions: (row) => createActions(row.Id === mockData[0].Id ? 5 : 2)
             });
         });
@@ -389,7 +389,7 @@ describe("Table Component", () => {
 
         await act(async () => {
             setup.setProps({
-                moreActionsLabel: "More actions",
+                rowActionsMoreLabel: "More actions",
                 getRowActions: () =>
                     ["a", "b", "c", "d"].map((id) => ({ id, Icon: TestIcon, title: id, onClick: jest.fn() }))
             });
@@ -3423,15 +3423,7 @@ describe("Table Component - column header actions", () => {
         }));
 
     const mountHeaderTable = (columns: DataTableColumn<HeaderRow>[]) =>
-        mount(
-            <DataTable
-                data={[{ id: "1", name: "Item", age: 30 }]}
-                columns={columns}
-                getRowId={(row) => row.id}
-                moreActionsLabel="More row actions"
-                moreHeaderActionsLabel="More actions"
-            />
-        );
+        mount(<DataTable data={[{ id: "1", name: "Item", age: 30 }]} columns={columns} getRowId={(row) => row.id} />);
 
     const getHeaderButtons = (wrapper: ReactWrapper, index: number) =>
         wrapper.find("thead th").at(index).find("button");
@@ -3457,21 +3449,32 @@ describe("Table Component - column header actions", () => {
         expect(getHeaderButtons(wrapper, 0).at(1).prop("aria-label")).toBe("Action 0");
         expect(getHeaderButtons(wrapper, 0).at(2).prop("aria-label")).toBe("Action 1");
         expect(getHeaderButtons(wrapper, 1)).toHaveLength(1);
-        expect(wrapper.find("button[aria-label='More actions']").exists()).toBeFalsy();
+        expect(wrapper.find("thead .overflowActions button")).toHaveLength(4);
         wrapper.unmount();
     });
 
     it("should show up to 3 buttons with the sort button counted and the rest in the menu", () => {
         const wrapper = mountHeaderTable([
-            { accessorKey: "name", header: "Name", sortable: true, headerActions: createActions(4) },
-            { accessorKey: "age", header: "Age", headerActions: createActions(4) }
+            {
+                accessorKey: "name",
+                header: "Name",
+                sortable: true,
+                headerActions: createActions(4),
+                headerActionsMoreLabel: "More name actions"
+            },
+            {
+                accessorKey: "age",
+                header: "Age",
+                headerActions: createActions(4),
+                headerActionsMoreLabel: "More age actions"
+            }
         ]);
 
         const getLabels = (index: number) =>
             getHeaderButtons(wrapper, index).map((button) => button.prop("aria-label"));
 
-        expect(getLabels(0)).toEqual([undefined, "Action 0", "Action 1", "More actions"]);
-        expect(getLabels(1)).toEqual(["Action 0", "Action 1", "Action 2", "More actions"]);
+        expect(getLabels(0)).toEqual([undefined, "Action 0", "Action 1", "More name actions"]);
+        expect(getLabels(1)).toEqual(["Action 0", "Action 1", "Action 2", "More age actions"]);
 
         act(() => {
             getHeaderButtons(wrapper, 0).last().simulate("click");

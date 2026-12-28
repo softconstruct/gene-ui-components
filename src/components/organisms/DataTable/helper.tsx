@@ -301,7 +301,8 @@ export const adaptColumns = <TData,>(
             editable,
             sortable,
             sortComparator,
-            headerActions
+            headerActions,
+            headerActionsMoreLabel
         } = col;
         const isAccessorColumn = Boolean(accessorKey);
         const typeDefaults = resolveColumnType(type);
@@ -319,6 +320,7 @@ export const adaptColumns = <TData,>(
                 copyable: isCopyable,
                 getCopyValue: isCopyable ? getCopyValue : undefined,
                 headerActions,
+                headerActionsMoreLabel,
                 renderEditCell: editable ? (renderEditCell ?? typeDefaults.renderEditControl) : undefined
             },
             enableHiding: hideable,

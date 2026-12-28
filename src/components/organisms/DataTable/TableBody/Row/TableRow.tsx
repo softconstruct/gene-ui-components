@@ -38,7 +38,7 @@ interface ITableRowProps<TData> {
     /**
      * Accessible name of the "more" button of the row actions.
      */
-    moreActionsLabel?: string;
+    rowActionsMoreLabel?: string;
     /**
      * Resolves the visual status variant for the current row.
      */
@@ -77,7 +77,7 @@ interface ITableRowProps<TData> {
 const TableRow = <TData,>({
     row,
     getRowActions,
-    moreActionsLabel,
+    rowActionsMoreLabel,
     getRowStatus,
     renderExpandedRow,
     isEditing,
@@ -150,7 +150,7 @@ const TableRow = <TData,>({
                                 <OverflowActions
                                     actions={rowActions}
                                     maxVisible={MAX_VISIBLE_ROW_ACTIONS}
-                                    moreLabel={moreActionsLabel}
+                                    moreLabel={rowActionsMoreLabel}
                                     type="row"
                                     onOpenChange={setIsActionsMenuOpen}
                                 />

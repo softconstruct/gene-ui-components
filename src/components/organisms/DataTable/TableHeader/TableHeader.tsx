@@ -32,10 +32,6 @@ interface ITableHeaderProps<TData> {
      */
     hasRowActions?: boolean;
     /**
-     * Accessible name of the "more" button of the header actions.
-     */
-    moreActionsLabel?: string;
-    /**
      * Whether the column widths are fixed (in edit mode), so they are not measured.
      */
     isLayoutFixed: boolean;
@@ -51,13 +47,7 @@ interface ITableHeaderProps<TData> {
  * @param props - The properties for the component.
  * @returns The table header element containing all rendered header rows and cells.
  */
-const TableHeader = <TData,>({
-    headerGroups,
-    sticky,
-    hasRowActions,
-    moreActionsLabel,
-    isLayoutFixed
-}: ITableHeaderProps<TData>) => {
+const TableHeader = <TData,>({ headerGroups, sticky, hasRowActions, isLayoutFixed }: ITableHeaderProps<TData>) => {
     const { table } = useDataTableContext<TData>();
     const theadRef = useRef<HTMLTableSectionElement>(null);
 
@@ -128,12 +118,7 @@ const TableHeader = <TData,>({
             {headerGroups.map((headerGroup) => (
                 <tr className="tableHeader__row" key={headerGroup.id}>
                     {headerGroup.headers.map((header) => (
-                        <TableHeaderCell
-                            key={header.id}
-                            header={header}
-                            offset={header.column.getStart("left")}
-                            moreActionsLabel={moreActionsLabel}
-                        />
+                        <TableHeaderCell key={header.id} header={header} offset={header.column.getStart("left")} />
                     ))}
                     {hasRowActions && <th className="tableHeaderCell tableHeaderCell_actions" aria-hidden="true" />}
                 </tr>
