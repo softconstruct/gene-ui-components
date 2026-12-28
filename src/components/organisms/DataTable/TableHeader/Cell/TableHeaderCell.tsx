@@ -89,9 +89,8 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
         : undefined;
     const customActions = column.columnDef.meta?.headerActions;
     const headerActions = getHeaderActions({ sort: sortTrigger, headerActions: customActions });
-    const { contentRef, actionsRef, maxVisible } = useVisibleHeaderActions({
-        labelRef,
-        label,
+    const hasCustomActions = Boolean(customActions?.length);
+    const { actionsWrapperRef, actionsRef, maxVisible } = useVisibleHeaderActions({
         triggersCount: sortTrigger ? 1 : 0,
         actionsCount: customActions?.length ?? 0
     });
@@ -114,25 +113,37 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
                 </div>
             )}
             {!isExpanderHeader && !isSelectionHeader ? (
-                <div ref={contentRef} className="tableHeaderCell__content" style={getCellContentStyle(explicitSize)}>
+                <div className="tableHeaderCell__content" style={getCellContentStyle(explicitSize)}>
                     <Tooltip text={label} isVisible={isTruncated}>
                         <Text
                             ref={labelRef}
                             id={labelId}
-                            className="tableHeaderCell__text"
+                            className={classNames("tableHeaderCell__text", {
+                                tableHeaderCell__text_withActions: hasCustomActions,
+                                tableHeaderCell__text_withActions_sortable: hasCustomActions && canSort
+                            })}
                             as="span"
                             variant="labelMediumSemibold"
                         >
                             {label}
                         </Text>
                     </Tooltip>
-                    <OverflowActions
-                        ref={actionsRef}
-                        actions={headerActions}
-                        maxVisible={maxVisible}
-                        moreLabel={column.columnDef.meta?.headerActionsMoreLabel}
-                        type="column"
-                    />
+                    {headerActions.length > 0 && (
+                        <div
+                            ref={actionsWrapperRef}
+                            className={classNames("tableHeaderCell__actionsWrapper", {
+                                tableHeaderCell__actionsWrapper_sortable: canSort
+                            })}
+                        >
+                            <OverflowActions
+                                ref={actionsRef}
+                                actions={headerActions}
+                                maxVisible={maxVisible}
+                                moreLabel={column.columnDef.meta?.headerActionsMoreLabel}
+                                type="column"
+                            />
+                        </div>
+                    )}
                 </div>
             ) : null}
         </th>

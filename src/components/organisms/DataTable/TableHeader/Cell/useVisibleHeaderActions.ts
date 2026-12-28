@@ -1,10 +1,10 @@
-import { RefObject, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 const MAX_VISIBLE_HEADER_ACTIONS = 3;
 
 const WIDTH_TOLERANCE = 0.5;
 
-const getWidth = (element: Element | Range) => element.getBoundingClientRect().width;
+const getWidth = (element: Element) => element.getBoundingClientRect().width;
 
 interface IVisibleHeaderActionsCounts {
     /**
@@ -44,14 +44,6 @@ export const getMaxVisibleHeaderActions = ({ slots, triggersCount, actionsCount 
 
 interface IUseVisibleHeaderActionsProps {
     /**
-     * The label of the header. It keeps its full width before any action is shown.
-     */
-    labelRef: RefObject<HTMLElement>;
-    /**
-     * The text of the label. The widths are measured again when it changes.
-     */
-    label: string;
-    /**
      * The number of triggers. They are always visible.
      */
     triggersCount: number;
@@ -62,33 +54,29 @@ interface IUseVisibleHeaderActionsProps {
 }
 
 /**
- * Counts the header actions that fit next to the full label. The label is truncated only when the triggers and
- * the "more" button alone don't fit.
+ * Counts the header actions that fit in the space the label leaves in the column. The actions never widen the
+ * column: when the triggers and the "more" button alone don't fit, the label is truncated.
  */
-const useVisibleHeaderActions = ({ labelRef, label, triggersCount, actionsCount }: IUseVisibleHeaderActionsProps) => {
-    const contentRef = useRef<HTMLDivElement | null>(null);
+const useVisibleHeaderActions = ({ triggersCount, actionsCount }: IUseVisibleHeaderActionsProps) => {
+    const actionsWrapperRef = useRef<HTMLDivElement | null>(null);
     const actionsRef = useRef<HTMLDivElement | null>(null);
     const [maxVisible, setMaxVisible] = useState(MAX_VISIBLE_HEADER_ACTIONS);
 
     useLayoutEffect(() => {
-        const content = contentRef.current;
+        const actionsWrapper = actionsWrapperRef.current;
         const actions = actionsRef.current;
-        const labelElement = labelRef.current;
-        if (!content || !actions || !labelElement) return undefined;
+        if (!actionsWrapper || !actions) return undefined;
 
         const measure = () => {
             const button = actions.firstElementChild;
             const buttonWidth = button ? getWidth(button) : 0;
             if (!buttonWidth) return;
 
-            const { columnGap, paddingInlineStart, paddingInlineEnd, maxWidth } = getComputedStyle(content);
-            const padding = (parseFloat(paddingInlineStart) || 0) + (parseFloat(paddingInlineEnd) || 0);
             const gap = parseFloat(getComputedStyle(actions).columnGap) || 0;
-            const labelRange = document.createRange();
-            labelRange.selectNodeContents(labelElement);
-            const contentWidth = Math.max(getWidth(content), parseFloat(maxWidth) || 0);
             const availableWidth =
-                contentWidth - padding - getWidth(labelRange) - (parseFloat(columnGap) || 0) + WIDTH_TOLERANCE;
+                getWidth(actionsWrapper) +
+                (parseFloat(getComputedStyle(actionsWrapper).marginInlineStart) || 0) +
+                WIDTH_TOLERANCE;
 
             setMaxVisible(
                 getMaxVisibleHeaderActions({
@@ -102,12 +90,12 @@ const useVisibleHeaderActions = ({ labelRef, label, triggersCount, actionsCount 
         measure();
 
         const observer = new ResizeObserver(measure);
-        [content, actions, labelElement].forEach((element) => observer.observe(element));
+        observer.observe(actionsWrapper);
 
         return () => observer.disconnect();
-    }, [labelRef, label, triggersCount, actionsCount]);
+    }, [triggersCount, actionsCount]);
 
-    return { contentRef, actionsRef, maxVisible };
+    return { actionsWrapperRef, actionsRef, maxVisible };
 };
 
 export default useVisibleHeaderActions;
