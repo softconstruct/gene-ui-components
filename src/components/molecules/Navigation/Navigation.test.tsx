@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { mount, ReactWrapper } from "enzyme";
+import { act } from "react-dom/test-utils";
 
 // Components
 import GeneUIProvider from "@components/providers/GeneUIProvider";
@@ -8,6 +9,52 @@ import { navigationCreateData, navigationData } from "../../../../stories/data/_
 import Navigation, { INavigationProps } from "./index";
 import { findPath } from "./Navigation";
 import NavigationMobile from "./NavigationMobile/NavigationMobile";
+
+const LIST_ITEM_CLASS = "navigation__listItem";
+const LIST_BUTTON = ".navigation__listItems button.navigation__iconButton";
+const MORE_BUTTON = 'button[aria-label="More"]';
+const MORE_MENU_ITEM = 'button[role="menuitem"]';
+const RESIZE_DEBOUNCE = 100;
+
+const hasMoreButton = (listWrapper: Element) =>
+    Array.from(listWrapper.children).some((child) => child.classList.contains(LIST_ITEM_CLASS));
+
+const hasCreateButton = (listWrapper: Element) =>
+    Array.from(listWrapper.children).some((child) => child.classList.contains("navigation__addButton"));
+
+const mockFittingItems = (getFittingCount: (listWrapper: Element) => number) =>
+    jest.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function getOffsetLeft(
+        this: HTMLElement
+    ) {
+        const list = this.parentElement;
+        const listWrapper = list?.parentElement;
+        if (!list || !listWrapper || !this.classList.contains(LIST_ITEM_CLASS)) return 0;
+
+        const items = Array.from(list.children).filter((child) => child.classList.contains(LIST_ITEM_CLASS));
+        return items.indexOf(this) < getFittingCount(listWrapper) ? 0 : 1;
+    });
+
+const resizeWindow = (property: "innerWidth" | "innerHeight", value: number) => {
+    act(() => {
+        Object.defineProperty(window, property, { writable: true, configurable: true, value });
+        window.dispatchEvent(new Event("resize"));
+        jest.advanceTimersByTime(RESIZE_DEBOUNCE);
+    });
+};
+
+const findVisibleItems = (wrapper: ReactWrapper) =>
+    wrapper.find(LIST_BUTTON).filterWhere((item) => !item.prop("disabled"));
+
+const findMoreMenuTitles = (wrapper: ReactWrapper) => {
+    wrapper.find(MORE_BUTTON).simulate("click");
+    wrapper.update();
+    return wrapper.find(MORE_MENU_ITEM).map((item) => item.text());
+};
+
+const ControlledNavigation = () => {
+    const [activePath, setActivePath] = useState<string | null>(null);
+    return <Navigation navigationData={navigationData} activePath={activePath} onClick={setActivePath} />;
+};
 
 describe("Navigation", () => {
     let setup: ReactWrapper<INavigationProps>;
@@ -120,6 +167,189 @@ describe("Navigation", () => {
                     expect(mockOnNavigationCreateDataClick).toHaveBeenCalled();
                 }
             }
+        });
+
+        it("renders without navigationData prop", () => {
+            const wrapper = mount(<Navigation />, { wrappingComponent: GeneUIProvider });
+            wrapper.update();
+
+            expect(wrapper.find(`.${LIST_ITEM_CLASS}`).exists()).toBeFalsy();
+
+            wrapper.unmount();
+        });
+
+        describe("More menu", () => {
+            const lastItemTitle = navigationData[navigationData.length - 1].title;
+            const initialHeight = window.innerHeight;
+            let mountedWrapper: ReactWrapper | null = null;
+
+            const mountNavigation = (element: React.JSX.Element) => {
+                const wrapper = mount(element, { wrappingComponent: GeneUIProvider });
+                mountedWrapper = wrapper;
+                wrapper.update();
+                return wrapper;
+            };
+
+            afterEach(() => {
+                try {
+                    mountedWrapper?.unmount();
+                } finally {
+                    mountedWrapper = null;
+                    jest.restoreAllMocks();
+                    jest.useRealTimers();
+                    Object.defineProperty(window, "innerHeight", {
+                        writable: true,
+                        configurable: true,
+                        value: initialHeight
+                    });
+                }
+            });
+
+            it("renders only the items that do not fit in the More menu", () => {
+                const fittingCount = 9;
+                mockFittingItems(() => fittingCount);
+                const wrapper = mountNavigation(<Navigation {...defaultProps} />);
+
+                expect(findVisibleItems(wrapper)).toHaveLength(fittingCount);
+                expect(findMoreMenuTitles(wrapper)).toEqual(
+                    navigationData.slice(fittingCount).map((item) => item.title)
+                );
+            });
+
+            it("renders all the items in the More menu when not even one fits", () => {
+                jest.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function getOffsetHeight(
+                    this: HTMLElement
+                ) {
+                    return this.classList.contains(LIST_ITEM_CLASS) ? 54 : 40;
+                });
+                const wrapper = mountNavigation(<Navigation {...defaultProps} />);
+
+                expect(findVisibleItems(wrapper)).toHaveLength(0);
+                expect(findMoreMenuTitles(wrapper)).toEqual(navigationData.map((item) => item.title));
+            });
+
+            it("renders fewer items when the More button takes their place", () => {
+                jest.useFakeTimers();
+                let isResized = false;
+                mockFittingItems((listWrapper) => {
+                    if (!isResized) return navigationData.length;
+                    return hasMoreButton(listWrapper) ? 12 : 13;
+                });
+                const wrapper = mountNavigation(<Navigation {...defaultProps} />);
+
+                expect(findVisibleItems(wrapper)).toHaveLength(navigationData.length);
+                expect(wrapper.find(MORE_BUTTON).exists()).toBeFalsy();
+
+                isResized = true;
+                resizeWindow("innerHeight", initialHeight - 100);
+                wrapper.update();
+
+                expect(findVisibleItems(wrapper)).toHaveLength(12);
+                expect(findMoreMenuTitles(wrapper)).toEqual(navigationData.slice(12).map((item) => item.title));
+            });
+
+            it("renders fewer items when the create button takes their place", () => {
+                mockFittingItems((listWrapper) => (hasCreateButton(listWrapper) ? 9 : 10));
+                const wrapper = mountNavigation(<Navigation {...defaultProps} />);
+
+                expect(findVisibleItems(wrapper)).toHaveLength(10);
+
+                wrapper.setProps({ navigationCreateData });
+                wrapper.update();
+
+                expect(findVisibleItems(wrapper)).toHaveLength(9);
+                expect(findMoreMenuTitles(wrapper)).toEqual(navigationData.slice(9).map((item) => item.title));
+
+                wrapper.setProps({ navigationCreateData: undefined });
+                wrapper.update();
+
+                expect(findVisibleItems(wrapper)).toHaveLength(10);
+            });
+
+            it("renders the active item in the list when it does not fit on mount", () => {
+                const fittingCount = 10;
+                const activeItem = navigationData[navigationData.length - 2];
+                mockFittingItems(() => fittingCount);
+                const wrapper = mountNavigation(<Navigation {...defaultProps} activePath={activeItem.path} />);
+
+                const lastVisibleItem = findVisibleItems(wrapper).last();
+                expect(lastVisibleItem.prop("aria-label")).toBe(activeItem.title);
+                expect(lastVisibleItem.hasClass("navigation__iconButton_selected")).toBeTruthy();
+                expect(findMoreMenuTitles(wrapper)).toEqual(
+                    navigationData
+                        .slice(fittingCount - 1)
+                        .filter((item) => item !== activeItem)
+                        .map((item) => item.title)
+                );
+            });
+
+            it("renders the remaining items when navigationData gets shorter", () => {
+                const shortNavigationData = navigationData.slice(0, 5);
+                const wrapper = mountNavigation(
+                    <Navigation {...defaultProps} activePath={navigationData[navigationData.length - 2].path} />
+                );
+
+                wrapper.setProps({ navigationData: shortNavigationData });
+                wrapper.update();
+
+                expect(findVisibleItems(wrapper).map((item) => item.prop("aria-label"))).toEqual(
+                    shortNavigationData.map((item) => item.title)
+                );
+            });
+
+            it("renders the active item in the list again when another item is clicked", () => {
+                const fittingCount = 10;
+                const activeTitle = navigationData[fittingCount - 1].title;
+                mockFittingItems(() => fittingCount);
+                const wrapper = mountNavigation(<ControlledNavigation />);
+
+                wrapper.find(`${LIST_BUTTON}[aria-label="${activeTitle}"]`).simulate("click");
+                wrapper.update();
+                wrapper.find(MORE_BUTTON).simulate("click");
+                wrapper.update();
+                wrapper.find(MORE_MENU_ITEM).last().simulate("click");
+                wrapper.update();
+
+                expect(findVisibleItems(wrapper).last().prop("aria-label")).toBe(lastItemTitle);
+
+                wrapper.find(`${LIST_BUTTON}[aria-label="${navigationData[1].title}"]`).simulate("click");
+                wrapper.update();
+
+                const lastVisibleItem = findVisibleItems(wrapper).last();
+                expect(lastVisibleItem.prop("aria-label")).toBe(activeTitle);
+                expect(lastVisibleItem.hasClass("navigation__iconButton_selected")).toBeTruthy();
+            });
+
+            it("renders the active item in the list after switching to mobile and back", () => {
+                jest.useFakeTimers();
+                const activeTitle = navigationData[navigationData.length - 2].title;
+                mockFittingItems(() => 10);
+                const wrapper = mountNavigation(<ControlledNavigation />);
+
+                wrapper.find(MORE_BUTTON).simulate("click");
+                wrapper.update();
+                wrapper
+                    .find(MORE_MENU_ITEM)
+                    .filterWhere((item) => item.text() === activeTitle)
+                    .simulate("click");
+                wrapper.update();
+                wrapper.find(`${LIST_BUTTON}[aria-label="${navigationData[1].title}"]`).simulate("click");
+                wrapper.update();
+
+                expect(findVisibleItems(wrapper).last().prop("aria-label")).toBe(activeTitle);
+
+                resizeWindow("innerWidth", 500);
+                wrapper.update();
+
+                expect(wrapper.find(".navigation__listItems").exists()).toBeFalsy();
+
+                resizeWindow("innerWidth", 1200);
+                wrapper.update();
+
+                const lastVisibleItem = findVisibleItems(wrapper).last();
+                expect(lastVisibleItem.prop("aria-label")).toBe(activeTitle);
+                expect(lastVisibleItem.hasClass("navigation__iconButton_selected")).toBeTruthy();
+            });
         });
     });
 

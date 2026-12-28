@@ -1,4 +1,4 @@
-import React, { FC, Fragment, ReactNode, useContext, useEffect, useRef, useState } from "react";
+import React, { FC, Fragment, ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 
 import { Plus, ThreeDotsHorizontal, X } from "@geneui/icons";
@@ -21,9 +21,6 @@ import { useWindowSize } from "@hooks/index";
 // Styles
 import "./Navigation.scss";
 
-const ELEMENT_HEIGHT = 62;
-const ELEMENT_HEIGHT_COMPACT = 48;
-
 export interface INavigationData {
     title: string;
     Icon?: FC;
@@ -33,6 +30,8 @@ export interface INavigationData {
 }
 
 export type INavigationCreateData = Omit<IMenuItemProps, "children">;
+
+const EMPTY_NAVIGATION_DATA: INavigationData[] = [];
 
 interface INavigationProps {
     /**
@@ -168,7 +167,7 @@ const Navigation: FC<INavigationProps> = ({
     className,
     open,
     onOpenChange,
-    navigationData = [],
+    navigationData = EMPTY_NAVIGATION_DATA,
     activePath,
     onClick,
     navigationCreateData,
@@ -186,6 +185,7 @@ const Navigation: FC<INavigationProps> = ({
     const [activePathIndex, setActivePathIndex] = useState<number[] | null>(null);
     const [clonedNavigationData, setClonedNavigationData] = useState<INavigationData[]>([]);
     const navColRef = useRef<HTMLDivElement | null>(null);
+    const navColItemRefs = useRef<(HTMLDivElement | null)[]>([]);
     const [propsForPopover, setPropsForPopover] = useState({});
     const [propsForCreatePopover, setPropsForCreatePopover] = useState({});
     const [menuData, setMenuData] = useState<INavigationData[]>([]);
@@ -198,6 +198,8 @@ const Navigation: FC<INavigationProps> = ({
     const { breakpoint } = useContext(GeneUIDesignSystemContext);
     const isMobileBreakpoint = breakpoint?.isMobileBreakpoint;
     const { height } = useWindowSize();
+    const hasMoreItems = clonedNavigationData.length > maxVisibleItems;
+    const hasCreateButton = !!navigationCreateData;
 
     const openFromInside = () => {
         setForceOpen(true);
@@ -242,26 +244,27 @@ const Navigation: FC<INavigationProps> = ({
     }, [maxVisibleItems, clonedNavigationData]);
 
     useEffect(() => {
-        const navColRefCurrent = navColRef.current;
-        if (navColRefCurrent) {
-            const { scrollWidth, offsetWidth } = navColRefCurrent;
-            if (scrollWidth > offsetWidth) {
-                const containerHeight = navColRefCurrent.offsetHeight;
+        const items = navColItemRefs.current.slice(0, clonedNavigationData.length);
+        const [firstItem] = items;
+        if (!navColRef.current || !firstItem) return;
 
-                const maxVisibleItemsWithGap = Math.floor(
-                    containerHeight / (compact ? ELEMENT_HEIGHT_COMPACT : ELEMENT_HEIGHT)
-                );
-                setMaxVisibleItems(maxVisibleItemsWithGap);
-            } else {
-                setMaxVisibleItems(clonedNavigationData.length);
-            }
+        if (firstItem.offsetHeight > navColRef.current.offsetHeight) {
+            setMaxVisibleItems(0);
+            return;
         }
-    }, [navColRef, clonedNavigationData, height, compact]);
+
+        const firstWrappedIndex = items.findIndex((item) => item?.offsetLeft !== firstItem.offsetLeft);
+        setMaxVisibleItems(firstWrappedIndex === -1 ? items.length : firstWrappedIndex);
+    }, [clonedNavigationData, height, compact, hasMoreItems, hasCreateButton, isMobileBreakpoint]);
 
     useEffect(() => {
         const lastVisibleItemIndex = maxVisibleItems - 1;
-        if (lastVisibleItemIndex === -1) return;
-        if (currentDataIndex !== null && currentDataIndex > lastVisibleItemIndex) {
+        if (isMobileBreakpoint || lastVisibleItemIndex === -1) return;
+        if (
+            currentDataIndex !== null &&
+            currentDataIndex > lastVisibleItemIndex &&
+            currentDataIndex < clonedNavigationData.length
+        ) {
             const newData = [...clonedNavigationData];
             const [activeItem] = newData.splice(currentDataIndex, 1);
             newData.splice(lastVisibleItemIndex, 0, activeItem);
@@ -270,21 +273,31 @@ const Navigation: FC<INavigationProps> = ({
         } else if (
             activePathIndex &&
             activePathIndex[0] > lastVisibleItemIndex &&
-            (currentDataIndex === null || currentDataIndex !== lastVisibleItemIndex)
+            currentDataIndex !== null &&
+            currentDataIndex !== lastVisibleItemIndex
         ) {
-            const newData = [...navigationData];
-            const [activeItem] = newData.splice(activePathIndex[0], 1);
+            const activeItem = clonedNavigationData[activePathIndex[0]];
 
-            newData.splice(lastVisibleItemIndex, 0, activeItem);
-            setClonedNavigationData(newData);
+            setClonedNavigationData((prevData) => {
+                const activeItemIndex = prevData.indexOf(activeItem);
+                if (activeItemIndex <= lastVisibleItemIndex) return prevData;
+
+                const newData = [...prevData];
+                newData.splice(activeItemIndex, 1);
+                newData.splice(lastVisibleItemIndex, 0, activeItem);
+                return newData;
+            });
         }
-    }, [maxVisibleItems, currentDataIndex, activePathIndex, height, navigationData]);
+    }, [maxVisibleItems, currentDataIndex, activePathIndex, height, navigationData, isMobileBreakpoint]);
 
     useEffect(() => {
-        // For mobile, calculate from original navigationData since mobile doesn't use clonedNavigationData
-        const dataSource = isMobileBreakpoint ? navigationData : clonedNavigationData;
-        setActivePathIndex(findPath(dataSource || [], activePath || ""));
-    }, [activePath, clonedNavigationData, navigationData, isMobileBreakpoint]);
+        setActivePathIndex(findPath(clonedNavigationData, activePath || ""));
+    }, [activePath, clonedNavigationData]);
+
+    const mobileActivePathIndex = useMemo(
+        () => findPath(navigationData || [], activePath || ""),
+        [navigationData, activePath]
+    );
 
     const onMouseEnterHandler = (index: number) => {
         if (forceOpen) return;
@@ -348,7 +361,7 @@ const Navigation: FC<INavigationProps> = ({
                     onClick={onClick}
                     onNavigationCreateDataClick={onNavigationCreateDataClick}
                     render={render}
-                    activePathIndex={activePathIndex}
+                    activePathIndex={mobileActivePathIndex}
                     createButtonText={createButtonText}
                     mobileTitle={mobileTitle}
                 />
@@ -360,6 +373,9 @@ const Navigation: FC<INavigationProps> = ({
                                 {clonedNavigationData?.map((item, index) => (
                                     <Fragment key={`${item.title}-${item.path}`}>
                                         <NavigationColItem
+                                            ref={(node) => {
+                                                navColItemRefs.current[index] = node;
+                                            }}
                                             isVisible={index < maxVisibleItems}
                                             Icon={item.Icon}
                                             title={item.title}
@@ -416,7 +432,7 @@ const Navigation: FC<INavigationProps> = ({
                                     </Fragment>
                                 ))}
                             </div>
-                            {clonedNavigationData.length > maxVisibleItems && (
+                            {hasMoreItems && (
                                 <>
                                     <NavigationColItem
                                         Icon={ThreeDotsHorizontal}
