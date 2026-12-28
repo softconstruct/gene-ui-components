@@ -121,3 +121,47 @@ export const MultiSelect: Story = {
         }
     }
 };
+
+const caseStyle = { width: 300 } as const;
+const casesStyle = { display: "flex", flexWrap: "wrap", gap: "2rem" } as const;
+
+const readOnlyCases: ({ key: string } & Partial<ITextFieldWithAddonProps>)[] = [
+    {
+        key: "single",
+        label: "Single select",
+        addonConfig: { options: currencyOptions, defaultValue: "usd", "aria-label": "Currency" }
+    },
+    {
+        key: "multiOneValue",
+        label: "Multi select, one value",
+        addonConfig: {
+            variant: "multi",
+            options: columnOptions,
+            defaultValues: ["name"],
+            "aria-label": "Search columns"
+        }
+    },
+    {
+        key: "multiSeveralValues",
+        label: "Multi select, several values",
+        addonConfig: {
+            variant: "multi",
+            options: columnOptions,
+            defaultValues: ["name", "email", "country"],
+            "aria-label": "Search columns"
+        }
+    }
+];
+
+export const ReadOnly: Story = {
+    args: { readOnly: true, defaultValue: "Value" },
+    render: (renderProps) => (
+        <div style={casesStyle}>
+            {readOnlyCases.map(({ key, ...item }) => (
+                <div key={key} style={caseStyle}>
+                    <TextFieldWithAddon {...renderProps} {...item} />
+                </div>
+            ))}
+        </div>
+    )
+};

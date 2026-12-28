@@ -161,6 +161,10 @@
             user-select: none;
         }
 
+        &_triggerDisabled {
+            cursor: default;
+        }
+
         &_error {
             border-color: var(--guit-sem-color-border-error);
         }
