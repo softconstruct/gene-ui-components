@@ -3411,6 +3411,99 @@ describe("Table Component - toolbar swappable element", () => {
     });
 });
 
+describe("Table Component - column header actions", () => {
+    type HeaderRow = { id: string; name: string; age: number };
+
+    const createActions = (count: number) =>
+        Array.from({ length: count }, (_, index) => ({
+            id: `action${index}`,
+            Icon: TestIcon,
+            title: `Action ${index}`,
+            onClick: jest.fn()
+        }));
+
+    const mountHeaderTable = (columns: DataTableColumn<HeaderRow>[]) =>
+        mount(
+            <DataTable
+                data={[{ id: "1", name: "Item", age: 30 }]}
+                columns={columns}
+                getRowId={(row) => row.id}
+                moreActionsLabel="More row actions"
+                moreHeaderActionsLabel="More actions"
+            />
+        );
+
+    const getHeaderButtons = (wrapper: ReactWrapper, index: number) =>
+        wrapper.find("thead th").at(index).find("button");
+
+    it("should not render actions in a header without sortable and headerActions", () => {
+        const wrapper = mountHeaderTable([{ accessorKey: "name", header: "Name" }]);
+
+        expect(wrapper.find("thead .overflowActions").exists()).toBeFalsy();
+        wrapper.unmount();
+    });
+
+    it("should render headerActions after the sort button", () => {
+        const wrapper = mountHeaderTable([
+            { accessorKey: "name", header: "Name", sortable: true, headerActions: createActions(2) },
+            { accessorKey: "age", header: "Age", headerActions: createActions(1) }
+        ]);
+
+        expect(wrapper.find("thead th").at(0).find(".overflowActions").hasClass("overflowActions_type_column")).toBe(
+            true
+        );
+        expect(getHeaderButtons(wrapper, 0)).toHaveLength(3);
+        expect(getHeaderButtons(wrapper, 0).at(0).hasClass("tableHeaderCell__sort")).toBeTruthy();
+        expect(getHeaderButtons(wrapper, 0).at(1).prop("aria-label")).toBe("Action 0");
+        expect(getHeaderButtons(wrapper, 0).at(2).prop("aria-label")).toBe("Action 1");
+        expect(getHeaderButtons(wrapper, 1)).toHaveLength(1);
+        expect(wrapper.find("button[aria-label='More actions']").exists()).toBeFalsy();
+        wrapper.unmount();
+    });
+
+    it("should show up to 3 buttons with the sort button counted and the rest in the menu", () => {
+        const wrapper = mountHeaderTable([
+            { accessorKey: "name", header: "Name", sortable: true, headerActions: createActions(4) },
+            { accessorKey: "age", header: "Age", headerActions: createActions(4) }
+        ]);
+
+        const getLabels = (index: number) =>
+            getHeaderButtons(wrapper, index).map((button) => button.prop("aria-label"));
+
+        expect(getLabels(0)).toEqual([undefined, "Action 0", "Action 1", "More actions"]);
+        expect(getLabels(1)).toEqual(["Action 0", "Action 1", "Action 2", "More actions"]);
+
+        act(() => {
+            getHeaderButtons(wrapper, 0).last().simulate("click");
+        });
+        wrapper.update();
+
+        expect(wrapper.find("button.menu__item").map((item) => item.text())).toEqual(["Action 2", "Action 3"]);
+        wrapper.unmount();
+    });
+
+    it("should call onClick of a header action from an icon button and from the menu", () => {
+        const actions = createActions(4);
+        const wrapper = mountHeaderTable([{ accessorKey: "name", header: "Name", headerActions: actions }]);
+
+        act(() => {
+            getHeaderButtons(wrapper, 0).first().simulate("click");
+        });
+        expect(actions[0].onClick).toHaveBeenCalledTimes(1);
+
+        act(() => {
+            getHeaderButtons(wrapper, 0).last().simulate("click");
+        });
+        wrapper.update();
+        act(() => {
+            wrapper.find("button.menu__item").simulate("click");
+        });
+
+        expect(actions[3].onClick).toHaveBeenCalledTimes(1);
+        wrapper.unmount();
+    });
+});
+
 describe("Table Component - column sorting", () => {
     type SortRow = { id: string; name: string | null; age: number };
 

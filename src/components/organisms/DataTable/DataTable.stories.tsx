@@ -3,7 +3,7 @@ import { Meta, StoryObj } from "@storybook/react";
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { fn } from "@storybook/test";
 
-import { Archive, Copy, Download, Lock, LockOpen, Pencil } from "@geneui/icons";
+import { Archive, Copy, Download, EyeOff, Lock, LockOpen, Pencil, Pin } from "@geneui/icons";
 
 // Components
 import Button from "@components/atoms/Button";
@@ -19,6 +19,7 @@ import DataTable, {
     DataTableEditValues,
     DataTableGetRowActions,
     DataTableRowStatus,
+    IDataTableAction,
     IDataTableEditConfig,
     IDataTableProps,
     IDataTableSort
@@ -59,6 +60,7 @@ const meta: Meta<IDataTableProps<MockRowType>> = {
         onRowExpandChange: args({ control: "false", ...propCategory.functionality }),
         getRowActions: args({ control: "false", ...propCategory.functionality }),
         moreActionsLabel: args({ control: "text", ...propCategory.content }),
+        moreHeaderActionsLabel: args({ control: "text", ...propCategory.content }),
         getRowStatus: args({ control: "false", ...propCategory.appearance }),
         swappableElement: args({ control: "false", ...propCategory.content }),
         manageColumnsConfig: args({ control: "object", ...propCategory.functionality }),
@@ -70,7 +72,8 @@ const meta: Meta<IDataTableProps<MockRowType>> = {
     },
     args: {
         getRowId: (row) => String(row.Id),
-        moreActionsLabel: "More actions"
+        moreActionsLabel: "More row actions",
+        moreHeaderActionsLabel: "More column actions"
     }
 };
 
@@ -80,9 +83,22 @@ type Story = StoryObj<IDataTableProps<MockRowType>>;
 
 const sortableColumnKeys = ["Id", "Status", "Created"];
 
+const headerActions: IDataTableAction[] = [
+    { id: "pin", Icon: Pin, title: "Pin", onClick: () => {} },
+    { id: "hide", Icon: EyeOff, title: "Hide", onClick: () => {} },
+    { id: "download", Icon: Download, title: "Download", onClick: () => {} },
+    { id: "copy", Icon: Copy, title: "Copy", disabled: true, onClick: () => {} }
+];
+
+const headerActionsByColumn: Record<string, IDataTableAction[]> = {
+    Status: headerActions,
+    Email: headerActions.slice(0, 2)
+};
+
 const sortableColumns = mockColumns.map((column) => ({
     ...column,
-    sortable: sortableColumnKeys.includes(String(column.accessorKey))
+    sortable: sortableColumnKeys.includes(String(column.accessorKey)),
+    headerActions: headerActionsByColumn[String(column.accessorKey)]
 }));
 
 export const Default: Story = {

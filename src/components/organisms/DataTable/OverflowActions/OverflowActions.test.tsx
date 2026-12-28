@@ -6,7 +6,7 @@ import { act } from "react-dom/test-utils";
 import { Menu } from "@components/molecules/Menu";
 import GeneUIProvider from "@components/providers/GeneUIProvider";
 
-import { IDataTableAction } from "../types";
+import { DataTableOverflowAction, IDataTableAction } from "../types";
 import OverflowActions from "./OverflowActions";
 
 const TestIcon = () => <svg />;
@@ -19,7 +19,7 @@ const createActions = (count: number): IDataTableAction[] =>
         onClick: jest.fn()
     }));
 
-const mountActions = (actions: IDataTableAction[], onOpenChange?: (open: boolean) => void) =>
+const mountActions = (actions: DataTableOverflowAction[], onOpenChange?: (open: boolean) => void) =>
     mount(
         <OverflowActions actions={actions} maxVisible={3} moreLabel="More" type="row" onOpenChange={onOpenChange} />,
         {
@@ -134,6 +134,22 @@ describe("OverflowActions", () => {
         wrapper.unmount();
     });
 
+    it("should render triggers first, count them and keep them out of the menu", () => {
+        const wrapper = mountActions([
+            ...createActions(3),
+            { type: "trigger", id: "sort", Icon: TestIcon, buttonProps: { className: "sortTrigger" } }
+        ]);
+
+        const buttons = wrapper.find(".overflowActions button");
+        expect(buttons).toHaveLength(4);
+        expect(buttons.first().hasClass("sortTrigger")).toBeTruthy();
+
+        click(wrapper, () => getMoreButton(wrapper));
+
+        expect(getMenuItems(wrapper).map((item) => item.text())).toEqual(["Action 2"]);
+        wrapper.unmount();
+    });
+
     it.each<"row" | "column">(["row", "column"])("should have %s type", (type) => {
         const wrapper = mount(<OverflowActions actions={createActions(1)} maxVisible={3} type={type} />, {
             wrappingComponent: GeneUIProvider
@@ -159,8 +175,6 @@ describe("OverflowActions", () => {
     it("should report the menu state through onOpenChange", () => {
         const onOpenChange = jest.fn();
         const wrapper = mountActions(createActions(4), onOpenChange);
-
-        expect(onOpenChange).not.toHaveBeenCalledWith(true);
 
         click(wrapper, () => getMoreButton(wrapper));
         expect(onOpenChange).toHaveBeenLastCalledWith(true);

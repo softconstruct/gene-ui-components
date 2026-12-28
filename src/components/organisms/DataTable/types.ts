@@ -3,6 +3,8 @@ import { ColumnOrderState, ColumnPinningState, RowData } from "@tanstack/react-t
 
 import { IconProps } from "@geneui/icons";
 
+import { IButtonProps } from "@components/atoms/Button";
+
 export interface ITableNoDataTexts {
     noDataAvailableTitle?: string;
     noDataAvailableText?: string;
@@ -73,6 +75,29 @@ export interface IDataTableAction {
 }
 
 export type DataTableGetRowActions<TData> = (row: TData) => IDataTableAction[];
+
+/**
+ * A button the table drives itself among the actions: the sort button, later a filter that opens a popover.
+ * It is always visible and never moves to the "more" menu.
+ */
+export interface IDataTableTriggerAction {
+    type: "trigger";
+    id: string;
+    /**
+     * Icon of the button.
+     */
+    Icon: FC<IconProps>;
+    /**
+     * What the table puts on the button: its handlers and ARIA attributes, or the reference props of a popover.
+     * The look of the button is not taken from here.
+     */
+    buttonProps?: IButtonProps;
+}
+
+/**
+ * An item of `OverflowActions`: an action with a callback, or a trigger.
+ */
+export type DataTableOverflowAction = (IDataTableAction & { type?: "action" }) | IDataTableTriggerAction;
 
 /**
  * Public DataTable column type (Gene UI).
@@ -171,6 +196,13 @@ export type DataTableColumn<TData> = {
      * Replacing it does not re-sort the rows: the new one applies from the next change of the sort or `data`.
      */
     sortComparator?: (a: TData, b: TData) => number;
+    /**
+     * Custom actions of the column header, displayed after the sort button.
+     * The header shows up to 3 buttons, the sort button included; the rest are in the menu of a "more" button.
+     * @example
+     * headerActions: [{ id: 'pin', Icon: Pin, title: 'Pin', onClick: handlePin }]
+     */
+    headerActions?: IDataTableAction[];
 };
 
 /**
@@ -620,6 +652,7 @@ declare module "@tanstack/react-table" {
         editable?: boolean;
         copyable?: boolean;
         getCopyValue?: (args: DataTableRenderCellArgs<TData, DataTableCellValue<TData>>) => string;
+        headerActions?: IDataTableAction[];
         renderEditCell?: (args: DataTableRenderEditCellArgs<TData, unknown>) => ReactNode;
     }
 }

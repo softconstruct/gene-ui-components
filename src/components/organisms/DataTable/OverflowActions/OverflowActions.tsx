@@ -8,18 +8,19 @@ import { Menu, MenuItem } from "@components/molecules/Menu";
 import Tooltip from "@components/molecules/Tooltip";
 
 // Types
-import { IDataTableAction } from "../types";
+import { DataTableOverflowAction, IDataTableAction, IDataTableTriggerAction } from "../types";
 
 // Styles
 import "./OverflowActions.scss";
 
 interface IOverflowActionsProps {
     /**
-     * All actions, in order. The first `maxVisible` are shown as icon buttons, the rest go to the "more" menu.
+     * All actions, in order. Triggers are rendered first. Then the actions are shown as icon buttons
+     * while there is room in `maxVisible`, and the rest go to the "more" menu.
      */
-    actions: IDataTableAction[];
+    actions: DataTableOverflowAction[];
     /**
-     * How many actions are shown as icon buttons. The "more" button is not counted.
+     * How many triggers and icon buttons are shown. The "more" button is not counted.
      */
     maxVisible: number;
     /**
@@ -37,12 +38,19 @@ interface IOverflowActionsProps {
     onOpenChange?: (open: boolean) => void;
 }
 
+const isTrigger = (action: DataTableOverflowAction): action is IDataTableTriggerAction => action.type === "trigger";
+
+const isCallbackAction = (action: DataTableOverflowAction): action is IDataTableAction => !isTrigger(action);
+
 /**
  * Shows the first actions as icon buttons and puts the rest behind a "more" button that opens a menu.
  */
 const OverflowActions: FC<IOverflowActionsProps> = ({ actions, maxVisible, moreLabel, type, onOpenChange }) => {
     const [propsForPopover, setPropsForPopover] = useState({});
-    const hiddenActions = actions.slice(maxVisible);
+    const triggers = actions.filter(isTrigger);
+    const callbackActions = actions.filter(isCallbackAction);
+    const visibleActions = callbackActions.slice(0, Math.max(maxVisible - triggers.length, 0));
+    const hiddenActions = callbackActions.slice(visibleActions.length);
     const hasHiddenActions = hiddenActions.length > 0;
     const isRTL = document.dir === "rtl";
 
@@ -54,7 +62,10 @@ const OverflowActions: FC<IOverflowActionsProps> = ({ actions, maxVisible, moreL
 
     return (
         <div className={`overflowActions overflowActions_type_${type}`}>
-            {actions.slice(0, maxVisible).map(({ id, Icon, title, disabled, onClick }) => (
+            {triggers.map(({ id, Icon, buttonProps }) => (
+                <Button key={id} {...buttonProps} appearance="secondary" layout="text" size="small" Icon={Icon} />
+            ))}
+            {visibleActions.map(({ id, Icon, title, disabled, onClick }) => (
                 <Tooltip key={id} text={title}>
                     <Button
                         appearance="secondary"

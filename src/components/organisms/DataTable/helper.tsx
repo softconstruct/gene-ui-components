@@ -19,10 +19,13 @@ import {
     DataTableCellValue,
     DataTableColumn,
     DataTableColumnType,
+    DataTableOverflowAction,
     DataTableRenderEditCellArgs,
     DataTableRowExpandChangeHandler,
     DataTableSortDirection,
-    IDataTableSort
+    IDataTableAction,
+    IDataTableSort,
+    IDataTableTriggerAction
 } from "./types";
 
 /**
@@ -297,7 +300,8 @@ export const adaptColumns = <TData,>(
             hideable = true,
             editable,
             sortable,
-            sortComparator
+            sortComparator,
+            headerActions
         } = col;
         const isAccessorColumn = Boolean(accessorKey);
         const typeDefaults = resolveColumnType(type);
@@ -314,6 +318,7 @@ export const adaptColumns = <TData,>(
                 editable,
                 copyable: isCopyable,
                 getCopyValue: isCopyable ? getCopyValue : undefined,
+                headerActions,
                 renderEditCell: editable ? (renderEditCell ?? typeDefaults.renderEditControl) : undefined
             },
             enableHiding: hideable,
@@ -338,6 +343,26 @@ export const adaptColumns = <TData,>(
                 : (ctx: CellContext<TData, ReactNode>) => typeDefaults.renderValue(ctx.getValue())
         };
     });
+
+interface IHeaderActionsSource {
+    /**
+     * The sort button of the column, when the column is sortable.
+     */
+    sort?: Omit<IDataTableTriggerAction, "type" | "id">;
+    /**
+     * Custom actions of the column.
+     */
+    headerActions?: IDataTableAction[];
+}
+
+/**
+ * Merges the controls the table renders itself with the custom actions of a column, in display order,
+ * and gives each a type: `trigger` for the table's own controls, `action` for the custom ones.
+ */
+export const getHeaderActions = ({ sort, headerActions = [] }: IHeaderActionsSource): DataTableOverflowAction[] => [
+    ...(sort ? [{ ...sort, type: "trigger" as const, id: "sort" }] : []),
+    ...headerActions.map((action) => ({ ...action, type: "action" as const }))
+];
 
 /**
  * Whether the column is one the table adds itself (expander, selection), positioned and pinned by DataTable.

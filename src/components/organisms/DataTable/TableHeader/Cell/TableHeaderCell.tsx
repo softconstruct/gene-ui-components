@@ -7,7 +7,6 @@ import { nanoid } from "nanoid/non-secure";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "@geneui/icons";
 
 // Components
-import Button from "@components/atoms/Button";
 import Text from "@components/atoms/Text";
 import Tooltip from "@components/molecules/Tooltip";
 
@@ -16,7 +15,8 @@ import useEllipsisDetection from "@hooks/useEllipsisDetection";
 
 import { EXPANDER_COLUMN_ID, SELECTION_COLUMN_ID } from "../../constants";
 import { useDataTableContext } from "../../context";
-import { getCellContentStyle, getCellStyle } from "../../helper";
+import { getCellContentStyle, getCellStyle, getHeaderActions } from "../../helper";
+import OverflowActions from "../../OverflowActions/OverflowActions";
 import SelectionHeaderCell from "../SelectionHeaderCell/SelectionHeaderCell";
 
 // Styles
@@ -35,7 +35,13 @@ interface ITableHeaderCellProps<TData, TValue> {
      */
     header: Header<TData, TValue>;
     offset: number;
+    /**
+     * Accessible name of the "more" button of the header actions.
+     */
+    moreActionsLabel?: string;
 }
+
+const MAX_VISIBLE_HEADER_ACTIONS = 3;
 
 const sortIcons = { none: ArrowUpDown, asc: ArrowUp, desc: ArrowDown } as const;
 
@@ -53,7 +59,7 @@ const ariaSortValues = { asc: "ascending", desc: "descending" } as const;
  * @param props - The properties for the component.
  * @returns A table header cell element containing the rendered column header, or an empty cell if it's a placeholder.
  */
-const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProps<TData, TValue>) => {
+const TableHeaderCell = <TData, TValue>({ header, offset, moreActionsLabel }: ITableHeaderCellProps<TData, TValue>) => {
     const { column } = header;
     const isExpanderHeader = column.id === EXPANDER_COLUMN_ID;
     const isSelectionHeader = column.id === SELECTION_COLUMN_ID;
@@ -69,6 +75,24 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
     const labelId = useMemo(() => `tableHeaderCell-label-${nanoid()}`, []);
 
     const isTruncated = useEllipsisDetection(labelRef, [column.getSize()]);
+
+    const sortTrigger = canSort
+        ? {
+              Icon: SortIcon,
+              buttonProps: {
+                  className: "tableHeaderCell__sort",
+                  "aria-labelledby": labelId,
+                  disabled: isSortingDisabled,
+                  // The native `disabled` would drop the focus of a button that has just started a server-side sort
+                  "aria-disabled": isTableLoading,
+                  onClick: isTableLoading ? undefined : column.getToggleSortingHandler()
+              }
+          }
+        : undefined;
+    const headerActions = getHeaderActions({
+        sort: sortTrigger,
+        headerActions: column.columnDef.meta?.headerActions
+    });
 
     return (
         <th
@@ -100,20 +124,12 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
                             {label}
                         </Text>
                     </Tooltip>
-                    {canSort && (
-                        <Button
-                            className="tableHeaderCell__sort"
-                            layout="text"
-                            appearance="secondary"
-                            size="small"
-                            Icon={SortIcon}
-                            aria-labelledby={labelId}
-                            disabled={isSortingDisabled}
-                            // The native `disabled` would drop the focus of a button that has just started a server-side sort
-                            aria-disabled={isTableLoading}
-                            onClick={isTableLoading ? undefined : column.getToggleSortingHandler()}
-                        />
-                    )}
+                    <OverflowActions
+                        actions={headerActions}
+                        maxVisible={MAX_VISIBLE_HEADER_ACTIONS}
+                        moreLabel={moreActionsLabel}
+                        type="column"
+                    />
                 </div>
             ) : null}
         </th>
