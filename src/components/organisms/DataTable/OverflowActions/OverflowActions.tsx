@@ -25,6 +25,7 @@ interface IOverflowActionsProps {
     maxVisible: number;
     /**
      * Tooltip and accessible name of the "more" button.
+     * @default "More actions"
      */
     moreLabel?: string;
     /**
@@ -46,7 +47,7 @@ const isCallbackAction = (action: DataTableOverflowAction): action is IDataTable
  * Shows the first actions as icon buttons and puts the rest behind a "more" button that opens a menu.
  */
 const OverflowActions = forwardRef<HTMLDivElement, IOverflowActionsProps>(
-    ({ actions, maxVisible, moreLabel, type, onOpenChange }, ref) => {
+    ({ actions, maxVisible, moreLabel = "More actions", type, onOpenChange }, ref) => {
         const [propsForPopover, setPropsForPopover] = useState({});
         const triggers = actions.filter(isTrigger);
         const callbackActions = actions.filter(isCallbackAction);
@@ -63,8 +64,17 @@ const OverflowActions = forwardRef<HTMLDivElement, IOverflowActionsProps>(
 
         return (
             <div ref={ref} className={`overflowActions overflowActions_type_${type}`}>
-                {triggers.map(({ id, Icon, buttonProps }) => (
-                    <Button key={id} {...buttonProps} appearance="secondary" layout="text" size="small" Icon={Icon} />
+                {triggers.map(({ id, Icon, title, buttonProps }) => (
+                    <Tooltip key={id} text={title}>
+                        <Button
+                            aria-label={title}
+                            {...buttonProps}
+                            appearance="secondary"
+                            layout="text"
+                            size="small"
+                            Icon={Icon}
+                        />
+                    </Tooltip>
                 ))}
                 {visibleActions.map(({ id, Icon, title, disabled, onClick }) => (
                     <Tooltip key={id} text={title}>
@@ -81,7 +91,7 @@ const OverflowActions = forwardRef<HTMLDivElement, IOverflowActionsProps>(
                 ))}
                 {hasHiddenActions && (
                     <>
-                        <Tooltip text={moreLabel} isVisible={!!moreLabel}>
+                        <Tooltip text={moreLabel}>
                             <Button
                                 appearance="secondary"
                                 layout="text"

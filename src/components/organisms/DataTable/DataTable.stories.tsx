@@ -96,8 +96,7 @@ const headerActionsByColumn: Record<string, IDataTableAction[]> = {
 const sortableColumns = mockColumns.map((column) => ({
     ...column,
     sortable: sortableColumnKeys.includes(String(column.accessorKey)),
-    headerActions: headerActionsByColumn[String(column.accessorKey)],
-    headerActionsMoreLabel: `More ${column.header} actions`
+    headerActions: headerActionsByColumn[String(column.accessorKey)]
 }));
 
 export const Default: Story = {
@@ -107,7 +106,12 @@ export const Default: Story = {
         data: mockData,
         sortingConfig: {
             defaultSorting: { columnId: "Created", direction: "desc" },
-            onSortingChange: fn().mockName("sortingConfig.onSortingChange")
+            onSortingChange: fn().mockName("sortingConfig.onSortingChange"),
+            texts: {
+                sortAscending: "Sort ascending",
+                sortDescending: "Sort descending",
+                clearSorting: "Clear sorting"
+            }
         },
         renderExpandedRow: (row) => renderMockExpandedRow(row),
         pagination: {

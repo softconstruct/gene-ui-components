@@ -168,7 +168,8 @@ export {
     IDataTableProps,
     IDataTableRowSelection,
     IDataTableSort,
-    IDataTableSortingConfig
+    IDataTableSortingConfig,
+    IDataTableSortingTexts
 } from "@components/organisms/DataTable";
 export {
     default as GlobalHeader,

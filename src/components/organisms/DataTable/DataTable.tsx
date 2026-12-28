@@ -59,6 +59,7 @@ import {
     IDataTableRowSelection,
     IDataTableSort,
     IDataTableSortingConfig,
+    IDataTableSortingTexts,
     ITableNoDataTexts,
     ManageColumnsConfig,
     ResolvedManageColumnsConfig
@@ -357,6 +358,12 @@ const DEFAULT_BULK_ACTIONS_CONFIG = {
     }
 } satisfies DataTableBulkActionsDefaults;
 
+const DEFAULT_SORTING_TEXTS = {
+    sortAscending: "Sort ascending",
+    sortDescending: "Sort descending",
+    clearSorting: "Clear sorting"
+} satisfies Required<IDataTableSortingTexts>;
+
 /**
  * Data Table used to display structured information in a grid format, making it easy to organize, view, and interact with large datasets.
  * Data tables are essential for presenting information such as reports, inventories, or user data in a clear,
@@ -380,7 +387,7 @@ const DataTable = <TData,>({
     renderExpandedRow,
     onRowExpandChange,
     getRowActions,
-    rowActionsMoreLabel = "More actions",
+    rowActionsMoreLabel,
     getRowStatus,
     swappableElement,
     manageColumnsConfig = DEFAULT_MANAGE_COLUMNS_CONFIG,
@@ -736,6 +743,7 @@ const DataTable = <TData,>({
                 : null,
             isTableLoading,
             isSortingDisabled: isEditing,
+            sortingTexts: { ...DEFAULT_SORTING_TEXTS, ...sortingConfig?.texts },
             initialColumnVisibility,
             initialColumnPinning
         }),
@@ -750,6 +758,7 @@ const DataTable = <TData,>({
             buildSelection,
             isTableLoading,
             isEditing,
+            sortingConfig?.texts,
             initialColumnVisibility,
             initialColumnPinning
         ]

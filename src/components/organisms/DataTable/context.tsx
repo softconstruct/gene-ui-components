@@ -3,6 +3,7 @@ import { ColumnPinningState, Table } from "@tanstack/react-table";
 
 import {
     ColumnVisibilityState,
+    IDataTableSortingTexts,
     ResolvedDataTableBulkActionsConfig,
     ResolvedDataTableEditConfig,
     ResolvedManageColumnsConfig
@@ -15,6 +16,7 @@ export interface IDataTableContext<TData> {
     bulkActionsConfig: ResolvedDataTableBulkActionsConfig<TData> | null;
     isTableLoading: boolean;
     isSortingDisabled: boolean;
+    sortingTexts: Required<IDataTableSortingTexts>;
     initialColumnVisibility: ColumnVisibilityState;
     initialColumnPinning: ColumnPinningState;
 }

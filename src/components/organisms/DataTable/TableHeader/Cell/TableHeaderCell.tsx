@@ -40,6 +40,8 @@ interface ITableHeaderCellProps<TData, TValue> {
 
 const sortIcons = { none: ArrowUpDown, asc: ArrowUp, desc: ArrowDown } as const;
 
+const sortTextKeys = { none: "sortAscending", asc: "sortDescending", desc: "clearSorting" } as const;
+
 const ariaSortValues = { asc: "ascending", desc: "descending" } as const;
 
 /**
@@ -61,7 +63,7 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
     const isPinned = column.getIsPinned();
     const explicitSize = column.columnDef.meta?.explicitSize;
     const label = flexRender(column.columnDef.header, header.getContext()) as string;
-    const { isTableLoading, isSortingDisabled } = useDataTableContext<TData>();
+    const { isTableLoading, isSortingDisabled, sortingTexts } = useDataTableContext<TData>();
     const canSort = column.getCanSort();
     const sortDirection = column.getIsSorted();
     const SortIcon = sortIcons[sortDirection || "none"];
@@ -74,9 +76,10 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
     const sortTrigger = canSort
         ? {
               Icon: SortIcon,
+              title: sortingTexts[sortTextKeys[sortDirection || "none"]],
               buttonProps: {
                   className: "tableHeaderCell__sort",
-                  "aria-labelledby": labelId,
+                  "aria-describedby": labelId,
                   disabled: isSortingDisabled,
                   // The native `disabled` would drop the focus of a button that has just started a server-side sort
                   "aria-disabled": isTableLoading,

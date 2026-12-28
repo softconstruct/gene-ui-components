@@ -23,5 +23,6 @@ export {
     IDataTableEditTexts,
     IDataTableRowSelection,
     IDataTableSort,
-    IDataTableSortingConfig
+    IDataTableSortingConfig,
+    IDataTableSortingTexts
 } from "./types";

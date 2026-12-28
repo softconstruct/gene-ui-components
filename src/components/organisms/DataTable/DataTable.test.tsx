@@ -3474,7 +3474,7 @@ describe("Table Component - column header actions", () => {
         const getLabels = (index: number) =>
             getHeaderButtons(wrapper, index).map((button) => button.prop("aria-label"));
 
-        expect(getLabels(0)).toEqual([undefined, "Action 0", "Action 1", "More name actions"]);
+        expect(getLabels(0)).toEqual(["Sort ascending", "Action 0", "Action 1", "More name actions"]);
         expect(getLabels(1)).toEqual(["Action 0", "Action 1", "Action 2", "More age actions"]);
 
         act(() => {
@@ -3483,6 +3483,28 @@ describe("Table Component - column header actions", () => {
         wrapper.update();
 
         expect(wrapper.find("button.menu__item").map((item) => item.text())).toEqual(["Action 2", "Action 3"]);
+        wrapper.unmount();
+    });
+
+    it("should have default titles when none are passed", () => {
+        const wrapper = mount(
+            <DataTable
+                data={[{ id: "1", name: "Item", age: 30 }]}
+                columns={[{ accessorKey: "name", header: "Name", sortable: true, headerActions: createActions(4) }]}
+                getRowId={(row: HeaderRow) => row.id}
+                getRowActions={() => createActions(4)}
+            />
+        );
+
+        const getLabels = (selector: string) => wrapper.find(selector).map((button) => button.prop("aria-label"));
+
+        expect(getLabels("thead th button")).toEqual(["Sort ascending", "Action 0", "Action 1", "More actions"]);
+        expect(getLabels(".tableRow__actionsWrapper button")).toEqual([
+            "Action 0",
+            "Action 1",
+            "Action 2",
+            "More actions"
+        ]);
         wrapper.unmount();
     });
 
@@ -3569,12 +3591,35 @@ describe("Table Component - column sorting", () => {
         wrapper.unmount();
     });
 
-    it("labels the sort button with the column header", () => {
+    it("describes the sort button with the column header", () => {
         const wrapper = mountSortTable();
         const labelId = wrapper.find("thead th").at(0).find(".tableHeaderCell__text").hostNodes().prop("id");
 
         expect(labelId).toBeTruthy();
-        expect(getSortButton(wrapper).prop("aria-labelledby")).toBe(labelId);
+        expect(getSortButton(wrapper).prop("aria-describedby")).toBe(labelId);
+        wrapper.unmount();
+    });
+
+    it("should label the sort button with what the next click does", () => {
+        const wrapper = mountSortTable();
+
+        expect(getSortButton(wrapper).prop("aria-label")).toBe("Sort ascending");
+
+        clickSort(wrapper);
+        expect(getSortButton(wrapper).prop("aria-label")).toBe("Sort descending");
+
+        clickSort(wrapper);
+        expect(getSortButton(wrapper).prop("aria-label")).toBe("Clear sorting");
+        wrapper.unmount();
+    });
+
+    it("should render sortingConfig texts as the labels of the sort button", () => {
+        const wrapper = mountSortTable({ sortingConfig: { texts: { sortAscending: "A to Z" } } });
+
+        expect(getSortButton(wrapper).prop("aria-label")).toBe("A to Z");
+
+        clickSort(wrapper);
+        expect(getSortButton(wrapper).prop("aria-label")).toBe("Sort descending");
         wrapper.unmount();
     });
 

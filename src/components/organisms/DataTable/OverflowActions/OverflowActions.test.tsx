@@ -137,12 +137,13 @@ describe("OverflowActions", () => {
     it("should render triggers first, count them and keep them out of the menu", () => {
         const wrapper = mountActions([
             ...createActions(3),
-            { type: "trigger", id: "sort", Icon: TestIcon, buttonProps: { className: "sortTrigger" } }
+            { type: "trigger", id: "sort", Icon: TestIcon, title: "Sort", buttonProps: { className: "sortTrigger" } }
         ]);
 
         const buttons = wrapper.find(".overflowActions button");
         expect(buttons).toHaveLength(4);
         expect(buttons.first().hasClass("sortTrigger")).toBeTruthy();
+        expect(buttons.first().prop("aria-label")).toBe("Sort");
 
         click(wrapper, () => getMoreButton(wrapper));
 
@@ -169,6 +170,15 @@ describe("OverflowActions", () => {
         click(wrapper, () => getMoreButton(wrapper));
 
         expect(getMoreButton(wrapper).prop("aria-expanded")).toBe("true");
+        wrapper.unmount();
+    });
+
+    it('should name the more button "More actions" without moreLabel prop', () => {
+        const wrapper = mount(<OverflowActions actions={createActions(4)} maxVisible={3} type="row" />, {
+            wrappingComponent: GeneUIProvider
+        });
+
+        expect(wrapper.find(".overflowActions button").last().prop("aria-label")).toBe("More actions");
         wrapper.unmount();
     });
 

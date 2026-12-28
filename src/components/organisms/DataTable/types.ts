@@ -88,6 +88,10 @@ export interface IDataTableTriggerAction {
      */
     Icon: FC<IconProps>;
     /**
+     * Tooltip and accessible name of the button.
+     */
+    title: string;
+    /**
      * What the table puts on the button: its handlers and ARIA attributes, or the reference props of a popover.
      * The look and the content of the button are not taken from here.
      */
@@ -234,6 +238,27 @@ export interface IDataTableSort {
 }
 
 /**
+ * Tooltips and accessible names of the sort button. Each one names what the next click does.
+ */
+export interface IDataTableSortingTexts {
+    /**
+     * Label of the sort button of an unsorted column.
+     * @default "Sort ascending"
+     */
+    sortAscending?: string;
+    /**
+     * Label of the sort button of a column sorted in ascending order.
+     * @default "Sort descending"
+     */
+    sortDescending?: string;
+    /**
+     * Label of the sort button of a column sorted in descending order.
+     * @default "Clear sorting"
+     */
+    clearSorting?: string;
+}
+
+/**
  * Configuration object for column sorting. Columns opt in with `sortable`.
  */
 export interface IDataTableSortingConfig {
@@ -256,6 +281,10 @@ export interface IDataTableSortingConfig {
      * @default false
      */
     manual?: boolean;
+    /**
+     * Tooltips and accessible names of the sort button.
+     */
+    texts?: IDataTableSortingTexts;
 }
 
 export type ColumnVisibilityState = Record<string, boolean>;
