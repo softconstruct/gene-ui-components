@@ -1,0 +1,15 @@
+.overflowActions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+
+    &_type {
+        &_row {
+            column-gap: var(--guit-ref-spacing-3xsmall);
+        }
+
+        &_column {
+            column-gap: var(--guit-ref-spacing-xsmall);
+        }
+    }
+}

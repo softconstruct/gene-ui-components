@@ -181,7 +181,8 @@ interface IDataTableProps<TData> {
      */
     onRowExpandChange?: DataTableRowExpandChangeHandler<TData>;
     /**
-     * Returns the actions of a row, displayed as icon buttons at the end of the row.
+     * Returns the actions of a row, displayed at the end of the row.
+     * The first 3 are icon buttons, the rest are in the menu of a "more" button.
      * Return an empty array to show no actions for that row.
      * @example
      * getRowActions={(row) => [
@@ -192,6 +193,11 @@ interface IDataTableProps<TData> {
      * ]}
      */
     getRowActions?: DataTableGetRowActions<TData>;
+    /**
+     * Tooltip and accessible name of the "more" button, which opens the menu with the actions that do not fit.
+     * Needed when a row can have more than 3 actions: the button has no name without it.
+     */
+    moreActionsLabel?: string;
     /**
      * Resolves the visual status variant for a row from its data.
      * Use this when row styling should be derived from business fields such as `status`, `isLocked`, or similar flags,
@@ -373,6 +379,7 @@ const DataTable = <TData,>({
     renderExpandedRow,
     onRowExpandChange,
     getRowActions,
+    moreActionsLabel,
     getRowStatus,
     swappableElement,
     manageColumnsConfig = DEFAULT_MANAGE_COLUMNS_CONFIG,
@@ -781,6 +788,7 @@ const DataTable = <TData,>({
                                 noDataTexts={noDataTexts}
                                 noDataAvailableActions={noDataAvailableActions}
                                 getRowActions={getRowActions}
+                                moreActionsLabel={moreActionsLabel}
                                 getRowStatus={getRowStatus}
                                 renderExpandedRow={renderExpandedRow}
                                 isEditing={isEditing}

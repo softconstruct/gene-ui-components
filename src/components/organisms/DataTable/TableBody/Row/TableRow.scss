@@ -49,9 +49,15 @@
 
             .tableRow__actionsWrapper {
                 opacity: 1;
-                visibility: visible;
                 pointer-events: auto;
             }
+        }
+    }
+
+    @media screen and (hover: none) {
+        &__actionsWrapper {
+            opacity: 1;
+            pointer-events: auto;
         }
     }
 
@@ -62,10 +68,15 @@
         width: 0;
         white-space: nowrap;
         opacity: 0;
-        visibility: hidden;
         pointer-events: none;
         border-bottom: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
             var(--guit-sem-color-border-neutral-1);
+
+        &_visible,
+        &:focus-within {
+            opacity: 1;
+            pointer-events: auto;
+        }
     }
 
     &:last-child > &__actionsWrapper {
@@ -78,7 +89,6 @@
         inset-block: 0;
         display: flex;
         align-items: center;
-        column-gap: var(--guit-ref-spacing-3xsmall);
         padding: var(--guit-ref-spacing-small) var(--guit-ref-spacing-large);
         background-color: var(--guit-sem-color-background-neutral-3-hover);
 

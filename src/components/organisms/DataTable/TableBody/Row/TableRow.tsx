@@ -1,13 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import { Row } from "@tanstack/table-core";
 import classNames from "classnames";
 
-// Components
-import Button from "@components/atoms/Button";
-import Tooltip from "@components/molecules/Tooltip";
-
 import { useDirMode } from "../../context";
 import { resolveCopyValue } from "../../helper";
+import OverflowActions from "../../OverflowActions/OverflowActions";
 import TableBodyCell from "../../TableBody/Cell/TableBodyCell";
 import {
     DataTableEditValues,
@@ -20,6 +17,8 @@ import TableExpandedRow from "../Row/TableExpandedRow";
 
 // Styles
 import "./TableRow.scss";
+
+const MAX_VISIBLE_ROW_ACTIONS = 3;
 
 /**
  * Props for the {@link TableRow} component.
@@ -36,6 +35,10 @@ interface ITableRowProps<TData> {
      * Returns the actions of the current row.
      */
     getRowActions?: DataTableGetRowActions<TData>;
+    /**
+     * Accessible name of the "more" button of the row actions.
+     */
+    moreActionsLabel?: string;
     /**
      * Resolves the visual status variant for the current row.
      */
@@ -74,6 +77,7 @@ interface ITableRowProps<TData> {
 const TableRow = <TData,>({
     row,
     getRowActions,
+    moreActionsLabel,
     getRowStatus,
     renderExpandedRow,
     isEditing,
@@ -81,6 +85,7 @@ const TableRow = <TData,>({
     rowEditValues,
     onCellChange
 }: ITableRowProps<TData>) => {
+    const [isActionsMenuOpen, setIsActionsMenuOpen] = useState(false);
     const dirMode = useDirMode();
     const isRTL = dirMode === "rtl";
     const drafts = rowEditValues as Record<string, unknown> | undefined;
@@ -130,7 +135,11 @@ const TableRow = <TData,>({
                 })}
 
                 {hasRowActionsCell && (
-                    <td className="tableRow__actionsWrapper">
+                    <td
+                        className={classNames("tableRow__actionsWrapper", {
+                            tableRow__actionsWrapper_visible: isActionsMenuOpen
+                        })}
+                    >
                         {!!rowActions?.length && (
                             <div
                                 className={classNames("tableRow__actions", {
@@ -138,19 +147,13 @@ const TableRow = <TData,>({
                                     tableRow__actions_ltr: !isRTL
                                 })}
                             >
-                                {rowActions.map(({ id, Icon, title, onClick, disabled }) => (
-                                    <Tooltip key={id} text={title}>
-                                        <Button
-                                            appearance="secondary"
-                                            layout="text"
-                                            size="small"
-                                            Icon={Icon}
-                                            aria-label={title}
-                                            disabled={disabled}
-                                            onClick={onClick}
-                                        />
-                                    </Tooltip>
-                                ))}
+                                <OverflowActions
+                                    actions={rowActions}
+                                    maxVisible={MAX_VISIBLE_ROW_ACTIONS}
+                                    moreLabel={moreActionsLabel}
+                                    type="row"
+                                    onOpenChange={setIsActionsMenuOpen}
+                                />
                             </div>
                         )}
                     </td>

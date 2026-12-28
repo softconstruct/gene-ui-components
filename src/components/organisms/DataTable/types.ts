@@ -1,4 +1,4 @@
-import { FC, MouseEvent, ReactNode } from "react";
+import { FC, ReactNode } from "react";
 import { ColumnOrderState, ColumnPinningState, RowData } from "@tanstack/react-table";
 
 import { IconProps } from "@geneui/icons";
@@ -48,18 +48,18 @@ export type DataTableRenderEditCellArgs<TData, TValue> = {
     onChange: (value: TValue) => void;
 };
 
-export interface IDataTableRowAction {
+export interface IDataTableAction {
     /**
      * Unique id of the action within the row.
      * Use the same id for the states of one action (e.g. Block / Unblock), so its button keeps the focus.
      */
     id: string;
     /**
-     * Icon of the action button.
+     * Icon of the action button, or of its menu item when the action is in the "more" menu.
      */
     Icon: FC<IconProps>;
     /**
-     * Tooltip and accessible name of the action button.
+     * Tooltip and accessible name of the action button, or the text of its menu item.
      */
     title: string;
     /**
@@ -69,10 +69,10 @@ export interface IDataTableRowAction {
     /**
      * Fires when the action is clicked.
      */
-    onClick: (event: MouseEvent) => void;
+    onClick: () => void;
 }
 
-export type DataTableGetRowActions<TData> = (row: TData) => IDataTableRowAction[];
+export type DataTableGetRowActions<TData> = (row: TData) => IDataTableAction[];
 
 /**
  * Public DataTable column type (Gene UI).

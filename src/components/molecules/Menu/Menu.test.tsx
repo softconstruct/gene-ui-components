@@ -1,5 +1,6 @@
 import React from "react";
 import { mount, ReactWrapper } from "enzyme";
+import { act } from "react-dom/test-utils";
 
 import { CheckMark, ChevronRight, Receipt } from "@geneui/icons";
 
@@ -57,6 +58,17 @@ describe("Menu ", () => {
         const wrapper = setup.setProps({ swappable: true });
 
         expect(wrapper.find(".menu_swappable")).toBeTruthy();
+    });
+
+    it("should close on Escape", () => {
+        expect(setup.find(".menu__item").exists()).toBeTruthy();
+
+        act(() => {
+            document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        });
+        setup.update();
+
+        expect(setup.find(".menu__item").exists()).toBeFalsy();
     });
 
     it("should render the item title as truncatable text", () => {

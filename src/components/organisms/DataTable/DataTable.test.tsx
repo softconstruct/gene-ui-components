@@ -230,9 +230,7 @@ describe("Table Component", () => {
 
         await act(async () => {
             setup.setProps({
-                getRowActions: (row) => [
-                    { id: "edit", Icon: TestIcon, title: "Edit", onClick: (event) => onEdit(row.Id, event) }
-                ]
+                getRowActions: (row) => [{ id: "edit", Icon: TestIcon, title: "Edit", onClick: () => onEdit(row.Id) }]
             });
         });
         setup.update();
@@ -242,7 +240,7 @@ describe("Table Component", () => {
         });
 
         expect(onEdit).toHaveBeenCalledTimes(1);
-        expect(onEdit).toHaveBeenCalledWith(mockData[1].Id, expect.objectContaining({ type: "click" }));
+        expect(onEdit).toHaveBeenCalledWith(mockData[1].Id);
     });
 
     it("resolves the row action icon, title and disabled state from the row data", async () => {
@@ -353,6 +351,67 @@ describe("Table Component", () => {
         setup.update();
 
         expect(setup.find("td.tableExpandedCell").prop("colSpan")).toBe(headerCellCount);
+    });
+
+    it("should show the first 3 actions of each row as icons and the rest in the menu", async () => {
+        const createActions = (count: number) =>
+            Array.from({ length: count }, (_, index) => ({
+                id: `action${index}`,
+                Icon: TestIcon,
+                title: `Action ${index}`,
+                onClick: jest.fn()
+            }));
+
+        await act(async () => {
+            setup.setProps({
+                moreActionsLabel: "More actions",
+                getRowActions: (row) => createActions(row.Id === mockData[0].Id ? 5 : 2)
+            });
+        });
+        setup.update();
+
+        const rows = setup.find("tbody tr.tableRow");
+        expect(rows.at(0).find(".tableRow__actionsWrapper button")).toHaveLength(4);
+        expect(rows.at(0).find("button[aria-label='More actions']").exists()).toBeTruthy();
+        expect(rows.at(1).find(".tableRow__actionsWrapper button")).toHaveLength(2);
+        expect(rows.at(1).find("button[aria-label='More actions']").exists()).toBeFalsy();
+
+        await act(async () => {
+            setup.find("button[aria-label='More actions']").simulate("click");
+        });
+        setup.update();
+
+        expect(setup.find("button.menu__item").map((item) => item.text())).toEqual(["Action 3", "Action 4"]);
+    });
+
+    it("should keep the row actions visible while their menu is open", async () => {
+        const getWrappers = () => setup.find(".tableRow__actionsWrapper");
+
+        await act(async () => {
+            setup.setProps({
+                moreActionsLabel: "More actions",
+                getRowActions: () =>
+                    ["a", "b", "c", "d"].map((id) => ({ id, Icon: TestIcon, title: id, onClick: jest.fn() }))
+            });
+        });
+        setup.update();
+
+        expect(setup.find(".tableRow__actionsWrapper_visible").exists()).toBeFalsy();
+
+        await act(async () => {
+            setup.find("button[aria-label='More actions']").first().simulate("click");
+        });
+        setup.update();
+
+        expect(getWrappers().at(0).hasClass("tableRow__actionsWrapper_visible")).toBeTruthy();
+        expect(getWrappers().at(1).hasClass("tableRow__actionsWrapper_visible")).toBeFalsy();
+
+        await act(async () => {
+            document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        });
+        setup.update();
+
+        expect(setup.find(".tableRow__actionsWrapper_visible").exists()).toBeFalsy();
     });
 
     it("resolves row status from getRowStatus callback", async () => {

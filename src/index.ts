@@ -157,6 +157,7 @@ export {
     DataTableRowExpandChangePayload,
     DataTableRowStatus,
     DataTableSortDirection,
+    IDataTableAction,
     IDataTableBulkAction,
     IDataTableBulkActionPayload,
     IDataTableBulkActionsConfig,
@@ -165,7 +166,6 @@ export {
     IDataTableEditConfig,
     IDataTableEditTexts,
     IDataTableProps,
-    IDataTableRowAction,
     IDataTableRowSelection,
     IDataTableSort,
     IDataTableSortingConfig

@@ -3,7 +3,7 @@ import { Meta, StoryObj } from "@storybook/react";
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { fn } from "@storybook/test";
 
-import { Lock, LockOpen, Pencil } from "@geneui/icons";
+import { Archive, Copy, Download, Lock, LockOpen, Pencil } from "@geneui/icons";
 
 // Components
 import Button from "@components/atoms/Button";
@@ -30,7 +30,14 @@ const getDefaultRowActions: DataTableGetRowActions<MockRowType> = (row) => [
     row.IsLocked
         ? { id: "block", Icon: LockOpen, title: "Unblock", onClick: () => {} }
         : { id: "block", Icon: Lock, title: "Block", onClick: () => {} },
-    { id: "edit", Icon: Pencil, title: "Edit", disabled: row.IsLocked, onClick: () => {} }
+    { id: "edit", Icon: Pencil, title: "Edit", disabled: row.IsLocked, onClick: () => {} },
+    ...(row.IsLocked
+        ? []
+        : [
+              { id: "copy", Icon: Copy, title: "Copy", onClick: () => {} },
+              { id: "download", Icon: Download, title: "Download", onClick: () => {} },
+              { id: "archive", Icon: Archive, title: "Archive", disabled: true, onClick: () => {} }
+          ])
 ];
 
 const meta: Meta<IDataTableProps<MockRowType>> = {
@@ -51,6 +58,7 @@ const meta: Meta<IDataTableProps<MockRowType>> = {
         renderExpandedRow: args({ control: "false", ...propCategory.content }),
         onRowExpandChange: args({ control: "false", ...propCategory.functionality }),
         getRowActions: args({ control: "false", ...propCategory.functionality }),
+        moreActionsLabel: args({ control: "text", ...propCategory.content }),
         getRowStatus: args({ control: "false", ...propCategory.appearance }),
         swappableElement: args({ control: "false", ...propCategory.content }),
         manageColumnsConfig: args({ control: "object", ...propCategory.functionality }),
@@ -61,7 +69,8 @@ const meta: Meta<IDataTableProps<MockRowType>> = {
         getRowId: args({ control: "false", ...propCategory.functionality })
     },
     args: {
-        getRowId: (row) => String(row.Id)
+        getRowId: (row) => String(row.Id),
+        moreActionsLabel: "More actions"
     }
 };
 
