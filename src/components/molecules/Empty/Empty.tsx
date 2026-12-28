@@ -4,7 +4,8 @@ import classNames from "classnames";
 import Button, { IButtonProps } from "@components/atoms/Button";
 import Text from "@components/atoms/Text";
 import ButtonGroup from "@components/molecules/ButtonGroup";
-import { images } from "@components/molecules/Empty/utils";
+
+import EmptyIllustration from "./EmptyIllustration";
 
 // Styles
 import "./Empty.scss";
@@ -123,7 +124,11 @@ const Empty: FC<IEmptyProps> = ({
 
     return (
         <div className={classNames(`empty empty_size_${size}`, className)}>
-            <img src={src || images[appearance]} className="empty__image" alt="empty" />
+            {src ? (
+                <img src={src} className="empty__image" alt="empty" />
+            ) : (
+                <EmptyIllustration className="empty__image" appearance={appearance} />
+            )}
             {emptyContentRenderer()}
         </div>
     );
