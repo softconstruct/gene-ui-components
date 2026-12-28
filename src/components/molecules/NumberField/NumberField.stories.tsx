@@ -48,11 +48,7 @@ export default meta;
 type Story = StoryObj<INumberFieldProps>;
 
 const StoryTemplate: FC<INumberFieldProps> = (props) => {
-    return (
-        <div style={{ width: 300 }}>
-            <NumberField {...props} />
-        </div>
-    );
+    return <NumberField {...props} />;
 };
 
 export const Default: Story = {
@@ -81,11 +77,7 @@ const ControlledTemplate: FC<INumberFieldProps> = ({ value, onChange, ...props }
         onChange?.(newValueString, event);
     };
 
-    return (
-        <div style={{ width: 300 }}>
-            <NumberField {...props} value={internalStringValue} onChange={handleChange} />
-        </div>
-    );
+    return <NumberField {...props} value={internalStringValue} onChange={handleChange} />;
 };
 
 export const Controlled: Story = {
