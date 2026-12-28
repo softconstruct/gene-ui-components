@@ -28,6 +28,7 @@ import { mockColumns, mockData } from "../../../../stories/data/__dataTable";
 import { compareSortValues, toRowSelectionState, toSelectedRowIds, toSelectedRows } from "./helper";
 // Components
 import DataTable, { IDataTableProps } from "./index";
+import { getMaxVisibleHeaderActions } from "./TableHeader/Cell/useVisibleHeaderActions";
 
 type MockDataType = (typeof mockData)[0];
 
@@ -3505,6 +3506,26 @@ describe("Table Component - column header actions", () => {
         expect(actions[3].onClick).toHaveBeenCalledTimes(1);
         wrapper.unmount();
     });
+});
+
+describe("getMaxVisibleHeaderActions", () => {
+    it.each([
+        { slots: 4, triggersCount: 1, actionsCount: 4, expected: 3 },
+        { slots: 3, triggersCount: 1, actionsCount: 4, expected: 2 },
+        { slots: 2, triggersCount: 1, actionsCount: 4, expected: 1 },
+        { slots: 0, triggersCount: 1, actionsCount: 4, expected: 1 },
+        { slots: 3, triggersCount: 1, actionsCount: 2, expected: 3 },
+        { slots: 2, triggersCount: 1, actionsCount: 2, expected: 1 },
+        { slots: 1, triggersCount: 0, actionsCount: 4, expected: 0 },
+        { slots: 0, triggersCount: 0, actionsCount: 4, expected: 0 },
+        { slots: 0, triggersCount: 0, actionsCount: 1, expected: 3 },
+        { slots: 1, triggersCount: 1, actionsCount: 1, expected: 3 }
+    ])(
+        "should return $expected for $slots slots, $triggersCount triggers and $actionsCount actions",
+        ({ expected, ...counts }) => {
+            expect(getMaxVisibleHeaderActions(counts)).toBe(expected);
+        }
+    );
 });
 
 describe("Table Component - column sorting", () => {

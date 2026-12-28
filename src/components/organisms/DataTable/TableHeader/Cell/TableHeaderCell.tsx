@@ -18,6 +18,7 @@ import { useDataTableContext } from "../../context";
 import { getCellContentStyle, getCellStyle, getHeaderActions } from "../../helper";
 import OverflowActions from "../../OverflowActions/OverflowActions";
 import SelectionHeaderCell from "../SelectionHeaderCell/SelectionHeaderCell";
+import useVisibleHeaderActions from "./useVisibleHeaderActions";
 
 // Styles
 import "./TableHeaderCell.scss";
@@ -36,8 +37,6 @@ interface ITableHeaderCellProps<TData, TValue> {
     header: Header<TData, TValue>;
     offset: number;
 }
-
-const MAX_VISIBLE_HEADER_ACTIONS = 3;
 
 const sortIcons = { none: ArrowUpDown, asc: ArrowUp, desc: ArrowDown } as const;
 
@@ -85,9 +84,13 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
               }
           }
         : undefined;
-    const headerActions = getHeaderActions({
-        sort: sortTrigger,
-        headerActions: column.columnDef.meta?.headerActions
+    const customActions = column.columnDef.meta?.headerActions;
+    const headerActions = getHeaderActions({ sort: sortTrigger, headerActions: customActions });
+    const { contentRef, actionsRef, maxVisible } = useVisibleHeaderActions({
+        labelRef,
+        label,
+        triggersCount: sortTrigger ? 1 : 0,
+        actionsCount: customActions?.length ?? 0
     });
 
     return (
@@ -108,7 +111,7 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
                 </div>
             )}
             {!isExpanderHeader && !isSelectionHeader ? (
-                <div className="tableHeaderCell__content" style={getCellContentStyle(explicitSize)}>
+                <div ref={contentRef} className="tableHeaderCell__content" style={getCellContentStyle(explicitSize)}>
                     <Tooltip text={label} isVisible={isTruncated}>
                         <Text
                             ref={labelRef}
@@ -121,8 +124,9 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
                         </Text>
                     </Tooltip>
                     <OverflowActions
+                        ref={actionsRef}
                         actions={headerActions}
-                        maxVisible={MAX_VISIBLE_HEADER_ACTIONS}
+                        maxVisible={maxVisible}
                         moreLabel={column.columnDef.meta?.headerActionsMoreLabel}
                         type="column"
                     />

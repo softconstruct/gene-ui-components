@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useState } from "react";
+import React, { forwardRef, useEffect, useState } from "react";
 
 import { ThreeDotsHorizontal } from "@geneui/icons";
 
@@ -45,71 +45,73 @@ const isCallbackAction = (action: DataTableOverflowAction): action is IDataTable
 /**
  * Shows the first actions as icon buttons and puts the rest behind a "more" button that opens a menu.
  */
-const OverflowActions: FC<IOverflowActionsProps> = ({ actions, maxVisible, moreLabel, type, onOpenChange }) => {
-    const [propsForPopover, setPropsForPopover] = useState({});
-    const triggers = actions.filter(isTrigger);
-    const callbackActions = actions.filter(isCallbackAction);
-    const visibleActions = callbackActions.slice(0, Math.max(maxVisible - triggers.length, 0));
-    const hiddenActions = callbackActions.slice(visibleActions.length);
-    const hasHiddenActions = hiddenActions.length > 0;
-    const isRTL = document.dir === "rtl";
+const OverflowActions = forwardRef<HTMLDivElement, IOverflowActionsProps>(
+    ({ actions, maxVisible, moreLabel, type, onOpenChange }, ref) => {
+        const [propsForPopover, setPropsForPopover] = useState({});
+        const triggers = actions.filter(isTrigger);
+        const callbackActions = actions.filter(isCallbackAction);
+        const visibleActions = callbackActions.slice(0, Math.max(maxVisible - triggers.length, 0));
+        const hiddenActions = callbackActions.slice(visibleActions.length);
+        const hasHiddenActions = hiddenActions.length > 0;
+        const isRTL = document.dir === "rtl";
 
-    useEffect(() => {
-        if (!hasHiddenActions) onOpenChange?.(false);
-    }, [hasHiddenActions, onOpenChange]);
+        useEffect(() => {
+            if (!hasHiddenActions) onOpenChange?.(false);
+        }, [hasHiddenActions, onOpenChange]);
 
-    if (actions.length === 0) return null;
+        if (actions.length === 0) return null;
 
-    return (
-        <div className={`overflowActions overflowActions_type_${type}`}>
-            {triggers.map(({ id, Icon, buttonProps }) => (
-                <Button key={id} {...buttonProps} appearance="secondary" layout="text" size="small" Icon={Icon} />
-            ))}
-            {visibleActions.map(({ id, Icon, title, disabled, onClick }) => (
-                <Tooltip key={id} text={title}>
-                    <Button
-                        appearance="secondary"
-                        layout="text"
-                        size="small"
-                        Icon={Icon}
-                        aria-label={title}
-                        disabled={disabled}
-                        onClick={() => onClick()}
-                    />
-                </Tooltip>
-            ))}
-            {hasHiddenActions && (
-                <>
-                    <Tooltip text={moreLabel} isVisible={!!moreLabel}>
+        return (
+            <div ref={ref} className={`overflowActions overflowActions_type_${type}`}>
+                {triggers.map(({ id, Icon, buttonProps }) => (
+                    <Button key={id} {...buttonProps} appearance="secondary" layout="text" size="small" Icon={Icon} />
+                ))}
+                {visibleActions.map(({ id, Icon, title, disabled, onClick }) => (
+                    <Tooltip key={id} text={title}>
                         <Button
                             appearance="secondary"
                             layout="text"
                             size="small"
-                            Icon={ThreeDotsHorizontal}
-                            {...propsForPopover}
-                            aria-label={moreLabel}
+                            Icon={Icon}
+                            aria-label={title}
+                            disabled={disabled}
+                            onClick={() => onClick()}
                         />
                     </Tooltip>
-                    <Menu
-                        setPropsForPopover={setPropsForPopover}
-                        position={isRTL ? "bottom-left" : "bottom-right"}
-                        size="small"
-                        mobileHeightMode="fit"
-                        onOpenChange={onOpenChange}
-                        onChange={(item) =>
-                            hiddenActions.find((action) => action.id === item.id && !action.disabled)?.onClick()
-                        }
-                    >
-                        {hiddenActions.map(({ id, Icon, title, disabled }) => (
-                            <MenuItem key={id} id={id} IconBefore={Icon} disabled={disabled}>
-                                {title}
-                            </MenuItem>
-                        ))}
-                    </Menu>
-                </>
-            )}
-        </div>
-    );
-};
+                ))}
+                {hasHiddenActions && (
+                    <>
+                        <Tooltip text={moreLabel} isVisible={!!moreLabel}>
+                            <Button
+                                appearance="secondary"
+                                layout="text"
+                                size="small"
+                                Icon={ThreeDotsHorizontal}
+                                {...propsForPopover}
+                                aria-label={moreLabel}
+                            />
+                        </Tooltip>
+                        <Menu
+                            setPropsForPopover={setPropsForPopover}
+                            position={isRTL ? "bottom-left" : "bottom-right"}
+                            size="small"
+                            mobileHeightMode="fit"
+                            onOpenChange={onOpenChange}
+                            onChange={(item) =>
+                                hiddenActions.find((action) => action.id === item.id && !action.disabled)?.onClick()
+                            }
+                        >
+                            {hiddenActions.map(({ id, Icon, title, disabled }) => (
+                                <MenuItem key={id} id={id} IconBefore={Icon} disabled={disabled}>
+                                    {title}
+                                </MenuItem>
+                            ))}
+                        </Menu>
+                    </>
+                )}
+            </div>
+        );
+    }
+);
 
 export default OverflowActions;
