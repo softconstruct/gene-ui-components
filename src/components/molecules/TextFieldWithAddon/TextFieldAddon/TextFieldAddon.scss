@@ -121,7 +121,7 @@
         border-color: transparent;
         background-color: var(--guit-sem-color-background-neutral-3);
 
-        &_disabled {
+        &_notInteractive {
             cursor: default;
             pointer-events: none;
         }

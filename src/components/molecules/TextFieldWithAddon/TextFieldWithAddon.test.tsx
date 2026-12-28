@@ -285,7 +285,7 @@ describe("TextFieldWithAddon ", () => {
         expect(getOptions(setup).exists()).toBeFalsy();
         expect(getAddonInput(setup).prop("value")).toBe("Option 1");
         expect(getAddon(setup).prop("aria-disabled")).toBe(true);
-        expect(getAddon(setup).hasClass("textFieldAddon_readOnly_disabled")).toBeTruthy();
+        expect(getAddon(setup).hasClass("textFieldAddon_readOnly_notInteractive")).toBeTruthy();
     });
 
     it("should open only the selected options as plain labels in multi variant when readOnly and several options are selected", () => {
@@ -306,7 +306,7 @@ describe("TextFieldWithAddon ", () => {
         expect(getAddonInput(setup).prop("value")).toBe("Option 1, Option 2");
         expect(setup.find(".textFieldAddon__suffix").text()).toBe("+2");
         expect(getAddon(setup).prop("aria-disabled")).toBe(false);
-        expect(getAddon(setup).hasClass("textFieldAddon_readOnly_disabled")).toBeFalsy();
+        expect(getAddon(setup).hasClass("textFieldAddon_readOnly_notInteractive")).toBeFalsy();
 
         openAddon(setup);
 

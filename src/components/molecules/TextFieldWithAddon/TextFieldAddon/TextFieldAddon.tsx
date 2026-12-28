@@ -208,7 +208,7 @@ const TextFieldAddon: FC<ITextFieldAddonProps> = ({
                     {
                         textFieldAddon_disabled: disabled,
                         textFieldAddon_readOnly: readOnly && !disabled,
-                        textFieldAddon_readOnly_disabled: readOnly && !disabled && !isInteractive
+                        textFieldAddon_readOnly_notInteractive: readOnly && !disabled && !isInteractive
                     }
                 )}
                 role="button"
