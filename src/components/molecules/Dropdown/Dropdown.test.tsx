@@ -176,7 +176,7 @@ describe("Dropdown ", () => {
         expect(getTriggerInput(setup).prop("value")).toBe("Option 1");
         expect(getTriggerWrapper(setup).prop("aria-disabled")).toBe(true);
         expect(getTriggerWrapper(setup).prop("aria-label")).toBe("Label, Option 1");
-        expect(getTriggerWrapper(setup).hasClass("textField__wrapper_trigger_disabled")).toBe(true);
+        expect(getTriggerWrapper(setup).hasClass("textField__wrapper_triggerDisabled")).toBe(true);
     });
 
     it("should not open in readOnly mode when variant is multi and one value is selected", () => {
