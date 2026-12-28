@@ -351,8 +351,8 @@ const Menu: FC<IMenuProps> = ({
         }
     };
 
-    const onCloseHandler: IPopoverProps["onClose"] = (_, reason) => {
-        if (isMobileBreakpoint || reason === "escape-key") {
+    const onCloseHandler = () => {
+        if (isMobileBreakpoint) {
             setIsOpenState(false);
             setPaths([]);
         }
@@ -390,7 +390,6 @@ const Menu: FC<IMenuProps> = ({
                 onClose={onCloseHandler}
                 margin={MENU_GAP_FROM_TARGET}
                 mobileHeightMode={mobileHeightMode}
-                withFocusManagement
             >
                 <PopoverBody
                     withPadding={false}

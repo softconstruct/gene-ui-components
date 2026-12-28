@@ -302,7 +302,7 @@ export const adaptColumns = <TData,>(
             sortable,
             sortComparator,
             headerActions,
-            headerActionsMoreLabel
+            headerActionsMoreLabel = "More actions"
         } = col;
         const isAccessorColumn = Boolean(accessorKey);
         const typeDefaults = resolveColumnType(type);

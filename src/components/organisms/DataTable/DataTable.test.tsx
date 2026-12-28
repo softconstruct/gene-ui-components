@@ -407,7 +407,7 @@ describe("Table Component", () => {
         expect(getWrappers().at(1).hasClass("tableRow__actionsWrapper_visible")).toBeFalsy();
 
         await act(async () => {
-            document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+            setup.find("button[aria-label='More actions']").first().simulate("click");
         });
         setup.update();
 

@@ -196,7 +196,7 @@ interface IDataTableProps<TData> {
     /**
      * Tooltip and accessible name of the "more" button of a row, which opens the menu with the row actions
      * that do not fit. The same for every row.
-     * Needed when a row can have more than 3 actions: the button has no name without it.
+     * @default "More actions"
      */
     rowActionsMoreLabel?: string;
     /**
@@ -380,7 +380,7 @@ const DataTable = <TData,>({
     renderExpandedRow,
     onRowExpandChange,
     getRowActions,
-    rowActionsMoreLabel,
+    rowActionsMoreLabel = "More actions",
     getRowStatus,
     swappableElement,
     manageColumnsConfig = DEFAULT_MANAGE_COLUMNS_CONFIG,

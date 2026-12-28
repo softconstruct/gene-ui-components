@@ -185,21 +185,6 @@ describe("OverflowActions", () => {
         wrapper.unmount();
     });
 
-    it("should close the menu on Escape", () => {
-        const wrapper = mountActions(createActions(4));
-
-        click(wrapper, () => getMoreButton(wrapper));
-        expect(getMenuItems(wrapper).exists()).toBeTruthy();
-
-        act(() => {
-            document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-        });
-        wrapper.update();
-
-        expect(getMenuItems(wrapper).exists()).toBeFalsy();
-        wrapper.unmount();
-    });
-
     it("should close the menu on outside click", () => {
         const wrapper = mountActions(createActions(4));
 

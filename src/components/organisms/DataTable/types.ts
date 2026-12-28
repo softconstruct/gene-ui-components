@@ -89,9 +89,12 @@ export interface IDataTableTriggerAction {
     Icon: FC<IconProps>;
     /**
      * What the table puts on the button: its handlers and ARIA attributes, or the reference props of a popover.
-     * The look of the button is not taken from here.
+     * The look and the content of the button are not taken from here.
      */
-    buttonProps?: IButtonProps;
+    buttonProps?: Omit<
+        IButtonProps,
+        "appearance" | "layout" | "size" | "Icon" | "iconPosition" | "children" | "fullWidth"
+    >;
 }
 
 /**
@@ -206,8 +209,7 @@ export type DataTableColumn<TData> = {
     /**
      * Tooltip and accessible name of the "more" button of the column header, which opens the menu with the
      * `headerActions` that do not fit.
-     * Needed when the header can have more than 3 buttons, the sort button included: the button has no name
-     * without it.
+     * @default "More actions"
      */
     headerActionsMoreLabel?: string;
 };
