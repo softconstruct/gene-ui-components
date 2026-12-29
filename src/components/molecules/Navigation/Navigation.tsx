@@ -186,6 +186,7 @@ const Navigation: FC<INavigationProps> = ({
     const [clonedNavigationData, setClonedNavigationData] = useState<INavigationData[]>([]);
     const navColRef = useRef<HTMLDivElement | null>(null);
     const navColItemRefs = useRef<(HTMLDivElement | null)[]>([]);
+    const previousOpenRef = useRef(open);
     const [propsForPopover, setPropsForPopover] = useState({});
     const [propsForCreatePopover, setPropsForCreatePopover] = useState({});
     const [menuData, setMenuData] = useState<INavigationData[]>([]);
@@ -206,20 +207,17 @@ const Navigation: FC<INavigationProps> = ({
     };
 
     useEffect(() => {
+        if (previousOpenRef.current === open) return;
+        previousOpenRef.current = open;
+
         if (!isMobileBreakpoint) {
-            setForceOpen(!forceOpen);
+            setForceOpen((prevForceOpen) => !prevForceOpen);
         }
     }, [open]);
 
     useEffect(() => {
         if (!isMobileBreakpoint) {
             setForceOpen(!!open);
-        }
-    }, []);
-
-    useEffect(() => {
-        if (!isMobileBreakpoint) {
-            setForceOpen(false);
             setCurrentDataIndex(null);
             setHoverDataIndex(null);
         }
