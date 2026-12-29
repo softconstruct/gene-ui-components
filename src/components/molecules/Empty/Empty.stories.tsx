@@ -1,9 +1,22 @@
+import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
 
 // Helpers
 import { args, propCategory } from "../../../../stories/assets/storybook.globals";
 // Components
 import Empty, { IEmptyProps } from "./index";
+
+const appearances: NonNullable<IEmptyProps["appearance"]>[] = [
+    "noData",
+    "noResult",
+    "success",
+    "warning",
+    "info",
+    "error",
+    "notFound",
+    "forbidden",
+    "serverError"
+];
 
 const meta: Meta<IEmptyProps> = {
     title: "Molecules/Empty",
@@ -42,50 +55,20 @@ type Story = StoryObj<IEmptyProps>;
 
 export const Default: Story = {};
 
-export const NoResult: Story = {
+export const Appearances: Story = {
+    render: (props) => (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "4rem" }}>
+            {appearances.map((appearance) => (
+                <Empty key={appearance} {...props} appearance={appearance} title={appearance} />
+            ))}
+        </div>
+    ),
     args: {
-        appearance: "noResult"
-    }
-};
-
-export const Success: Story = {
-    args: {
-        appearance: "success"
-    }
-};
-
-export const Warning: Story = {
-    args: {
-        appearance: "warning"
-    }
-};
-
-export const Info: Story = {
-    args: {
-        appearance: "info"
-    }
-};
-
-export const Error: Story = {
-    args: {
-        appearance: "error"
-    }
-};
-
-export const NotFound: Story = {
-    args: {
-        appearance: "notFound"
-    }
-};
-
-export const Forbidden: Story = {
-    args: {
-        appearance: "forbidden"
-    }
-};
-
-export const ServerError: Story = {
-    args: {
-        appearance: "serverError"
+        description: undefined,
+        actions: undefined
+    },
+    argTypes: {
+        appearance: { control: false },
+        title: { control: false }
     }
 };
