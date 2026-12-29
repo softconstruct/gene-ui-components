@@ -67,7 +67,7 @@ const textVariantMap = {
 } as const;
 
 /**
- * The Empty component visually represents chronological events or steps in a process. It is commonly used in dashboards, order tracking, and activity feeds to display key milestones or updates in a structured manner.
+ * The Empty component fills an area that has no content to show, such as an empty list, a search without results or a failed request. It explains the state with an illustration, a title and a description, and can offer actions to move forward.
  */
 const Empty: FC<IEmptyProps> = ({
     className,
