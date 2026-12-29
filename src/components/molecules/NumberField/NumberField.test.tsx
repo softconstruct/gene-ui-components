@@ -374,6 +374,21 @@ describe("NumberField", () => {
         expect(onChange).toHaveBeenCalledWith("0", expect.any(Object));
     });
 
+    it.each([
+        { value: 0, min: -10, button: "increment", expected: "1" },
+        { value: 0, min: -10, button: "decrement", expected: "-1" },
+        { value: "", min: -10, button: "increment", expected: "1" },
+        { value: "", min: 5, button: "increment", expected: "6" },
+        { value: "", max: -5, button: "decrement", expected: "-6" }
+    ])('should change value "$value" to "$expected" on $button within min/max', ({ button, expected, ...props }) => {
+        const onChange = jest.fn();
+        const wrapper = setup.setProps({ ...props, onChange });
+
+        wrapper.find(`button.numberField__action_${button}`).simulate("click");
+
+        expect(onChange).toHaveBeenCalledWith(expected, expect.anything());
+    });
+
     it("clamps value to max on blur when user types value above max", () => {
         const onChange = jest.fn();
         const wrapper = setup.setProps({ max: 10, onChange });
