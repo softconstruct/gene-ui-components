@@ -1,0 +1,37 @@
+.emptyIllustration {
+    &__neutral {
+        fill: var(--guit-sem-color-background-neutral-4);
+    }
+
+    &__surface {
+        fill: var(--guit-sem-color-background-neutral-1-nudge);
+    }
+
+    &__brandSubtle {
+        fill: var(--guit-sem-color-background-brand-1);
+    }
+
+    &__accent {
+        fill: var(--guit-sem-color-border-accent-blue);
+    }
+
+    &__brand {
+        fill: var(--guit-sem-color-background-brand-2);
+    }
+
+    &__inverse {
+        fill: var(--guit-sem-color-foreground-inverse);
+    }
+
+    &__brandForeground {
+        fill: var(--guit-sem-color-foreground-brand);
+    }
+
+    &__neutralForeground {
+        fill: var(--guit-sem-color-foreground-neutral-1);
+    }
+
+    &__shadow {
+        flood-color: var(--guit-sem-color-raised-bottom-rgba);
+    }
+}
