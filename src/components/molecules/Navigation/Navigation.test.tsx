@@ -609,9 +609,59 @@ describe("Navigation", () => {
     });
 
     describe("Compact Mode", () => {
+        const leafItemIndex = navigationData.findIndex((item) => !item.children);
+        const parentItemIndex = navigationData.findIndex((item) => !!item.children);
+
+        beforeEach(() => {
+            Object.defineProperty(window, "innerWidth", {
+                writable: true,
+                configurable: true,
+                value: 1200
+            });
+            window.dispatchEvent(new Event("resize"));
+        });
+
+        const hoverListItem = async (wrapper: ReactWrapper, index: number) => {
+            const node = wrapper.find(`.${LIST_ITEM_CLASS}`).hostNodes().at(index).getDOMNode();
+            await act(async () => {
+                node.dispatchEvent(new MouseEvent("mouseenter"));
+            });
+            wrapper.update();
+        };
+
         it("renders in compact mode when compact prop is true", () => {
             const wrapper = setup.setProps({ compact: true });
             expect(wrapper.find(".navigation").exists()).toBeTruthy();
+        });
+
+        it("should not render item titles when compact prop is true", () => {
+            const wrapper = setup.setProps({ compact: true });
+            expect(wrapper.find(".navigation__listItems .navigation__listItemText").exists()).toBeFalsy();
+        });
+
+        it("renders the title in a tooltip when a compact item is hovered", async () => {
+            const wrapper = setup.setProps({ compact: true });
+
+            expect(wrapper.find(".tooltip").exists()).toBeFalsy();
+            await hoverListItem(wrapper, leafItemIndex);
+            expect(wrapper.find(".tooltip__text").text()).toBe(navigationData[leafItemIndex].title);
+        });
+
+        it("should not render the title tooltip for a compact item that shows its title in the hover menu", async () => {
+            const wrapper = mount(<Navigation {...defaultProps} open={false} compact />, {
+                wrappingComponent: GeneUIProvider
+            });
+            wrapper.update();
+
+            await hoverListItem(wrapper, parentItemIndex);
+            expect(wrapper.find(".tooltip").exists()).toBeFalsy();
+
+            wrapper.unmount();
+        });
+
+        it("should not render the title tooltip when compact prop is false", async () => {
+            await hoverListItem(setup, leafItemIndex);
+            expect(setup.find(".tooltip").exists()).toBeFalsy();
         });
     });
 });

@@ -119,22 +119,27 @@ const NavigationColItem = forwardRef<HTMLDivElement, INavigationColItemProps>(
             );
         })();
 
+        const isTitleShownInMenu = !!hasChildren && !disabled && (!opened || !!currentSelected);
+        const isTitleTooltipVisible = compact && !!title && !isTitleShownInMenu;
+
         return (
-            <div className="navigation__listItem" ref={ref}>
-                {interactiveElement}
-                {title && !compact && (
-                    <Tooltip text={title} isVisible={isTruncated}>
-                        <Text
-                            as="p"
-                            variant="captionMediumMedium"
-                            className="navigation__listItemText ellipsis-text"
-                            ref={textRef}
-                        >
-                            {title}
-                        </Text>
-                    </Tooltip>
-                )}
-            </div>
+            <Tooltip text={title} position="right-center" isVisible={isTitleTooltipVisible}>
+                <div className="navigation__listItem" ref={ref}>
+                    {interactiveElement}
+                    {title && !compact && (
+                        <Tooltip text={title} isVisible={isTruncated}>
+                            <Text
+                                as="p"
+                                variant="captionMediumMedium"
+                                className="navigation__listItemText ellipsis-text"
+                                ref={textRef}
+                            >
+                                {title}
+                            </Text>
+                        </Tooltip>
+                    )}
+                </div>
+            </Tooltip>
         );
     }
 );
