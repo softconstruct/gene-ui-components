@@ -85,7 +85,9 @@ const NavigationColItem = forwardRef<HTMLDivElement, INavigationColItemProps>(
         const propsToApply = {
             ...restPropsForPopover,
             "aria-label": title,
+            "aria-disabled": disabled || undefined,
             disabled: disabled || !isVisible,
+            ...((disabled || !isVisible) && { tabIndex: -1 }),
             className: classNames("navigation__iconButton", {
                 navigation__iconButton_selected: selected,
                 navigation__iconButton_currentSelected: currentSelected && !selected && opened,
@@ -121,10 +123,11 @@ const NavigationColItem = forwardRef<HTMLDivElement, INavigationColItemProps>(
 
         const isTitleShownInMenu = !!hasChildren && !disabled && (!opened || !!currentSelected);
         const isTitleTooltipVisible = compact && !!title && !isTitleShownInMenu;
+        const isRTL = typeof document !== "undefined" && document.dir === "rtl";
 
         return (
-            <Tooltip text={title} position="right-center" isVisible={isTitleTooltipVisible}>
-                <div className="navigation__listItem" ref={ref}>
+            <Tooltip text={title} position={isRTL ? "left-center" : "right-center"} isVisible={isTitleTooltipVisible}>
+                <div className="navigation__listItem" ref={ref} aria-hidden={!isVisible || undefined}>
                     {interactiveElement}
                     {title && !compact && (
                         <Tooltip text={title} isVisible={isTruncated}>

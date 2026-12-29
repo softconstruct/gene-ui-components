@@ -22,10 +22,25 @@ import { useWindowSize } from "@hooks/index";
 import "./Navigation.scss";
 
 export interface INavigationData {
+    /**
+     * Title of the item. It is shown under the icon, as the header of the item menu and in the item tooltip.
+     */
     title: string;
+    /**
+     * Icon of the item.
+     */
     Icon?: FC;
+    /**
+     * Path of the item. It is passed to `onClick` and compared with `activePath` to find the active item.
+     */
     path?: string;
+    /**
+     * Nested items. An item with nested items opens a menu instead of being selected.
+     */
     children?: INavigationData[];
+    /**
+     * Disables the item.
+     */
     disabled?: boolean;
 }
 
@@ -69,25 +84,48 @@ interface INavigationProps {
     onNavigationCreateDataClick?: (item: INavigationCreateData) => void;
     /**
      * Optional custom title for the "More" menu.
+     * @default "More"
      */
     moreMenuTitle?: string;
     /**
      * Custom render function for navigation links.
+     * It is called only for the items that have a `path`. The returned element gets the item's class names,
+     * click handler and content, so it has to pass the props it receives to the element it renders.
      */
     render?: (linkData: {
+        /**
+         * Path of the item.
+         */
         path?: string;
+        /**
+         * Title of the item.
+         */
         title?: string;
+        /**
+         * Whether the item is on the active path.
+         */
         isActive?: boolean;
+        /**
+         * Whether the item has nested items.
+         */
         hasChildren?: boolean;
+        /**
+         * Whether the item is disabled.
+         */
         isDisabled?: boolean;
+        /**
+         * Icon of the item.
+         */
         Icon?: FC;
     }) => ReactNode;
     /**
      * Hides item titles, showing only icons with tooltips for a compact layout.
+     * @default false
      */
     compact?: boolean;
     /**
      * Text for the mobile create button. If not provided, only the Plus icon will be shown.
+     * On desktop it is the accessible name of the create button.
      */
     createButtonText?: string;
     /**
@@ -130,9 +168,10 @@ const NavMenuContent: FC<{
     activePathIndex?: number[] | null;
     render?: INavigationProps["render"];
 }> = ({ data, depth = 0, onClick, activePathIndex, render }) => {
-    if (!data) return null;
-    return data.children?.map((item, index) => {
+    if (!data?.children) return null;
+    return data.children.map((item, index) => {
         const itemKey = `${item.title}-${item.path}`;
+        const isSelected = index === activePathIndex?.[0];
         return (
             <Fragment key={itemKey}>
                 <NavigationItem
@@ -142,15 +181,15 @@ const NavMenuContent: FC<{
                     Icon={item.Icon}
                     onClick={onClick}
                     disabled={item.disabled}
-                    selected={index === activePathIndex?.[0]}
+                    selected={isSelected}
                     render={render}
                 >
-                    {item.children && (
+                    {item.children && item.children.length > 0 && (
                         <NavMenuContent
                             data={item}
                             depth={depth + 1}
                             onClick={onClick}
-                            activePathIndex={activePathIndex?.slice(1)}
+                            activePathIndex={isSelected ? activePathIndex?.slice(1) : null}
                             render={render}
                         />
                     )}
@@ -200,7 +239,9 @@ const Navigation: FC<INavigationProps> = ({
     const isMobileBreakpoint = breakpoint?.isMobileBreakpoint;
     const { height } = useWindowSize();
     const hasMoreItems = clonedNavigationData.length > maxVisibleItems;
-    const hasCreateButton = !!navigationCreateData;
+    const hasCreateButton = !!navigationCreateData && navigationCreateData.length > 0;
+    const hoveredItem = hoverDataIndex !== null ? clonedNavigationData[hoverDataIndex] : undefined;
+    const isRTL = typeof document !== "undefined" && document.dir === "rtl";
 
     const openFromInside = () => {
         setForceOpen(true);
@@ -316,13 +357,13 @@ const Navigation: FC<INavigationProps> = ({
     };
 
     const onItemClickHandler = (path?: string) => {
-        if (path && onClick) {
-            onClick(path);
-            if (hoverDataIndex !== null) {
-                setHoverDataIndex(null);
-                setCurrentDataIndex(hoverDataIndex);
-                openFromInside();
-            }
+        if (!path) return;
+
+        onClick?.(path);
+        if (hoverDataIndex !== null) {
+            setHoverDataIndex(null);
+            setCurrentDataIndex(hoverDataIndex);
+            openFromInside();
         }
     };
 
@@ -390,11 +431,11 @@ const Navigation: FC<INavigationProps> = ({
                                             render={render}
                                             compact={compact}
                                         />
-                                        {hoverDataIndex !== null && item.children && item.children.length > 0 && (
+                                        {hoveredItem && item.children && item.children.length > 0 && (
                                             <Popover
                                                 setProps={setPropsForPopover}
                                                 size="small"
-                                                position="right-top"
+                                                position={isRTL ? "left-top" : "right-top"}
                                                 withArrow
                                                 trigger="hover"
                                                 margin={20}
@@ -406,13 +447,11 @@ const Navigation: FC<INavigationProps> = ({
                                                     withScrollbar={false}
                                                     className="navigation__content"
                                                 >
-                                                    <NavigationMenuHeader
-                                                        title={clonedNavigationData[hoverDataIndex].title}
-                                                    />
+                                                    <NavigationMenuHeader title={hoveredItem.title} />
                                                     <Scrollbar>
                                                         <div className="navigation__items">
                                                             <NavMenuContent
-                                                                data={clonedNavigationData[hoverDataIndex]}
+                                                                data={hoveredItem}
                                                                 onClick={onItemClickHandler}
                                                                 activePathIndex={
                                                                     activePathIndex &&
@@ -439,7 +478,7 @@ const Navigation: FC<INavigationProps> = ({
                                         propsForPopover={menuPropsForPopover}
                                     />
                                     <Menu
-                                        position="right-bottom"
+                                        position={isRTL ? "left-bottom" : "right-bottom"}
                                         onChange={onMoreMenuItemsClickHandler}
                                         setPropsForPopover={setMenuPropsForPopover}
                                     >
@@ -475,7 +514,7 @@ const Navigation: FC<INavigationProps> = ({
                                     </Menu>
                                 </>
                             )}
-                            {navigationCreateData && (
+                            {navigationCreateData && hasCreateButton && (
                                 <>
                                     <Button
                                         onClick={() => {}}
@@ -483,10 +522,11 @@ const Navigation: FC<INavigationProps> = ({
                                         size="large"
                                         appearance="secondary"
                                         className="navigation__addButton"
+                                        aria-label={createButtonText}
                                         {...propsForCreatePopover}
                                     />
                                     <Menu
-                                        position="right-bottom"
+                                        position={isRTL ? "left-bottom" : "right-bottom"}
                                         onChange={onNavigationCreateDataClickHandler}
                                         setPropsForPopover={setPropsForCreatePopover}
                                         onOpenChange={onCreateMenuClickHandler}

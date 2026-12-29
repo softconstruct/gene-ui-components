@@ -1,3 +1,5 @@
+@use "../../../assets/styles/mixins";
+
 .navigation {
     $this: &;
 
@@ -12,7 +14,8 @@
         width: 100%;
         height: var(--guit-sem-dimension-height-xlarge);
         padding: var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-medium);
-        border-bottom: 0.1rem solid var(--guit-sem-color-border-neutral-2);
+        border-block-end: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
+            var(--guit-sem-color-border-neutral-2);
     }
 
     &__content {
@@ -32,8 +35,8 @@
         display: flex;
         align-items: center;
         flex-direction: column;
-        padding: var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-2xlarge)
-            var(--guit-ref-spacing-xsmall);
+        padding-block: var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-2xlarge);
+        padding-inline: var(--guit-ref-spacing-xsmall);
         border-inline-end: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
             var(--guit-sem-color-border-neutral-2);
         overflow: hidden;
@@ -65,7 +68,7 @@
         align-items: center;
         width: var(--guit-sem-dimension-width-large);
         height: var(--guit-sem-dimension-height-large);
-        margin-top: auto;
+        margin-block-start: auto;
     }
 
     &__listItemText {
@@ -106,18 +109,16 @@
         &:not(#{ $this }__iconButton_selected, #{ $this }__iconButton_disabled) {
             color: var(--guit-sem-color-foreground-neutral-2);
 
-            &:hover {
-                background-color: var(--guit-sem-color-background-neutral-1-hover);
+            @include mixins.media-hover {
+                &:hover {
+                    background-color: var(--guit-sem-color-background-neutral-1-hover);
+                }
             }
 
             &:active {
                 background-color: var(--guit-sem-color-background-neutral-1-pressed);
             }
         }
-    }
-
-    &__divider {
-        flex: 0 0 auto;
     }
 
     &__menu {
@@ -130,7 +131,8 @@
         background-color: var(--guit-sem-color-background-neutral-1);
 
         &_wrapper {
-            padding: var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-xsmall) 0 var(--guit-ref-spacing-xsmall);
+            padding-block-start: var(--guit-ref-spacing-xsmall);
+            padding-inline: var(--guit-ref-spacing-xsmall);
             display: flex;
             flex-direction: column;
             gap: var(--guit-ref-spacing-3xsmall);
@@ -165,8 +167,10 @@
         width: 100%;
         border-radius: var(--guit-ref-radius-3xsmall);
 
-        &:hover {
-            background-color: var(--guit-sem-color-background-neutral-1-hover);
+        @include mixins.media-hover {
+            &:hover {
+                background-color: var(--guit-sem-color-background-neutral-1-hover);
+            }
         }
 
         &:active {
@@ -179,8 +183,8 @@
             }
 
             &_desktop {
-                padding: var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-xsmall)
-                    var(--guit-ref-spacing-medium);
+                padding-block: var(--guit-ref-spacing-xsmall);
+                padding-inline: var(--guit-ref-spacing-medium) var(--guit-ref-spacing-xsmall);
             }
         }
 
@@ -228,7 +232,11 @@
 
     &__chevron {
         flex-shrink: 0;
-        margin-left: auto;
+        margin-inline-start: auto;
+
+        &_rtl {
+            transform: scaleX(-1);
+        }
 
         &_open {
             transform: rotate(90deg);

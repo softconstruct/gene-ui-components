@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Meta, StoryObj } from "@storybook/react";
 
 import { HamburgerMenu } from "@geneui/icons";
@@ -37,6 +37,10 @@ const NavigationStoryComponent = ({ open, ...props }: INavigationProps) => {
     const [isNavigationOpen, setIsNavigationOpen] = useState(!!open);
     const [activePath, setActivePath] = useState<string | null>("/performance");
 
+    useEffect(() => {
+        setIsNavigationOpen(!!open);
+    }, [open]);
+
     const onClickHandler = (path: string) => {
         setActivePath(path);
     };
@@ -47,7 +51,7 @@ const NavigationStoryComponent = ({ open, ...props }: INavigationProps) => {
 
     return (
         <div style={{ height: "100%" }}>
-            <div style={{ position: "fixed", top: 8, right: 8 }}>
+            <div style={{ position: "fixed", insetBlockStart: 8, insetInlineEnd: 8 }}>
                 <Button onClick={() => setIsNavigationOpen((prev) => !prev)} Icon={HamburgerMenu} />
             </div>
             <Navigation

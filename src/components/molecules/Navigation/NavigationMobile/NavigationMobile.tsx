@@ -1,4 +1,4 @@
-import React, { FC, Fragment, useLayoutEffect, useRef, useState } from "react";
+import React, { FC, Fragment, RefObject, useLayoutEffect, useRef, useState } from "react";
 import classNames from "classnames";
 
 import { Plus, X } from "@geneui/icons";
@@ -66,12 +66,16 @@ interface INavigationMobileProps {
     mobileTitle?: string;
 }
 
+const isActiveItem = (activePathIndex: number[] | null | undefined, index: number): boolean =>
+    activePathIndex?.length === 1 && index === activePathIndex[0];
+
 interface INavMenuContentMobileProps {
     data?: INavigationData | null;
     depth?: number;
     createClickHandler: (hasChildren: boolean) => (path: string) => void;
     activePathIndex?: number[] | null;
     render?: INavigationProps["render"];
+    activeItemRef: RefObject<HTMLDivElement>;
 }
 
 const NavMenuContentMobile: FC<INavMenuContentMobileProps> = ({
@@ -79,10 +83,11 @@ const NavMenuContentMobile: FC<INavMenuContentMobileProps> = ({
     depth = 0,
     createClickHandler,
     activePathIndex,
-    render
+    render,
+    activeItemRef
 }) => {
-    if (!data) return null;
-    return data.children?.map((item, index) => {
+    if (!data?.children) return null;
+    return data.children.map((item, index) => {
         const itemKey = `${item.title}-${item.path}`;
         const hasChildren = !!(item.children && item.children.length > 0);
         return (
@@ -96,14 +101,16 @@ const NavMenuContentMobile: FC<INavMenuContentMobileProps> = ({
                     disabled={item.disabled}
                     selected={index === activePathIndex?.[0]}
                     render={render}
+                    itemRef={isActiveItem(activePathIndex, index) ? activeItemRef : undefined}
                 >
                     {hasChildren && (
                         <NavMenuContentMobile
                             data={item}
                             depth={depth + 1}
                             createClickHandler={createClickHandler}
-                            activePathIndex={activePathIndex?.slice(1)}
+                            activePathIndex={getChildActivePathIndex(activePathIndex, index)}
                             render={render}
+                            activeItemRef={activeItemRef}
                         />
                     )}
                 </NavigationItem>
@@ -127,6 +134,7 @@ const NavigationMobile: FC<INavigationMobileProps> = ({
     const [isCreateMenuOpen, setIsCreateMenuOpen] = useState(false);
     const [scrollToTop, setScrollToTop] = useState<number | undefined>(undefined);
     const selectedItemRef = useRef<HTMLDivElement | null>(null);
+    const contentRef = useRef<HTMLDivElement | null>(null);
 
     const handleCreateMenuOpen = () => setIsCreateMenuOpen(true);
     const handleCreateMenuClose = () => setIsCreateMenuOpen(false);
@@ -165,27 +173,25 @@ const NavigationMobile: FC<INavigationMobileProps> = ({
 
     // Auto-scroll to selected item when menu opens
     useLayoutEffect(() => {
-        if (open && activePathIndex && activePathIndex.length > 0 && selectedItemRef.current) {
-            // Use requestAnimationFrame to ensure DOM is fully rendered
-            requestAnimationFrame(() => {
-                const selectedElement = selectedItemRef.current;
-                if (selectedElement) {
-                    const elementTop = selectedElement.offsetTop;
-                    const elementHeight = selectedElement.offsetHeight;
-                    // Get the parent scrollable container
-                    const listContainer = selectedElement.closest(".navigationMobile__list");
-                    if (listContainer) {
-                        const containerHeight = listContainer.clientHeight;
-                        // Calculate scroll position to center the item
-                        const scrollPosition = elementTop - containerHeight / 2 + elementHeight / 2;
-                        setScrollToTop(Math.max(0, scrollPosition));
-                    }
-                }
-            });
-        } else {
+        if (!open || !activePathIndex || activePathIndex.length === 0 || !selectedItemRef.current) {
             // Reset scroll position when menu closes
             setScrollToTop(undefined);
+            return undefined;
         }
+
+        // Use requestAnimationFrame to ensure DOM is fully rendered
+        const frameId = requestAnimationFrame(() => {
+            const selectedElement = selectedItemRef.current;
+            const scrollContainer = contentRef.current;
+            if (selectedElement && scrollContainer) {
+                // Calculate scroll position to center the item
+                const scrollPosition =
+                    selectedElement.offsetTop - scrollContainer.clientHeight / 2 + selectedElement.offsetHeight / 2;
+                setScrollToTop(Math.max(0, scrollPosition));
+            }
+        });
+
+        return () => cancelAnimationFrame(frameId);
     }, [open, activePathIndex]);
 
     const hasCreateData = navigationCreateData && navigationCreateData.length > 0;
@@ -214,7 +220,7 @@ const NavigationMobile: FC<INavigationMobileProps> = ({
                         />
                     </div>
 
-                    <div className="navigationMobile__content">
+                    <div className="navigationMobile__content" ref={contentRef}>
                         <Scrollbar
                             className="navigationMobile__scrollbar"
                             scrollToTop={scrollToTop}
@@ -226,10 +232,7 @@ const NavigationMobile: FC<INavigationMobileProps> = ({
                                     const isSelected = index === activePathIndex?.[0];
                                     return (
                                         <Fragment key={`mobile-nav-${item.title}-${item.path || index}`}>
-                                            <div
-                                                ref={isSelected ? selectedItemRef : null}
-                                                className="navigationMobile__itemWrapper"
-                                            >
+                                            <div className="navigationMobile__itemWrapper">
                                                 <NavigationItem
                                                     title={item.title}
                                                     path={item.path}
@@ -239,6 +242,11 @@ const NavigationMobile: FC<INavigationMobileProps> = ({
                                                     disabled={item.disabled}
                                                     selected={isSelected}
                                                     render={render}
+                                                    itemRef={
+                                                        isActiveItem(activePathIndex, index)
+                                                            ? selectedItemRef
+                                                            : undefined
+                                                    }
                                                 >
                                                     {hasChildren && (
                                                         <NavMenuContentMobile
@@ -250,6 +258,7 @@ const NavigationMobile: FC<INavigationMobileProps> = ({
                                                                 index
                                                             )}
                                                             render={render}
+                                                            activeItemRef={selectedItemRef}
                                                         />
                                                     )}
                                                 </NavigationItem>

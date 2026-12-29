@@ -29,6 +29,29 @@ const PARENT_ITEM_TITLE = "Reports";
 const PARENT_ITEM_CHILD = { title: "Monthly Reports", path: "/monthlyReports" };
 const LEAF_ITEM = { title: "Help Center 1", path: "/helpCenter1" };
 
+const SELECTED_MENU_ITEM_CLASS = "navigationItem__button_selected";
+const SIBLING_GROUPS_DATA: INavigationData[] = [
+    {
+        title: "Group",
+        children: [
+            {
+                title: "A",
+                children: [
+                    { title: "a1", path: "/a1" },
+                    { title: "a2", path: "/a2" }
+                ]
+            },
+            {
+                title: "B",
+                children: [
+                    { title: "b1", path: "/b1" },
+                    { title: "b2", path: "/b2" }
+                ]
+            }
+        ]
+    }
+];
+
 const hasMoreButton = (listWrapper: Element) =>
     Array.from(listWrapper.children).some((child) => child.classList.contains(LIST_ITEM_CLASS));
 
@@ -243,13 +266,58 @@ describe("Navigation", () => {
             expect(wrapper.find(`${OPENED_MENU} .navigation__header`).exists()).toBeFalsy();
         });
 
+        it("renders only the item on the active path as selected in sibling groups", () => {
+            const wrapper = mountNavigation(
+                <Navigation {...defaultProps} navigationData={SIBLING_GROUPS_DATA} activePath="/a2" />
+            );
+
+            findMenuItem(wrapper, OPENED_MENU, "B").simulate("click");
+            wrapper.update();
+
+            expect(findMenuItem(wrapper, OPENED_MENU, "a2").hasClass(SELECTED_MENU_ITEM_CLASS)).toBeTruthy();
+            expect(findMenuItem(wrapper, OPENED_MENU, "b2").hasClass(SELECTED_MENU_ITEM_CLASS)).toBeFalsy();
+        });
+
+        it("should not render a chevron for a nested item with an empty children array", () => {
+            const data: INavigationData[] = [
+                { title: "Group", children: [{ title: "Empty", path: "/empty", children: [] }] }
+            ];
+            const wrapper = mountNavigation(<Navigation {...defaultProps} navigationData={data} activePath="/empty" />);
+            const menuItem = findMenuItem(wrapper, OPENED_MENU, "Empty");
+
+            expect(menuItem.find(".navigationItem__chevron").exists()).toBeFalsy();
+            expect(menuItem.hasClass("navigationItem__button_selected_noChildren")).toBeTruthy();
+        });
+
         it("renders More menu when items exceed maxVisibleItems", () => {
-            expect(setup.find(".navigation__listItems").exists()).toBeTruthy();
+            mockFittingItems(() => 3);
+            const wrapper = mountNavigation(<Navigation {...defaultProps} />);
+
+            expect(wrapper.find(MORE_BUTTON).exists()).toBeTruthy();
+        });
+
+        it("should not render create button when navigationCreateData is empty", () => {
+            const wrapper = mountNavigation(<Navigation {...defaultProps} navigationCreateData={[]} />);
+
+            expect(wrapper.find(".navigation__addButton").exists()).toBeFalsy();
         });
 
         it("renders create button when navigationCreateData is provided", () => {
             const wrapper = setup.setProps({ navigationCreateData });
             expect(wrapper.find(".navigation__addButton").exists()).toBeTruthy();
+        });
+
+        it("renders createButtonText prop as the label of the create button", () => {
+            const createButtonText = "Create";
+            const wrapper = mountNavigation(
+                <Navigation
+                    {...defaultProps}
+                    navigationCreateData={navigationCreateData}
+                    createButtonText={createButtonText}
+                />
+            );
+
+            expect(wrapper.find("button.navigation__addButton").prop("aria-label")).toBe(createButtonText);
         });
 
         it("calls onNavigationCreateDataClick when create menu item is clicked", () => {
@@ -318,6 +386,28 @@ describe("Navigation", () => {
                 expect(wrapper.find(HOVER_MENU).exists()).toBeFalsy();
             });
 
+            it("renders the item menu when a hover menu item is clicked without onClick prop", async () => {
+                const wrapper = mountNavigation(<Navigation navigationData={navigationData} open={false} />);
+
+                await hoverListButton(wrapper, PARENT_ITEM_TITLE);
+                findMenuItem(wrapper, HOVER_MENU, PARENT_ITEM_CHILD.title).simulate("click");
+                wrapper.update();
+
+                expect(wrapper.find(`${OPENED_MENU} ${MENU_HEADER}`).text()).toBe(PARENT_ITEM_TITLE);
+                expect(wrapper.find(HOVER_MENU).exists()).toBeFalsy();
+            });
+
+            it("should not render the hover menu when navigationData gets shorter than the hovered item", async () => {
+                const wrapper = mountNavigation(<Navigation {...defaultProps} open={false} />);
+
+                await hoverListButton(wrapper, "Billing");
+                wrapper.setProps({ navigationData: navigationData.slice(0, 2) });
+                wrapper.update();
+
+                expect(findVisibleItems(wrapper)).toHaveLength(2);
+                expect(wrapper.find(HOVER_MENU).exists()).toBeFalsy();
+            });
+
             it("renders the item menu when a hovered item is clicked", async () => {
                 const wrapper = mountNavigation(<Navigation {...defaultProps} open={false} />);
 
@@ -362,6 +452,36 @@ describe("Navigation", () => {
                 findListLink(wrapper, LEAF_ITEM.title).simulate("click");
 
                 expect(mockOnClick).toHaveBeenCalledWith(LEAF_ITEM.path);
+            });
+
+            it("should not have the hidden items rendered with the render prop in the tab order", () => {
+                mockFittingItems(() => 3);
+                const wrapper = mountNavigation(<Navigation {...defaultProps} render={renderLink} />);
+                const hiddenLink = findListLink(wrapper, LEAF_ITEM.title);
+
+                expect(hiddenLink.prop("tabIndex")).toBe(-1);
+                expect(hiddenLink.closest(`.${LIST_ITEM_CLASS}`).prop("aria-hidden")).toBeTruthy();
+            });
+
+            it("renders the visible items rendered with the render prop in the tab order", () => {
+                const wrapper = mountNavigation(<Navigation {...defaultProps} render={renderLink} />);
+                const visibleLink = findListLink(wrapper, LEAF_ITEM.title);
+
+                expect(visibleLink.prop("tabIndex")).toBeUndefined();
+                expect(visibleLink.closest(`.${LIST_ITEM_CLASS}`).prop("aria-hidden")).toBeUndefined();
+            });
+
+            it("should not have a disabled item rendered with the render prop in the tab order", () => {
+                const data: INavigationData[] = navigationData.map((item) =>
+                    item.title === LEAF_ITEM.title ? { ...item, disabled: true } : item
+                );
+                const wrapper = mountNavigation(
+                    <Navigation {...defaultProps} navigationData={data} render={renderLink} />
+                );
+                const disabledLink = findListLink(wrapper, LEAF_ITEM.title);
+
+                expect(disabledLink.prop("tabIndex")).toBe(-1);
+                expect(disabledLink.prop("aria-disabled")).toBeTruthy();
             });
 
             it("renders buttons when render does not return an element", () => {
@@ -426,6 +546,70 @@ describe("Navigation", () => {
             });
         });
 
+        describe("Direction", () => {
+            const directions = [
+                ["ltr", "right"],
+                ["rtl", "left"]
+            ];
+
+            const mountWithDirection = (direction: string, element: React.JSX.Element) => {
+                document.dir = direction;
+                return mountNavigation(element);
+            };
+
+            const findPopover = (wrapper: ReactWrapper) => wrapper.find(".popover").hostNodes();
+
+            afterEach(() => {
+                document.dir = "";
+            });
+
+            it.each([
+                ["ltr", false],
+                ["rtl", true]
+            ])("renders the item chevrons for %s direction with mirrored: %s", (direction, isMirrored) => {
+                const wrapper = mountWithDirection(
+                    direction,
+                    <Navigation {...defaultProps} activePath="/2023Highlights" />
+                );
+                const chevrons = wrapper.find(`${OPENED_MENU} .navigationItem__chevron`).hostNodes();
+
+                expect(chevrons.exists()).toBeTruthy();
+                expect(
+                    chevrons.everyWhere((chevron) => chevron.hasClass("navigationItem__chevron_rtl") === isMirrored)
+                ).toBeTruthy();
+            });
+
+            it.each(directions)("renders the hover menu for %s direction on the %s side", async (direction, side) => {
+                const wrapper = mountWithDirection(direction, <Navigation {...defaultProps} open={false} />);
+
+                await hoverListButton(wrapper, PARENT_ITEM_TITLE);
+
+                expect(findPopover(wrapper).hasClass(`popover_position_${side}`)).toBeTruthy();
+            });
+
+            it.each(directions)("renders the More menu for %s direction on the %s side", (direction, side) => {
+                mockFittingItems(() => 3);
+                const wrapper = mountWithDirection(direction, <Navigation {...defaultProps} />);
+
+                wrapper.find(MORE_BUTTON).simulate("click");
+                wrapper.update();
+
+                expect(findPopover(wrapper).hasClass(`popover_position_${side}`)).toBeTruthy();
+            });
+
+            it.each(directions)("renders the create menu for %s direction on the %s side", (direction, side) => {
+                const wrapper = mountWithDirection(
+                    direction,
+                    <Navigation {...defaultProps} navigationCreateData={navigationCreateData} />
+                );
+
+                wrapper.find("button.navigation__addButton").simulate("click");
+                wrapper.update();
+
+                expect(findPopover(wrapper).hasClass(`popover_position_${side}`)).toBeTruthy();
+            });
+        });
+
         describe("More menu", () => {
             const lastItemTitle = navigationData[navigationData.length - 1].title;
             const initialHeight = window.innerHeight;
@@ -453,10 +637,11 @@ describe("Navigation", () => {
 
                 wrapper.find(MORE_BUTTON).simulate("click");
                 wrapper.update();
+                const menuLink = wrapper
+                    .find(`a[href="${navigationData[navigationData.length - 2].path}"]`)
+                    .filterWhere((link) => !link.closest(".navigation__listItems").exists());
 
-                expect(
-                    wrapper.find(`a[href="${navigationData[navigationData.length - 2].path}"]`).exists()
-                ).toBeTruthy();
+                expect(menuLink.exists()).toBeTruthy();
             });
 
             it("renders the item menu when an item with children is clicked in the More menu", () => {
@@ -737,6 +922,17 @@ describe("Navigation", () => {
                 ).toBeTruthy();
             });
 
+            it("renders only the item on the active path as selected in sibling groups", () => {
+                const wrapper = mobileSetup.setProps({ navigationData: SIBLING_GROUPS_DATA, activePath: "/a2" });
+                wrapper.update();
+
+                findMenuItem(wrapper, MOBILE_LIST, "B").simulate("click");
+                wrapper.update();
+
+                expect(findMenuItem(wrapper, MOBILE_LIST, "a2").hasClass(SELECTED_MENU_ITEM_CLASS)).toBeTruthy();
+                expect(findMenuItem(wrapper, MOBILE_LIST, "b2").hasClass(SELECTED_MENU_ITEM_CLASS)).toBeFalsy();
+            });
+
             it("should have disabled item when the item is disabled", () => {
                 const data: INavigationData[] = navigationData.map((item) =>
                     item.title === PARENT_ITEM_TITLE ? { ...item, disabled: true } : item
@@ -869,7 +1065,11 @@ describe("Navigation", () => {
                 const listHeight = 300;
                 jest.spyOn(HTMLElement.prototype, "offsetTop", "get").mockReturnValue(itemTop);
                 jest.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(itemHeight);
-                jest.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(listHeight);
+                jest.spyOn(Element.prototype, "clientHeight", "get").mockImplementation(function getClientHeight(
+                    this: Element
+                ) {
+                    return this.classList.contains("navigationMobile__content") ? listHeight : 2000;
+                });
 
                 await act(async () => {
                     await new Promise((resolve) => {
@@ -947,6 +1147,10 @@ describe("Navigation", () => {
             window.dispatchEvent(new Event("resize"));
         });
 
+        afterEach(() => {
+            document.dir = "";
+        });
+
         const hoverListItem = async (wrapper: ReactWrapper, index: number) => {
             const node = wrapper.find(`.${LIST_ITEM_CLASS}`).hostNodes().at(index).getDOMNode();
             await act(async () => {
@@ -988,6 +1192,22 @@ describe("Navigation", () => {
         it("should not render the title tooltip when compact prop is false", async () => {
             await hoverListItem(setup, leafItemIndex);
             expect(setup.find(".tooltip").exists()).toBeFalsy();
+        });
+
+        it.each([
+            ["ltr", "right"],
+            ["rtl", "left"]
+        ])("renders the title tooltip for %s direction on the %s side", async (direction, side) => {
+            document.dir = direction;
+            const wrapper = mount(<Navigation {...defaultProps} compact />, { wrappingComponent: GeneUIProvider });
+            wrapper.update();
+
+            await hoverListItem(wrapper, leafItemIndex);
+            const hasSideClass = wrapper.find(".tooltip").hostNodes().hasClass(`tooltip_position_${side}`);
+
+            wrapper.unmount();
+
+            expect(hasSideClass).toBeTruthy();
         });
     });
 });

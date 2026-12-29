@@ -1,4 +1,14 @@
-import React, { cloneElement, FC, isValidElement, ReactNode, useContext, useEffect, useRef, useState } from "react";
+import React, {
+    cloneElement,
+    FC,
+    isValidElement,
+    ReactNode,
+    Ref,
+    useContext,
+    useEffect,
+    useRef,
+    useState
+} from "react";
 import classNames from "classnames";
 
 import { ChevronRight, IconProps } from "@geneui/icons";
@@ -23,6 +33,7 @@ interface INavigationItemProps {
     Icon?: FC<IconProps>;
     path?: string;
     render?: INavigationProps["render"];
+    itemRef?: Ref<HTMLDivElement>;
 }
 
 const NavigationItem: FC<INavigationItemProps> = ({
@@ -34,13 +45,15 @@ const NavigationItem: FC<INavigationItemProps> = ({
     depth,
     Icon,
     path,
-    render
+    render,
+    itemRef
 }) => {
-    const [isNavItemOpen, setIsNavItemOpen] = useState(false);
+    const [isNavItemOpen, setIsNavItemOpen] = useState(!!selected);
     const { breakpoint } = useContext(GeneUIDesignSystemContext);
     const isMobileBreakpoint = breakpoint?.isMobileBreakpoint;
     const textRef = useRef<HTMLHeadingElement | null>(null);
     const isTruncated: boolean = useEllipsisDetection(textRef, [title]);
+    const isRTL = typeof document !== "undefined" && document.dir === "rtl";
     const onClickHandler = () => {
         if (onClick && path) {
             onClick(path);
@@ -57,13 +70,19 @@ const NavigationItem: FC<INavigationItemProps> = ({
         <>
             {Icon && <Icon className="navigationItem__icon" size={20} />}
             <Tooltip text={title} isVisible={isTruncated}>
-                <Text as="span" variant="labelMediumMedium" className="menu__title ellipsis-text" ref={textRef}>
+                <Text
+                    as="span"
+                    variant="labelMediumMedium"
+                    className="navigationItem__title ellipsis-text"
+                    ref={textRef}
+                >
                     {title}
                 </Text>
             </Tooltip>
             {children && (
                 <ChevronRight
                     className={classNames("navigationItem__chevron", {
+                        navigationItem__chevron_rtl: isRTL,
                         navigationItem__chevron_open: isNavItemOpen
                     })}
                     size={20}
@@ -74,7 +93,9 @@ const NavigationItem: FC<INavigationItemProps> = ({
 
     const propsToApply = {
         "aria-expanded": children ? isNavItemOpen : undefined,
+        "aria-disabled": disabled || undefined,
         disabled,
+        ...(disabled && { tabIndex: -1 }),
         className: classNames(
             "navigationItem__button",
             `navigationItem__button_shift_${depth}`,
@@ -107,7 +128,7 @@ const NavigationItem: FC<INavigationItemProps> = ({
     })();
 
     return (
-        <div className="navigationItem">
+        <div className="navigationItem" ref={itemRef}>
             {interactiveElement}
             {isNavItemOpen && children}
         </div>
