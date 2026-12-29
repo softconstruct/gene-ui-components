@@ -3,7 +3,7 @@ import { Meta, StoryObj } from "@storybook/react";
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { fn } from "@storybook/test";
 
-import { Lock, LockOpen, Pencil } from "@geneui/icons";
+import { Archive, Copy, Download, EyeOff, Lock, LockOpen, Pencil, Pin } from "@geneui/icons";
 
 // Components
 import Button from "@components/atoms/Button";
@@ -19,6 +19,7 @@ import DataTable, {
     DataTableEditValues,
     DataTableGetRowActions,
     DataTableRowStatus,
+    IDataTableAction,
     IDataTableEditConfig,
     IDataTableProps,
     IDataTableSort
@@ -30,7 +31,14 @@ const getDefaultRowActions: DataTableGetRowActions<MockRowType> = (row) => [
     row.IsLocked
         ? { id: "block", Icon: LockOpen, title: "Unblock", onClick: () => {} }
         : { id: "block", Icon: Lock, title: "Block", onClick: () => {} },
-    { id: "edit", Icon: Pencil, title: "Edit", disabled: row.IsLocked, onClick: () => {} }
+    { id: "edit", Icon: Pencil, title: "Edit", disabled: row.IsLocked, onClick: () => {} },
+    ...(row.IsLocked
+        ? []
+        : [
+              { id: "copy", Icon: Copy, title: "Copy", onClick: () => {} },
+              { id: "download", Icon: Download, title: "Download", onClick: () => {} },
+              { id: "archive", Icon: Archive, title: "Archive", disabled: true, onClick: () => {} }
+          ])
 ];
 
 const meta: Meta<IDataTableProps<MockRowType>> = {
@@ -51,6 +59,7 @@ const meta: Meta<IDataTableProps<MockRowType>> = {
         renderExpandedRow: args({ control: "false", ...propCategory.content }),
         onRowExpandChange: args({ control: "false", ...propCategory.functionality }),
         getRowActions: args({ control: "false", ...propCategory.functionality }),
+        rowActionsMoreLabel: args({ control: "text", ...propCategory.content }),
         getRowStatus: args({ control: "false", ...propCategory.appearance }),
         swappableElement: args({ control: "false", ...propCategory.content }),
         manageColumnsConfig: args({ control: "object", ...propCategory.functionality }),
@@ -61,7 +70,8 @@ const meta: Meta<IDataTableProps<MockRowType>> = {
         getRowId: args({ control: "false", ...propCategory.functionality })
     },
     args: {
-        getRowId: (row) => String(row.Id)
+        getRowId: (row) => String(row.Id),
+        rowActionsMoreLabel: "More actions"
     }
 };
 
@@ -71,9 +81,22 @@ type Story = StoryObj<IDataTableProps<MockRowType>>;
 
 const sortableColumnKeys = ["Id", "Status", "Created"];
 
+const headerActions: IDataTableAction[] = [
+    { id: "pin", Icon: Pin, title: "Pin", onClick: () => {} },
+    { id: "hide", Icon: EyeOff, title: "Hide", onClick: () => {} },
+    { id: "download", Icon: Download, title: "Download", onClick: () => {} },
+    { id: "copy", Icon: Copy, title: "Copy", disabled: true, onClick: () => {} }
+];
+
+const headerActionsByColumn: Record<string, IDataTableAction[]> = {
+    Status: headerActions,
+    Email: headerActions.slice(0, 2)
+};
+
 const sortableColumns = mockColumns.map((column) => ({
     ...column,
-    sortable: sortableColumnKeys.includes(String(column.accessorKey))
+    sortable: sortableColumnKeys.includes(String(column.accessorKey)),
+    headerActions: headerActionsByColumn[String(column.accessorKey)]
 }));
 
 export const Default: Story = {
@@ -83,7 +106,12 @@ export const Default: Story = {
         data: mockData,
         sortingConfig: {
             defaultSorting: { columnId: "Created", direction: "desc" },
-            onSortingChange: fn().mockName("sortingConfig.onSortingChange")
+            onSortingChange: fn().mockName("sortingConfig.onSortingChange"),
+            texts: {
+                sortAscending: "Sort ascending",
+                sortDescending: "Sort descending",
+                clearSorting: "Clear sorting"
+            }
         },
         renderExpandedRow: (row) => renderMockExpandedRow(row),
         pagination: {

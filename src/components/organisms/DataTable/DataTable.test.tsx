@@ -28,6 +28,7 @@ import { mockColumns, mockData } from "../../../../stories/data/__dataTable";
 import { compareSortValues, toRowSelectionState, toSelectedRowIds, toSelectedRows } from "./helper";
 // Components
 import DataTable, { IDataTableProps } from "./index";
+import { getMaxVisibleHeaderActions } from "./TableHeader/Cell/useVisibleHeaderActions";
 
 type MockDataType = (typeof mockData)[0];
 
@@ -230,9 +231,7 @@ describe("Table Component", () => {
 
         await act(async () => {
             setup.setProps({
-                getRowActions: (row) => [
-                    { id: "edit", Icon: TestIcon, title: "Edit", onClick: (event) => onEdit(row.Id, event) }
-                ]
+                getRowActions: (row) => [{ id: "edit", Icon: TestIcon, title: "Edit", onClick: () => onEdit(row.Id) }]
             });
         });
         setup.update();
@@ -242,7 +241,7 @@ describe("Table Component", () => {
         });
 
         expect(onEdit).toHaveBeenCalledTimes(1);
-        expect(onEdit).toHaveBeenCalledWith(mockData[1].Id, expect.objectContaining({ type: "click" }));
+        expect(onEdit).toHaveBeenCalledWith(mockData[1].Id);
     });
 
     it("resolves the row action icon, title and disabled state from the row data", async () => {
@@ -353,6 +352,67 @@ describe("Table Component", () => {
         setup.update();
 
         expect(setup.find("td.tableExpandedCell").prop("colSpan")).toBe(headerCellCount);
+    });
+
+    it("should show the first 3 actions of each row as icons and the rest in the menu", async () => {
+        const createActions = (count: number) =>
+            Array.from({ length: count }, (_, index) => ({
+                id: `action${index}`,
+                Icon: TestIcon,
+                title: `Action ${index}`,
+                onClick: jest.fn()
+            }));
+
+        await act(async () => {
+            setup.setProps({
+                rowActionsMoreLabel: "More actions",
+                getRowActions: (row) => createActions(row.Id === mockData[0].Id ? 5 : 2)
+            });
+        });
+        setup.update();
+
+        const rows = setup.find("tbody tr.tableRow");
+        expect(rows.at(0).find(".tableRow__actionsWrapper button")).toHaveLength(4);
+        expect(rows.at(0).find("button[aria-label='More actions']").exists()).toBeTruthy();
+        expect(rows.at(1).find(".tableRow__actionsWrapper button")).toHaveLength(2);
+        expect(rows.at(1).find("button[aria-label='More actions']").exists()).toBeFalsy();
+
+        await act(async () => {
+            setup.find("button[aria-label='More actions']").simulate("click");
+        });
+        setup.update();
+
+        expect(setup.find("button.menu__item").map((item) => item.text())).toEqual(["Action 3", "Action 4"]);
+    });
+
+    it("should keep the row actions visible while their menu is open", async () => {
+        const getWrappers = () => setup.find(".tableRow__actionsWrapper");
+
+        await act(async () => {
+            setup.setProps({
+                rowActionsMoreLabel: "More actions",
+                getRowActions: () =>
+                    ["a", "b", "c", "d"].map((id) => ({ id, Icon: TestIcon, title: id, onClick: jest.fn() }))
+            });
+        });
+        setup.update();
+
+        expect(setup.find(".tableRow__actionsWrapper_visible").exists()).toBeFalsy();
+
+        await act(async () => {
+            setup.find("button[aria-label='More actions']").first().simulate("click");
+        });
+        setup.update();
+
+        expect(getWrappers().at(0).hasClass("tableRow__actionsWrapper_visible")).toBeTruthy();
+        expect(getWrappers().at(1).hasClass("tableRow__actionsWrapper_visible")).toBeFalsy();
+
+        await act(async () => {
+            setup.find("button[aria-label='More actions']").first().simulate("click");
+        });
+        setup.update();
+
+        expect(setup.find(".tableRow__actionsWrapper_visible").exists()).toBeFalsy();
     });
 
     it("resolves row status from getRowStatus callback", async () => {
@@ -3352,6 +3412,144 @@ describe("Table Component - toolbar swappable element", () => {
     });
 });
 
+describe("Table Component - column header actions", () => {
+    type HeaderRow = { id: string; name: string; age: number };
+
+    const createActions = (count: number) =>
+        Array.from({ length: count }, (_, index) => ({
+            id: `action${index}`,
+            Icon: TestIcon,
+            title: `Action ${index}`,
+            onClick: jest.fn()
+        }));
+
+    const mountHeaderTable = (columns: DataTableColumn<HeaderRow>[]) =>
+        mount(<DataTable data={[{ id: "1", name: "Item", age: 30 }]} columns={columns} getRowId={(row) => row.id} />);
+
+    const getHeaderButtons = (wrapper: ReactWrapper, index: number) =>
+        wrapper.find("thead th").at(index).find("button");
+
+    it("should not render actions in a header without sortable and headerActions", () => {
+        const wrapper = mountHeaderTable([{ accessorKey: "name", header: "Name" }]);
+
+        expect(wrapper.find("thead .overflowActions").exists()).toBeFalsy();
+        wrapper.unmount();
+    });
+
+    it("should render headerActions after the sort button", () => {
+        const wrapper = mountHeaderTable([
+            { accessorKey: "name", header: "Name", sortable: true, headerActions: createActions(2) },
+            { accessorKey: "age", header: "Age", headerActions: createActions(1) }
+        ]);
+
+        expect(wrapper.find("thead th").at(0).find(".overflowActions").hasClass("overflowActions_type_column")).toBe(
+            true
+        );
+        expect(getHeaderButtons(wrapper, 0)).toHaveLength(3);
+        expect(getHeaderButtons(wrapper, 0).at(0).hasClass("tableHeaderCell__sort")).toBeTruthy();
+        expect(getHeaderButtons(wrapper, 0).at(1).prop("aria-label")).toBe("Action 0");
+        expect(getHeaderButtons(wrapper, 0).at(2).prop("aria-label")).toBe("Action 1");
+        expect(getHeaderButtons(wrapper, 1)).toHaveLength(1);
+        expect(wrapper.find("thead .overflowActions button")).toHaveLength(4);
+        wrapper.unmount();
+    });
+
+    it("should show up to 3 buttons with the sort button counted and the rest in the menu", () => {
+        const wrapper = mountHeaderTable([
+            {
+                accessorKey: "name",
+                header: "Name",
+                sortable: true,
+                headerActions: createActions(4),
+                headerActionsMoreLabel: "More name actions"
+            },
+            {
+                accessorKey: "age",
+                header: "Age",
+                headerActions: createActions(4),
+                headerActionsMoreLabel: "More age actions"
+            }
+        ]);
+
+        const getLabels = (index: number) =>
+            getHeaderButtons(wrapper, index).map((button) => button.prop("aria-label"));
+
+        expect(getLabels(0)).toEqual(["Sort ascending", "Action 0", "Action 1", "More name actions"]);
+        expect(getLabels(1)).toEqual(["Action 0", "Action 1", "Action 2", "More age actions"]);
+
+        act(() => {
+            getHeaderButtons(wrapper, 0).last().simulate("click");
+        });
+        wrapper.update();
+
+        expect(wrapper.find("button.menu__item").map((item) => item.text())).toEqual(["Action 2", "Action 3"]);
+        wrapper.unmount();
+    });
+
+    it("should have default titles when none are passed", () => {
+        const wrapper = mount(
+            <DataTable
+                data={[{ id: "1", name: "Item", age: 30 }]}
+                columns={[{ accessorKey: "name", header: "Name", sortable: true, headerActions: createActions(4) }]}
+                getRowId={(row: HeaderRow) => row.id}
+                getRowActions={() => createActions(4)}
+            />
+        );
+
+        const getLabels = (selector: string) => wrapper.find(selector).map((button) => button.prop("aria-label"));
+
+        expect(getLabels("thead th button")).toEqual(["Sort ascending", "Action 0", "Action 1", "More actions"]);
+        expect(getLabels(".tableRow__actionsWrapper button")).toEqual([
+            "Action 0",
+            "Action 1",
+            "Action 2",
+            "More actions"
+        ]);
+        wrapper.unmount();
+    });
+
+    it("should call onClick of a header action from an icon button and from the menu", () => {
+        const actions = createActions(4);
+        const wrapper = mountHeaderTable([{ accessorKey: "name", header: "Name", headerActions: actions }]);
+
+        act(() => {
+            getHeaderButtons(wrapper, 0).first().simulate("click");
+        });
+        expect(actions[0].onClick).toHaveBeenCalledTimes(1);
+
+        act(() => {
+            getHeaderButtons(wrapper, 0).last().simulate("click");
+        });
+        wrapper.update();
+        act(() => {
+            wrapper.find("button.menu__item").simulate("click");
+        });
+
+        expect(actions[3].onClick).toHaveBeenCalledTimes(1);
+        wrapper.unmount();
+    });
+});
+
+describe("getMaxVisibleHeaderActions", () => {
+    it.each([
+        { slots: 4, triggersCount: 1, actionsCount: 4, expected: 3 },
+        { slots: 3, triggersCount: 1, actionsCount: 4, expected: 2 },
+        { slots: 2, triggersCount: 1, actionsCount: 4, expected: 1 },
+        { slots: 0, triggersCount: 1, actionsCount: 4, expected: 1 },
+        { slots: 3, triggersCount: 1, actionsCount: 2, expected: 3 },
+        { slots: 2, triggersCount: 1, actionsCount: 2, expected: 1 },
+        { slots: 1, triggersCount: 0, actionsCount: 4, expected: 0 },
+        { slots: 0, triggersCount: 0, actionsCount: 4, expected: 0 },
+        { slots: 0, triggersCount: 0, actionsCount: 1, expected: 3 },
+        { slots: 1, triggersCount: 1, actionsCount: 1, expected: 3 }
+    ])(
+        "should return $expected for $slots slots, $triggersCount triggers and $actionsCount actions",
+        ({ expected, ...counts }) => {
+            expect(getMaxVisibleHeaderActions(counts)).toBe(expected);
+        }
+    );
+});
+
 describe("Table Component - column sorting", () => {
     type SortRow = { id: string; name: string | null; age: number };
 
@@ -3393,12 +3591,35 @@ describe("Table Component - column sorting", () => {
         wrapper.unmount();
     });
 
-    it("labels the sort button with the column header", () => {
+    it("describes the sort button with the column header", () => {
         const wrapper = mountSortTable();
         const labelId = wrapper.find("thead th").at(0).find(".tableHeaderCell__text").hostNodes().prop("id");
 
         expect(labelId).toBeTruthy();
-        expect(getSortButton(wrapper).prop("aria-labelledby")).toBe(labelId);
+        expect(getSortButton(wrapper).prop("aria-describedby")).toBe(labelId);
+        wrapper.unmount();
+    });
+
+    it("should label the sort button with what the next click does", () => {
+        const wrapper = mountSortTable();
+
+        expect(getSortButton(wrapper).prop("aria-label")).toBe("Sort ascending");
+
+        clickSort(wrapper);
+        expect(getSortButton(wrapper).prop("aria-label")).toBe("Sort descending");
+
+        clickSort(wrapper);
+        expect(getSortButton(wrapper).prop("aria-label")).toBe("Clear sorting");
+        wrapper.unmount();
+    });
+
+    it("should render sortingConfig texts as the labels of the sort button", () => {
+        const wrapper = mountSortTable({ sortingConfig: { texts: { sortAscending: "A to Z" } } });
+
+        expect(getSortButton(wrapper).prop("aria-label")).toBe("A to Z");
+
+        clickSort(wrapper);
+        expect(getSortButton(wrapper).prop("aria-label")).toBe("Sort descending");
         wrapper.unmount();
     });
 

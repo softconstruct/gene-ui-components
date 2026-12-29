@@ -1,7 +1,9 @@
-import { FC, MouseEvent, ReactNode } from "react";
+import { FC, ReactNode } from "react";
 import { ColumnOrderState, ColumnPinningState, RowData } from "@tanstack/react-table";
 
 import { IconProps } from "@geneui/icons";
+
+import { IButtonProps } from "@components/atoms/Button";
 
 export interface ITableNoDataTexts {
     noDataAvailableTitle?: string;
@@ -48,18 +50,18 @@ export type DataTableRenderEditCellArgs<TData, TValue> = {
     onChange: (value: TValue) => void;
 };
 
-export interface IDataTableRowAction {
+export interface IDataTableAction {
     /**
      * Unique id of the action within the row.
      * Use the same id for the states of one action (e.g. Block / Unblock), so its button keeps the focus.
      */
     id: string;
     /**
-     * Icon of the action button.
+     * Icon of the action button, or of its menu item when the action is in the "more" menu.
      */
     Icon: FC<IconProps>;
     /**
-     * Tooltip and accessible name of the action button.
+     * Tooltip and accessible name of the action button, or the text of its menu item.
      */
     title: string;
     /**
@@ -69,10 +71,40 @@ export interface IDataTableRowAction {
     /**
      * Fires when the action is clicked.
      */
-    onClick: (event: MouseEvent) => void;
+    onClick: () => void;
 }
 
-export type DataTableGetRowActions<TData> = (row: TData) => IDataTableRowAction[];
+export type DataTableGetRowActions<TData> = (row: TData) => IDataTableAction[];
+
+/**
+ * A button the table drives itself among the actions: the sort button, later a filter that opens a popover.
+ * It is always visible and never moves to the "more" menu.
+ */
+export interface IDataTableTriggerAction {
+    type: "trigger";
+    id: string;
+    /**
+     * Icon of the button.
+     */
+    Icon: FC<IconProps>;
+    /**
+     * Tooltip and accessible name of the button.
+     */
+    title: string;
+    /**
+     * What the table puts on the button: its handlers and ARIA attributes, or the reference props of a popover.
+     * The look and the content of the button are not taken from here.
+     */
+    buttonProps?: Omit<
+        IButtonProps,
+        "appearance" | "layout" | "size" | "Icon" | "iconPosition" | "children" | "fullWidth"
+    >;
+}
+
+/**
+ * An item of `OverflowActions`: an action with a callback, or a trigger.
+ */
+export type DataTableOverflowAction = (IDataTableAction & { type?: "action" }) | IDataTableTriggerAction;
 
 /**
  * Public DataTable column type (Gene UI).
@@ -171,6 +203,19 @@ export type DataTableColumn<TData> = {
      * Replacing it does not re-sort the rows: the new one applies from the next change of the sort or `data`.
      */
     sortComparator?: (a: TData, b: TData) => number;
+    /**
+     * Custom actions of the column header, displayed after the sort button.
+     * The header shows up to 3 buttons, the sort button included; the rest are in the menu of a "more" button.
+     * @example
+     * headerActions: [{ id: 'pin', Icon: Pin, title: 'Pin', onClick: handlePin }]
+     */
+    headerActions?: IDataTableAction[];
+    /**
+     * Tooltip and accessible name of the "more" button of the column header, which opens the menu with the
+     * `headerActions` that do not fit.
+     * @default "More actions"
+     */
+    headerActionsMoreLabel?: string;
 };
 
 /**
@@ -190,6 +235,27 @@ export interface IDataTableSort {
      * Sort direction. Possible values: `asc | desc`
      */
     direction: DataTableSortDirection;
+}
+
+/**
+ * Tooltips and accessible names of the sort button. Each one names what the next click does.
+ */
+export interface IDataTableSortingTexts {
+    /**
+     * Label of the sort button of an unsorted column.
+     * @default "Sort ascending"
+     */
+    sortAscending?: string;
+    /**
+     * Label of the sort button of a column sorted in ascending order.
+     * @default "Sort descending"
+     */
+    sortDescending?: string;
+    /**
+     * Label of the sort button of a column sorted in descending order.
+     * @default "Clear sorting"
+     */
+    clearSorting?: string;
 }
 
 /**
@@ -215,6 +281,10 @@ export interface IDataTableSortingConfig {
      * @default false
      */
     manual?: boolean;
+    /**
+     * Tooltips and accessible names of the sort button.
+     */
+    texts?: IDataTableSortingTexts;
 }
 
 export type ColumnVisibilityState = Record<string, boolean>;
@@ -620,6 +690,8 @@ declare module "@tanstack/react-table" {
         editable?: boolean;
         copyable?: boolean;
         getCopyValue?: (args: DataTableRenderCellArgs<TData, DataTableCellValue<TData>>) => string;
+        headerActions?: IDataTableAction[];
+        headerActionsMoreLabel?: string;
         renderEditCell?: (args: DataTableRenderEditCellArgs<TData, unknown>) => ReactNode;
     }
 }

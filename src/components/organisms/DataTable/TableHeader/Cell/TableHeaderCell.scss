@@ -41,16 +41,34 @@
     }
 
     &__text {
-        flex: 1 1 auto;
+        flex: 0 1 auto;
         min-width: 0;
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
         color: var(--guit-sem-color-foreground-neutral-2);
+
+        &_withActions {
+            max-width: calc(100% - var(--guit-sem-dimension-width-small) - var(--guit-ref-spacing-xsmall));
+
+            &_sortable {
+                max-width: calc(100% - 2 * (var(--guit-sem-dimension-width-small) + var(--guit-ref-spacing-xsmall)));
+            }
+        }
     }
 
-    &__sort {
-        flex-shrink: 0;
+    &__actionsWrapper {
+        display: flex;
+        flex: 1 1 0;
+        justify-content: flex-end;
+        width: 0;
+        min-width: 0;
+        margin-inline-start: calc(-1 * var(--guit-ref-spacing-xsmall));
+
+        &_sortable {
+            min-width: var(--guit-sem-dimension-width-small);
+            margin-inline-start: 0;
+        }
     }
 
     &_pinned {

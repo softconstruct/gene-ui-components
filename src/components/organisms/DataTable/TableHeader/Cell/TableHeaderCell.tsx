@@ -7,7 +7,6 @@ import { nanoid } from "nanoid/non-secure";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "@geneui/icons";
 
 // Components
-import Button from "@components/atoms/Button";
 import Text from "@components/atoms/Text";
 import Tooltip from "@components/molecules/Tooltip";
 
@@ -16,8 +15,10 @@ import useEllipsisDetection from "@hooks/useEllipsisDetection";
 
 import { EXPANDER_COLUMN_ID, SELECTION_COLUMN_ID } from "../../constants";
 import { useDataTableContext } from "../../context";
-import { getCellContentStyle, getCellStyle } from "../../helper";
+import { getCellContentStyle, getCellStyle, getHeaderActions } from "../../helper";
+import OverflowActions from "../../OverflowActions/OverflowActions";
 import SelectionHeaderCell from "../SelectionHeaderCell/SelectionHeaderCell";
+import useVisibleHeaderActions from "./useVisibleHeaderActions";
 
 // Styles
 import "./TableHeaderCell.scss";
@@ -38,6 +39,8 @@ interface ITableHeaderCellProps<TData, TValue> {
 }
 
 const sortIcons = { none: ArrowUpDown, asc: ArrowUp, desc: ArrowDown } as const;
+
+const sortTextKeys = { none: "sortAscending", asc: "sortDescending", desc: "clearSorting" } as const;
 
 const ariaSortValues = { asc: "ascending", desc: "descending" } as const;
 
@@ -60,7 +63,7 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
     const isPinned = column.getIsPinned();
     const explicitSize = column.columnDef.meta?.explicitSize;
     const label = flexRender(column.columnDef.header, header.getContext()) as string;
-    const { isTableLoading, isSortingDisabled } = useDataTableContext<TData>();
+    const { isTableLoading, isSortingDisabled, sortingTexts } = useDataTableContext<TData>();
     const canSort = column.getCanSort();
     const sortDirection = column.getIsSorted();
     const SortIcon = sortIcons[sortDirection || "none"];
@@ -69,6 +72,28 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
     const labelId = useMemo(() => `tableHeaderCell-label-${nanoid()}`, []);
 
     const isTruncated = useEllipsisDetection(labelRef, [column.getSize()]);
+
+    const sortTrigger = canSort
+        ? {
+              Icon: SortIcon,
+              title: sortingTexts[sortTextKeys[sortDirection || "none"]],
+              buttonProps: {
+                  className: "tableHeaderCell__sort",
+                  "aria-describedby": labelId,
+                  disabled: isSortingDisabled,
+                  // The native `disabled` would drop the focus of a button that has just started a server-side sort
+                  "aria-disabled": isTableLoading,
+                  onClick: isTableLoading ? undefined : column.getToggleSortingHandler()
+              }
+          }
+        : undefined;
+    const customActions = column.columnDef.meta?.headerActions;
+    const headerActions = getHeaderActions({ sort: sortTrigger, headerActions: customActions });
+    const hasCustomActions = Boolean(customActions?.length);
+    const { actionsWrapperRef, actionsRef, maxVisible } = useVisibleHeaderActions({
+        triggersCount: sortTrigger ? 1 : 0,
+        actionsCount: customActions?.length ?? 0
+    });
 
     return (
         <th
@@ -93,26 +118,31 @@ const TableHeaderCell = <TData, TValue>({ header, offset }: ITableHeaderCellProp
                         <Text
                             ref={labelRef}
                             id={labelId}
-                            className="tableHeaderCell__text"
+                            className={classNames("tableHeaderCell__text", {
+                                tableHeaderCell__text_withActions: hasCustomActions,
+                                tableHeaderCell__text_withActions_sortable: hasCustomActions && canSort
+                            })}
                             as="span"
                             variant="labelMediumSemibold"
                         >
                             {label}
                         </Text>
                     </Tooltip>
-                    {canSort && (
-                        <Button
-                            className="tableHeaderCell__sort"
-                            layout="text"
-                            appearance="secondary"
-                            size="small"
-                            Icon={SortIcon}
-                            aria-labelledby={labelId}
-                            disabled={isSortingDisabled}
-                            // The native `disabled` would drop the focus of a button that has just started a server-side sort
-                            aria-disabled={isTableLoading}
-                            onClick={isTableLoading ? undefined : column.getToggleSortingHandler()}
-                        />
+                    {headerActions.length > 0 && (
+                        <div
+                            ref={actionsWrapperRef}
+                            className={classNames("tableHeaderCell__actionsWrapper", {
+                                tableHeaderCell__actionsWrapper_sortable: canSort
+                            })}
+                        >
+                            <OverflowActions
+                                ref={actionsRef}
+                                actions={headerActions}
+                                maxVisible={maxVisible}
+                                moreLabel={column.columnDef.meta?.headerActionsMoreLabel}
+                                type="column"
+                            />
+                        </div>
                     )}
                 </div>
             ) : null}

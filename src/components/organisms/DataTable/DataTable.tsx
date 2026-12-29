@@ -59,6 +59,7 @@ import {
     IDataTableRowSelection,
     IDataTableSort,
     IDataTableSortingConfig,
+    IDataTableSortingTexts,
     ITableNoDataTexts,
     ManageColumnsConfig,
     ResolvedManageColumnsConfig
@@ -181,7 +182,8 @@ interface IDataTableProps<TData> {
      */
     onRowExpandChange?: DataTableRowExpandChangeHandler<TData>;
     /**
-     * Returns the actions of a row, displayed as icon buttons at the end of the row.
+     * Returns the actions of a row, displayed at the end of the row.
+     * The first 3 are icon buttons, the rest are in the menu of a "more" button.
      * Return an empty array to show no actions for that row.
      * @example
      * getRowActions={(row) => [
@@ -192,6 +194,12 @@ interface IDataTableProps<TData> {
      * ]}
      */
     getRowActions?: DataTableGetRowActions<TData>;
+    /**
+     * Tooltip and accessible name of the "more" button of a row, which opens the menu with the row actions
+     * that do not fit. The same for every row.
+     * @default "More actions"
+     */
+    rowActionsMoreLabel?: string;
     /**
      * Resolves the visual status variant for a row from its data.
      * Use this when row styling should be derived from business fields such as `status`, `isLocked`, or similar flags,
@@ -350,6 +358,12 @@ const DEFAULT_BULK_ACTIONS_CONFIG = {
     }
 } satisfies DataTableBulkActionsDefaults;
 
+const DEFAULT_SORTING_TEXTS = {
+    sortAscending: "Sort ascending",
+    sortDescending: "Sort descending",
+    clearSorting: "Clear sorting"
+} satisfies Required<IDataTableSortingTexts>;
+
 /**
  * Data Table used to display structured information in a grid format, making it easy to organize, view, and interact with large datasets.
  * Data tables are essential for presenting information such as reports, inventories, or user data in a clear,
@@ -373,6 +387,7 @@ const DataTable = <TData,>({
     renderExpandedRow,
     onRowExpandChange,
     getRowActions,
+    rowActionsMoreLabel,
     getRowStatus,
     swappableElement,
     manageColumnsConfig = DEFAULT_MANAGE_COLUMNS_CONFIG,
@@ -728,6 +743,7 @@ const DataTable = <TData,>({
                 : null,
             isTableLoading,
             isSortingDisabled: isEditing,
+            sortingTexts: { ...DEFAULT_SORTING_TEXTS, ...sortingConfig?.texts },
             initialColumnVisibility,
             initialColumnPinning
         }),
@@ -742,6 +758,7 @@ const DataTable = <TData,>({
             buildSelection,
             isTableLoading,
             isEditing,
+            sortingConfig?.texts,
             initialColumnVisibility,
             initialColumnPinning
         ]
@@ -781,6 +798,7 @@ const DataTable = <TData,>({
                                 noDataTexts={noDataTexts}
                                 noDataAvailableActions={noDataAvailableActions}
                                 getRowActions={getRowActions}
+                                rowActionsMoreLabel={rowActionsMoreLabel}
                                 getRowStatus={getRowStatus}
                                 renderExpandedRow={renderExpandedRow}
                                 isEditing={isEditing}
