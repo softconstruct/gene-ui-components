@@ -41,3 +41,51 @@ export default meta;
 type Story = StoryObj<IEmptyProps>;
 
 export const Default: Story = {};
+
+export const NoResult: Story = {
+    args: {
+        appearance: "noResult"
+    }
+};
+
+export const Success: Story = {
+    args: {
+        appearance: "success"
+    }
+};
+
+export const Warning: Story = {
+    args: {
+        appearance: "warning"
+    }
+};
+
+export const Info: Story = {
+    args: {
+        appearance: "info"
+    }
+};
+
+export const Error: Story = {
+    args: {
+        appearance: "error"
+    }
+};
+
+export const NotFound: Story = {
+    args: {
+        appearance: "notFound"
+    }
+};
+
+export const Forbidden: Story = {
+    args: {
+        appearance: "forbidden"
+    }
+};
+
+export const ServerError: Story = {
+    args: {
+        appearance: "serverError"
+    }
+};
