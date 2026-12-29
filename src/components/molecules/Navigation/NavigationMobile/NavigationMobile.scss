@@ -1,3 +1,5 @@
+@use "../../../../assets/styles/mixins";
+
 .navigationMobile {
     &__container {
         display: flex;
@@ -15,9 +17,9 @@
         display: flex;
         align-items: center;
         justify-content: flex-end;
-        gap: 1rem;
+        gap: var(--guit-ref-spacing-small);
         padding: var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-large);
-        border-bottom: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
+        border-block-end: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
             var(--guit-sem-color-border-neutral-2);
         flex-shrink: 0;
     }
@@ -41,8 +43,8 @@
         display: flex;
         flex-direction: column;
         gap: var(--guit-ref-spacing-3xsmall);
-        padding: var(--guit-ref-spacing-3xsmall) var(--guit-ref-spacing-medium) var(--guit-ref-spacing-3xsmall)
-            var(--guit-ref-spacing-xsmall);
+        padding-block: var(--guit-ref-spacing-3xsmall);
+        padding-inline: var(--guit-ref-spacing-xsmall) var(--guit-ref-spacing-medium);
 
         &_create {
             padding: var(--guit-ref-spacing-small) var(--guit-ref-spacing-medium);
@@ -52,7 +54,7 @@
     &__footer {
         flex-shrink: 0;
         padding: var(--guit-ref-spacing-medium);
-        border-top: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
+        border-block-start: var(--guit-ref-border-width-thin) var(--guit-ref-border-style-solid)
             var(--guit-sem-color-border-neutral-2);
         background-color: var(--guit-sem-color-background-neutral-1-nudge);
     }
@@ -66,8 +68,10 @@
         border-radius: var(--guit-ref-radius-3xsmall);
         color: var(--guit-sem-color-foreground-neutral-2);
 
-        &:hover {
-            background-color: var(--guit-sem-color-background-neutral-1-hover);
+        @include mixins.media-hover {
+            &:hover {
+                background-color: var(--guit-sem-color-background-neutral-1-hover);
+            }
         }
 
         &:active {
