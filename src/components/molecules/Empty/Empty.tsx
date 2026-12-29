@@ -4,7 +4,8 @@ import classNames from "classnames";
 import Button, { IButtonProps } from "@components/atoms/Button";
 import Text from "@components/atoms/Text";
 import ButtonGroup from "@components/molecules/ButtonGroup";
-import { images } from "@components/molecules/Empty/utils";
+
+import EmptyIllustration from "./EmptyIllustration";
 
 // Styles
 import "./Empty.scss";
@@ -66,7 +67,7 @@ const textVariantMap = {
 } as const;
 
 /**
- * The Empty component visually represents chronological events or steps in a process. It is commonly used in dashboards, order tracking, and activity feeds to display key milestones or updates in a structured manner.
+ * The Empty component fills an area that has no content to show, such as an empty list, a search without results or a failed request. It explains the state with an illustration, a title and a description, and can offer actions to move forward.
  */
 const Empty: FC<IEmptyProps> = ({
     className,
@@ -123,7 +124,11 @@ const Empty: FC<IEmptyProps> = ({
 
     return (
         <div className={classNames(`empty empty_size_${size}`, className)}>
-            <img src={src || images[appearance]} className="empty__image" alt="empty" />
+            {src ? (
+                <img src={src} className="empty__image" alt="empty" />
+            ) : (
+                <EmptyIllustration className="empty__image" appearance={appearance} />
+            )}
             {emptyContentRenderer()}
         </div>
     );

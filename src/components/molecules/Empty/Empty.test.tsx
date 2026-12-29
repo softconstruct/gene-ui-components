@@ -57,6 +57,39 @@ describe("Empty ", () => {
         expect(wrapper.find(".empty__image").props().src).toBe(src);
     });
 
+    it("should render the appearance illustration when src is not provided", () => {
+        expect(setup.find("svg.empty__image").exists()).toBeTruthy();
+        expect(setup.find("img.empty__image").exists()).toBeFalsy();
+    });
+
+    it.each([
+        "noData",
+        "noResult",
+        "success",
+        "warning",
+        "info",
+        "error",
+        "notFound",
+        "forbidden",
+        "serverError"
+    ] as const)("should render %s appearance illustration", (appearance) => {
+        const wrapper = setup.setProps({ appearance });
+
+        expect(wrapper.find("svg.empty__image").exists()).toBeTruthy();
+    });
+
+    it("should reference illustration defs by an id unique to the instance", () => {
+        const getReferences = (wrapper: ReactWrapper<IEmptyProps>) => ({
+            clipPath: wrapper.find("svg.empty__image > g").first().prop("clipPath"),
+            clipPathId: wrapper.find("clipPath").prop("id")
+        });
+        const first = getReferences(setup);
+        const second = getReferences(mount(<Empty title="some message" />));
+
+        expect(first.clipPath).toBe(`url(#${first.clipPathId})`);
+        expect(second.clipPathId).not.toBe(first.clipPathId);
+    });
+
     it("should render action buttons when provided", () => {
         const actions = [
             { children: "Cancel", appearance: "secondary" as const, onClick: mockOnClose },
